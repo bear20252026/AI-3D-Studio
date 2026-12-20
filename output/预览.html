@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>霜翎 · Lilia | Humanoit 渲染图</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f3f0f8;color:#332941;font:15px/1.5 "Microsoft YaHei UI",sans-serif}
+main{display:grid;grid-template-columns:minmax(240px,23vw) 1fr;height:100dvh}
+aside{padding:clamp(20px,3vw,56px);background:#fcfbfe;overflow:auto;border-right:1px solid #dfd8e9}
+h1{font-weight:600;font-size:clamp(25px,2.3vw,39px);margin:0 0 5px;white-space:nowrap}
+h1 span{font:italic 1em Georgia,serif;color:#78579c}
+small,footer{color:#756887;font-size:12px;letter-spacing:.06em}
+nav{display:grid;gap:4px;margin:26px 0}
+button{color:inherit;cursor:pointer;text-align:left;font:inherit;padding:9px 15px;border:0;background:none;border-radius:7px}
+button span{font:12px/1.5 Consolas,monospace;opacity:.7;display:inline-block;width:36px}
+button:hover{background:#f0e9fc}
+button[aria-pressed=true]{background:#573789;color:white}
+article{display:grid;place-items:center;background:radial-gradient(ellipse at center,#fffeff 8%,#e6e0f0);min-width:0;position:relative}
+a{display:block;width:100%;height:100%;cursor:zoom-in}
+img{display:block;width:100%;height:100dvh;object-fit:contain}
+output{position:absolute;left:26px;bottom:22px;font-size:14px;color:#544267}
+@media(max-width:740px){main{display:flex;flex-direction:column}aside{padding:13px 15px;overflow:visible}h1{font-size:22px;margin:0}small,footer{display:none}nav{display:flex;gap:6px;overflow:auto;margin:10px 0 0}button{white-space:nowrap;padding:8px 12px}button span{display:none}article{flex:1}img{position:absolute;inset:0;height:100%}output{left:10px;bottom:10px}}
+</style>
+<main>
+<aside>
+<h1>霜翎 <span>Lilia</span></h1>
+<small>HUMANOIT　/　ANIME</small>
+<nav aria-label="渲染图"></nav>
+<footer>方向键切换　·　点击查看原图<br>1840 × 2392　PNG</footer>
+</aside>
+<article><a target="_blank" rel="noopener"><img alt="霜翎的全身渲染图"></a><output aria-live="polite"></output></article>
+</main>
+<script>
+const views=[['hero','全身'],['front','正面'],['quarter','斜前方'],['right','臂包侧'],['rear','斜后方'],['back','背面'],['left','另一侧'],['face','面部'],['profile','侧脸'],['coat','外套与配饰'],['shoes','运动鞋']]
+const nav=document.querySelector('nav'), image=document.querySelector('img'), link=document.querySelector('a')
+let index=0
+const buttons=views.map(([file,label],i)=>{
+ const b=document.createElement('button'),n=document.createElement('span')
+ n.textContent=String(i+1).padStart(2,'0')
+ b.append(n,label)
+ b.onclick=()=>show(i)
+ nav.append(b)
+ return b
+})
+function show(i){
+ index=(i+views.length)%views.length
+ const [file,label]=views[index]
+ image.alt='霜翎 · '+label
+ image.src=link.href='./Lilia-Dragon-views/'+file+'.png'
+ buttons.forEach((button,j)=>button.setAttribute('aria-pressed',j===index?'true':'false'))
+ buttons[index].scrollIntoView({block:'nearest',inline:'nearest'})
+ document.querySelector('output').textContent=label
+}
+document.addEventListener('keydown',e=>{
+ if(!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key))return
+ e.preventDefault()
+ show(index+(['ArrowLeft','ArrowUp'].includes(e.key)?-1:1))
+})
+show(0)
+</script>
+</html>

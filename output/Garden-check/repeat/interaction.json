@@ -1,0 +1,323 @@
+{
+  "calm": {
+    "stats": {
+      "state": "实时",
+      "ticks": 176,
+      "ms": 276.79168701171875,
+      "peak": 0.036865994334220886,
+      "steps": 12,
+      "count": 3290
+    },
+    "contact": {
+      "state": "实时",
+      "steps": 23,
+      "peak": 0.017746031284332275,
+      "ms": 174.8999999910593,
+      "count": 175954,
+      "impulses": {
+        "hair-wing": {
+          "cells": 3,
+          "a": 0.0022193419089359535,
+          "b": 0.0008390195021587142
+        },
+        "hair-tail": {
+          "cells": 0,
+          "a": 0,
+          "b": 0
+        },
+        "hair-cloth": {
+          "cells": 0,
+          "a": 0,
+          "b": 0
+        },
+        "wing-tail": {
+          "cells": 0,
+          "a": 0,
+          "b": 0
+        },
+        "wing-cloth": {
+          "cells": 0,
+          "a": 0,
+          "b": 0
+        },
+        "tail-cloth": {
+          "cells": 50,
+          "a": 0.0007669483255921752,
+          "b": 0.0032072384524763696
+        }
+      },
+      "residualMm": 0.000002384185793236071
+    },
+    "visible": [
+      true,
+      true,
+      true,
+      true,
+      true
+    ],
+    "garmentVertices": 6322,
+    "bodyVertices": 54412,
+    "bodyMaxChange": 0,
+    "samples": 1091,
+    "meanMM": 0,
+    "peakMM": 0,
+    "avatar": true
+  },
+  "still": {
+    "stats": {
+      "state": "实时",
+      "ticks": 236,
+      "ms": 162.9626007080078,
+      "peak": 0.036865949630737305,
+      "steps": 12,
+      "count": 3290
+    },
+    "contact": {
+      "state": "实时",
+      "steps": 29,
+      "peak": 0.0238056480884552,
+      "ms": 153.09999999403954,
+      "count": 175954,
+      "impulses": {
+        "hair-wing": {
+          "cells": 3,
+          "a": 0.0010567761286524422,
+          "b": 0.003408955253717555
+        },
+        "hair-tail": {
+          "cells": 1,
+          "a": 0.00026524862622827095,
+          "b": 0.0011532548966446561
+        },
+        "hair-cloth": {
+          "cells": 0,
+          "a": 0,
+          "b": 0
+        },
+        "wing-tail": {
+          "cells": 0,
+          "a": 0,
+          "b": 0
+        },
+        "wing-cloth": {
+          "cells": 0,
+          "a": 0,
+          "b": 0
+        },
+        "tail-cloth": {
+          "cells": 41,
+          "a": 0.0007997912691350572,
+          "b": 0.003344581670928421
+        }
+      },
+      "residualMm": 0.000002384185793236071
+    },
+    "visible": [
+      true,
+      true,
+      true,
+      true,
+      true
+    ],
+    "garmentVertices": 6322,
+    "bodyVertices": 54412,
+    "bodyMaxChange": 0,
+    "samples": 1091,
+    "meanMM": 0.0007347249746886735,
+    "peakMM": 0.002795152115123604,
+    "avatar": true
+  },
+  "wind": {
+    "stats": {
+      "state": "实时",
+      "ticks": 344,
+      "ms": 204.37860107421875,
+      "peak": 0.05844148248434067,
+      "steps": 12,
+      "count": 3290
+    },
+    "contact": {
+      "state": "实时",
+      "steps": 40,
+      "peak": 0.0351463258266449,
+      "ms": 151.59999999403954,
+      "count": 175954,
+      "impulses": {
+        "hair-wing": {
+          "cells": 85,
+          "a": 0.005656346901682497,
+          "b": 0.018246280328008055
+        },
+        "hair-tail": {
+          "cells": 3,
+          "a": 0.0038075771370554364,
+          "b": 0.016554683204588853
+        },
+        "hair-cloth": {
+          "cells": 0,
+          "a": 0,
+          "b": 0
+        },
+        "wing-tail": {
+          "cells": 0,
+          "a": 0,
+          "b": 0
+        },
+        "wing-cloth": {
+          "cells": 0,
+          "a": 0,
+          "b": 0
+        },
+        "tail-cloth": {
+          "cells": 79,
+          "a": 0.0026041085678234436,
+          "b": 0.010889908556352582
+        }
+      },
+      "residualMm": 0.000002384185793236071
+    },
+    "visible": [
+      true,
+      true,
+      true,
+      true,
+      true
+    ],
+    "garmentVertices": 6322,
+    "bodyVertices": 54412,
+    "bodyMaxChange": 0,
+    "samples": 1091,
+    "meanMM": 49.532335343959026,
+    "peakMM": 73.79367249372612,
+    "avatar": true
+  },
+  "remove": {
+    "stats": {
+      "state": "实时",
+      "ticks": 37,
+      "ms": 55.73139953613281,
+      "peak": 0.04622717201709747,
+      "steps": 7,
+      "count": 1792
+    },
+    "contact": {
+      "state": "实时",
+      "steps": 10,
+      "peak": 0.021769344806671143,
+      "ms": 136.29999999701977,
+      "count": 110102,
+      "impulses": {
+        "hair-wing": {
+          "cells": 2,
+          "a": 0.0016359031622388738,
+          "b": 0.0006184511954805498
+        },
+        "hair-tail": {
+          "cells": 3,
+          "a": 0.0017520193743511918,
+          "b": 0.007617475540657355
+        },
+        "hair-cloth": {
+          "cells": 0,
+          "a": 0,
+          "b": 0
+        },
+        "wing-tail": {
+          "cells": 0,
+          "a": 0,
+          "b": 0
+        },
+        "wing-cloth": {
+          "cells": 0,
+          "a": 0,
+          "b": 0
+        },
+        "tail-cloth": {
+          "cells": 0,
+          "a": 0,
+          "b": 0
+        }
+      },
+      "residualMm": 0.000002384185793236071
+    },
+    "visible": [
+      false,
+      false,
+      false,
+      false,
+      false
+    ],
+    "garmentVertices": 6322,
+    "bodyVertices": 54412,
+    "bodyMaxChange": 0,
+    "samples": 1091,
+    "meanMM": 18.080419983303965,
+    "peakMM": 31.497587330904437,
+    "avatar": true
+  },
+  "wear": {
+    "stats": {
+      "state": "实时",
+      "ticks": 36,
+      "ms": 182.8040008544922,
+      "peak": 0.036817073822021484,
+      "steps": 12,
+      "count": 3290
+    },
+    "contact": {
+      "state": "实时",
+      "steps": 7,
+      "peak": 0.021658629179000854,
+      "ms": 136.29999999701977,
+      "count": 175954,
+      "impulses": {
+        "hair-wing": {
+          "cells": 0,
+          "a": 0,
+          "b": 0
+        },
+        "hair-tail": {
+          "cells": 1,
+          "a": 0.0004919553772220771,
+          "b": 0.002138936422704683
+        },
+        "hair-cloth": {
+          "cells": 0,
+          "a": 0,
+          "b": 0
+        },
+        "wing-tail": {
+          "cells": 0,
+          "a": 0,
+          "b": 0
+        },
+        "wing-cloth": {
+          "cells": 0,
+          "a": 0,
+          "b": 0
+        },
+        "tail-cloth": {
+          "cells": 58,
+          "a": 0.00120297930742565,
+          "b": 0.005030640740143626
+        }
+      },
+      "residualMm": 0.000002384185793236071
+    },
+    "visible": [
+      true,
+      true,
+      true,
+      true,
+      true
+    ],
+    "garmentVertices": 6322,
+    "bodyVertices": 54412,
+    "bodyMaxChange": 0,
+    "samples": 1091,
+    "meanMM": 14.824077149671226,
+    "peakMM": 26.62974346672916,
+    "avatar": true
+  },
+  "pass": true
+}

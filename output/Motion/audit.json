@@ -1,0 +1,250 @@
+{
+  "matchingMotion": [
+    "full",
+    "portrait",
+    "orbit"
+  ],
+  "name": "Lilia-Motion.humanoit",
+  "sha256": "580b710f0068571eb2263e2d08048e7980f22cc4118b94c4480bf60bec02bd23",
+  "native": {
+    "title": "霜翎 · Lilia 02",
+    "drapeKey": "36d7f1ec7d9b6e96ffffe390",
+    "wearables": 24
+  },
+  "rig": {
+    "moving": 67,
+    "fixed": [
+      "Silk_1",
+      "Silk_21",
+      "Silk_25"
+    ],
+    "indirect": [
+      "Silk_25"
+    ],
+    "vertices": 163128,
+    "maxError": 8.940696716308594e-8,
+    "maxNorm": 7.945295310562983e-8
+  },
+  "cloth": {
+    "skirt": {
+      "label": "skirt",
+      "particles": 1380,
+      "pins": 92,
+      "peakDisplacementMm": 36.49678320998156,
+      "maxPinErrorMm": 0,
+      "loopStepMm": 6.846544467668665,
+      "maxStepMm": 10.28940333900085,
+      "steps": 1620
+    },
+    "shell": {
+      "label": "shell",
+      "particles": 858,
+      "pins": 99,
+      "peakDisplacementMm": 90.45837365032811,
+      "maxPinErrorMm": 0,
+      "loopStepMm": 14.867993305704749,
+      "maxStepMm": 29.006995429022982,
+      "steps": 1620
+    },
+    "knit": {
+      "label": "knit",
+      "particles": 442,
+      "pins": 54,
+      "peakDisplacementMm": 32.81807684372263,
+      "maxPinErrorMm": 0,
+      "loopStepMm": 6.44282454786047,
+      "maxStepMm": 26.03462183953224,
+      "steps": 1620
+    },
+    "arm-1": {
+      "label": "arm-1",
+      "particles": 320,
+      "pins": 34,
+      "peakDisplacementMm": 50.209683116963554,
+      "maxPinErrorMm": 0,
+      "loopStepMm": 35.95332477216144,
+      "maxStepMm": 52.36421512575479,
+      "steps": 1620
+    },
+    "arm1": {
+      "label": "arm1",
+      "particles": 320,
+      "pins": 34,
+      "peakDisplacementMm": 68.24538068410334,
+      "maxPinErrorMm": 0,
+      "loopStepMm": 29.019152840344884,
+      "maxStepMm": 42.63601375200193,
+      "steps": 1620
+    }
+  },
+  "views": {
+    "full": {
+      "gpu": "ANGLE (Intel, Intel(R) Graphics (0x00007DD5) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "vertices": 225638,
+      "chains": [
+        33,
+        12,
+        13,
+        13
+      ],
+      "size": [
+        920,
+        1196
+      ],
+      "frameCount": 150,
+      "fps": 30,
+      "distinct": 150,
+      "loopReproduced": true,
+      "maxStep": 25.382,
+      "peaks": {
+        "Dusk · Wing R": 225.313,
+        "Dusk · Wing L": 225.304,
+        "Moonstone · Tail": 142.093,
+        "Silk · Crown": 2.553,
+        "Silk · Fringe": 6.801,
+        "Silk · Right curls": 41.939,
+        "Silk · Left curls": 42.056,
+        "Silk · Waterfall": 40.478,
+        "Silk · Cascades": 38.145
+      },
+      "steps": {
+        "Knife-pleated skirt": 3.43,
+        "Amethyst  /  Pleat piping": 3.417,
+        "Lilac high tops": 0.261,
+        "Amethyst  /  Mock neck": 3.284,
+        "Amethyst  /  Utility belt": 1.79,
+        "Bomber  /  Glacier shell R": 7.705,
+        "Bomber  /  Glacier shell L": 3.623,
+        "Bomber  /  Rosette": 1.873,
+        "Bomber  /  Sleeve R": 5.957,
+        "Bomber  /  Sleeve & flight pocket": 5.5,
+        "Ivory horn · R": 3.434,
+        "Elfin ear · R": 2.706,
+        "Dusk · Wing R": 24.289,
+        "Ivory horn · L": 3.432,
+        "Elfin ear · L": 2.704,
+        "Dusk · Wing L": 25.382,
+        "Moonstone · Tail": 6.961,
+        "Silk · Crown": 3.007,
+        "Silk · Fringe": 3.045,
+        "Silk · Right curls": 9.003,
+        "Silk · Left curls": 10.898,
+        "Silk · Waterfall": 9.329,
+        "Silk · Cascades": 8.559,
+        "Halo · Woven camellia": 3.083
+      }
+    },
+    "portrait": {
+      "gpu": "ANGLE (Intel, Intel(R) Graphics (0x00007DD5) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "vertices": 225638,
+      "chains": [
+        33,
+        12,
+        13,
+        13
+      ],
+      "size": [
+        920,
+        1196
+      ],
+      "frameCount": 150,
+      "fps": 30,
+      "distinct": 150,
+      "loopReproduced": true,
+      "maxStep": 25.382,
+      "peaks": {
+        "Dusk · Wing R": 225.313,
+        "Dusk · Wing L": 225.304,
+        "Moonstone · Tail": 142.093,
+        "Silk · Crown": 2.553,
+        "Silk · Fringe": 6.801,
+        "Silk · Right curls": 41.939,
+        "Silk · Left curls": 42.056,
+        "Silk · Waterfall": 40.478,
+        "Silk · Cascades": 38.145
+      },
+      "steps": {
+        "Knife-pleated skirt": 3.43,
+        "Amethyst  /  Pleat piping": 3.417,
+        "Lilac high tops": 0.261,
+        "Amethyst  /  Mock neck": 3.284,
+        "Amethyst  /  Utility belt": 1.79,
+        "Bomber  /  Glacier shell R": 7.705,
+        "Bomber  /  Glacier shell L": 3.623,
+        "Bomber  /  Rosette": 1.873,
+        "Bomber  /  Sleeve R": 5.957,
+        "Bomber  /  Sleeve & flight pocket": 5.5,
+        "Ivory horn · R": 3.434,
+        "Elfin ear · R": 2.706,
+        "Dusk · Wing R": 24.289,
+        "Ivory horn · L": 3.432,
+        "Elfin ear · L": 2.704,
+        "Dusk · Wing L": 25.382,
+        "Moonstone · Tail": 6.961,
+        "Silk · Crown": 3.007,
+        "Silk · Fringe": 3.045,
+        "Silk · Right curls": 9.003,
+        "Silk · Left curls": 10.898,
+        "Silk · Waterfall": 9.329,
+        "Silk · Cascades": 8.559,
+        "Halo · Woven camellia": 3.083
+      }
+    },
+    "orbit": {
+      "gpu": "ANGLE (Intel, Intel(R) Graphics (0x00007DD5) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "vertices": 225638,
+      "chains": [
+        33,
+        12,
+        13,
+        13
+      ],
+      "size": [
+        920,
+        1196
+      ],
+      "frameCount": 150,
+      "fps": 30,
+      "distinct": 150,
+      "loopReproduced": true,
+      "maxStep": 25.382,
+      "peaks": {
+        "Dusk · Wing R": 225.313,
+        "Dusk · Wing L": 225.304,
+        "Moonstone · Tail": 142.093,
+        "Silk · Crown": 2.553,
+        "Silk · Fringe": 6.801,
+        "Silk · Right curls": 41.939,
+        "Silk · Left curls": 42.056,
+        "Silk · Waterfall": 40.478,
+        "Silk · Cascades": 38.145
+      },
+      "steps": {
+        "Knife-pleated skirt": 3.43,
+        "Amethyst  /  Pleat piping": 3.417,
+        "Lilac high tops": 0.261,
+        "Amethyst  /  Mock neck": 3.284,
+        "Amethyst  /  Utility belt": 1.79,
+        "Bomber  /  Glacier shell R": 7.705,
+        "Bomber  /  Glacier shell L": 3.623,
+        "Bomber  /  Rosette": 1.873,
+        "Bomber  /  Sleeve R": 5.957,
+        "Bomber  /  Sleeve & flight pocket": 5.5,
+        "Ivory horn · R": 3.434,
+        "Elfin ear · R": 2.706,
+        "Dusk · Wing R": 24.289,
+        "Ivory horn · L": 3.432,
+        "Elfin ear · L": 2.704,
+        "Dusk · Wing L": 25.382,
+        "Moonstone · Tail": 6.961,
+        "Silk · Crown": 3.007,
+        "Silk · Fringe": 3.045,
+        "Silk · Right curls": 9.003,
+        "Silk · Left curls": 10.898,
+        "Silk · Waterfall": 9.329,
+        "Silk · Cascades": 8.559,
+        "Halo · Woven camellia": 3.083
+      }
+    }
+  }
+}

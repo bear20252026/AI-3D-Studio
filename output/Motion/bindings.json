@@ -1,0 +1,133 @@
+{
+  "format": "little-endian uint16 indices and float32 normalized weights. idx 0..3 = locks, tail, wing R, wing L. Labels name cloth particle sets.",
+  "table": [
+    {
+      "name": "Amethyst  /  Pleat piping",
+      "label": "skirt",
+      "slots": 4,
+      "vertices": 3024,
+      "indexOffset": 0,
+      "weightOffset": 24192
+    },
+    {
+      "name": "Amethyst  /  Mock neck",
+      "label": "knit",
+      "slots": 8,
+      "vertices": 10657,
+      "indexOffset": 72576,
+      "weightOffset": 243088
+    },
+    {
+      "name": "Bomber  /  Glacier shell R",
+      "label": "shell",
+      "slots": 8,
+      "vertices": 18294,
+      "indexOffset": 584112,
+      "weightOffset": 876816
+    },
+    {
+      "name": "Bomber  /  Glacier shell L",
+      "label": "shell",
+      "slots": 8,
+      "vertices": 17484,
+      "indexOffset": 1462224,
+      "weightOffset": 1741968
+    },
+    {
+      "name": "Bomber  /  Rosette",
+      "label": "shell",
+      "slots": 8,
+      "vertices": 2176,
+      "indexOffset": 2301456,
+      "weightOffset": 2336272
+    },
+    {
+      "name": "Bomber  /  Sleeve R",
+      "label": "arm-1",
+      "slots": 8,
+      "vertices": 12791,
+      "indexOffset": 2405904,
+      "weightOffset": 2610560
+    },
+    {
+      "name": "Bomber  /  Sleeve & flight pocket",
+      "label": "arm1",
+      "slots": 8,
+      "vertices": 15107,
+      "indexOffset": 3019872,
+      "weightOffset": 3261584
+    },
+    {
+      "name": "Dusk · Wing R",
+      "idx": 2,
+      "slots": 4,
+      "vertices": 9699,
+      "indexOffset": 3745008,
+      "weightOffset": 3822600
+    },
+    {
+      "name": "Dusk · Wing L",
+      "idx": 3,
+      "slots": 4,
+      "vertices": 9699,
+      "indexOffset": 3977784,
+      "weightOffset": 4055376
+    },
+    {
+      "name": "Moonstone · Tail",
+      "idx": 1,
+      "slots": 4,
+      "vertices": 21506,
+      "indexOffset": 4210560,
+      "weightOffset": 4382608
+    },
+    {
+      "name": "Silk · Crown",
+      "idx": 0,
+      "slots": 4,
+      "vertices": 4272,
+      "indexOffset": 4726704,
+      "weightOffset": 4760880
+    },
+    {
+      "name": "Silk · Fringe",
+      "idx": 0,
+      "slots": 4,
+      "vertices": 9375,
+      "indexOffset": 4829232,
+      "weightOffset": 4904232
+    },
+    {
+      "name": "Silk · Right curls",
+      "idx": 0,
+      "slots": 4,
+      "vertices": 7000,
+      "indexOffset": 5054232,
+      "weightOffset": 5110232
+    },
+    {
+      "name": "Silk · Left curls",
+      "idx": 0,
+      "slots": 4,
+      "vertices": 7000,
+      "indexOffset": 5222232,
+      "weightOffset": 5278232
+    },
+    {
+      "name": "Silk · Waterfall",
+      "idx": 0,
+      "slots": 4,
+      "vertices": 6732,
+      "indexOffset": 5390232,
+      "weightOffset": 5444088
+    },
+    {
+      "name": "Silk · Cascades",
+      "idx": 0,
+      "slots": 4,
+      "vertices": 8312,
+      "indexOffset": 5551800,
+      "weightOffset": 5618296
+    }
+  ]
+}

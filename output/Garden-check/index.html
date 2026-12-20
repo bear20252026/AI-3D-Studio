@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>云上花庭 · 场景实测</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#191624;color:#f6f3fa;font:15px/1.7 "Microsoft YaHei",sans-serif}
+main{max-width:1230px;padding:3vw 4vw 40px;margin:auto}
+header,.caption,.data,nav{display:flex;align-items:center;gap:10px;flex-wrap:wrap}header,.caption{justify-content:space-between}
+h1{font:600 33px/1.4 "STSong",serif;letter-spacing:4px;margin:4px 0}small,.data b{color:#ffdfae;letter-spacing:1px}
+a{color:#f3d9ac;text-underline-offset:5px}header a{color:#342744;background:#ffdda6;padding:10px 24px;border-radius:30px;text-decoration:none}
+nav{gap:6px;margin:20px 0 10px}button{color:#e3dbee;background:#2c273c;cursor:pointer;font:inherit;padding:6px 13px;border:1px solid #423b54;border-radius:9px}button[aria-pressed=true],button:hover{background:#5b497c;color:white;border-color:#aa93d4}
+img{display:block;border-radius:12px;width:100%;max-height:76vh;object-fit:contain;background:#211c2f}
+.caption{padding:12px 0;color:#d5cbe3}.data{margin:12px 0;gap:20px;padding:14px 0;border-block:1px solid #504561}.data b{font-size:20px;display:block}p{color:#c3b8d4}footer{display:flex;gap:20px;flex-wrap:wrap}h2{font-size:17px;margin:0;color:white}
+</style></head>
+<body><main><header><div><small>HUMANOIT　×　THREADFIT</small><h1>云上花庭</h1>霜翎 · 无头 Chrome 实测画面</div><a href="http://127.0.0.1:5882/play/">进入本机场景　→</a></header>
+<nav aria-label="查看画面"></nav><img id="shot" alt="霜翎的原装造型" src="start.png">
+<div class="caption"><h2 id="label">原装</h2><span id="note"></span></div>
+<div class="data"><div><b>54,412</b>人体顶点</div><div><b>225,638</b>原装穿戴层顶点</div><div><b>71</b>霜翎附加骨骼</div><div><b>3,290</b>原装布料控制点</div><div><b>9–18 FPS</b>两轮运动时采样</div></div>
+<p>两轮无头测试使用 Intel 核显和 1340 × 830 画面。场景仍在优化帧率与高速动作下的穿模。原版可选的 Athletic 体型和皮肤细节包未装。若进入场景时无法连接，请先在 Humanoit-Studio 目录双击 Start-Garden.cmd。</p>
+<footer><a href="qa.json">首轮移动与镜头</a><a href="repeat/qa.json">第二轮移动与镜头</a><a href="interaction.json">穿脱与风速记录</a><a href="other.json">跨角色记录</a><a href="../../云上花庭-使用与开发.md">使用与开发指南</a></footer></main>
+<script>
+const shots=[
+ ['原装','start','直接打开 Lilia-Contact.humanoit，24 个原工程穿戴层'],
+ ['面部','portrait','原版 Anime 面部与发饰'],
+ ['背面','rear','长发、翅膀和龙尾的穿戴关系'],
+ ['奔跑','sprint','按住 W 和 Shift，采样速度 3.39 米每秒'],
+ ['跳跃','jump','空格起跳，直接捕获原版渲染画布'],
+ ['衣橱','wardrobe','同一件外套的五个部件联动'],
+ ['卸下夹克','no-jacket','模拟控制点从 3,290 个变为 1,792 个'],
+ ['轻运动','style-sport','运动衫与短裤沿用原版贴身变形'],
+ ['花庭','style-garden','伞裙和上衣合计 1,080 个布料控制点'],
+ ['风速实测','wind','风速 7 米每秒时，裙摆最大位移约 69 毫米'],
+ ['Petite','petite','第二个原版人物使用自身衣物与 540 个布料控制点']
+]
+const nav=document.querySelector('nav'),shot=document.querySelector('#shot')
+let selected=0
+function choose(i){
+ selected=(i+shots.length)%shots.length
+ const [name,file,desc]=shots[selected]
+ shot.src=file+'.png';shot.alt=name+' · '+desc
+ document.getElementById('label').textContent=name
+ document.getElementById('note').textContent=desc
+ Array.from(nav.children).forEach((b,k)=>b.setAttribute('aria-pressed',k===selected))
+}
+shots.forEach(([name],i)=>{const b=document.createElement('button');b.textContent=name;b.onclick=()=>choose(i);nav.append(b)})
+document.onkeydown=e=>{if(e.key==='ArrowLeft')choose(selected-1);if(e.key==='ArrowRight')choose(selected+1)}
+choose(0)
+</script></body></html>

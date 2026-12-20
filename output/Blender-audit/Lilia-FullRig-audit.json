@@ -1,0 +1,4543 @@
+{
+  "version": "5.2.2 LTS",
+  "bones": 1185,
+  "bodyVertices": 56742,
+  "bodyTriangles": 108820,
+  "bodyRange": [
+    [
+      -0.45058882236480713,
+      -0.28432902693748474,
+      -9.885010143761974e-09
+    ],
+    [
+      0.4505901336669922,
+      0.07915636152029037,
+      1.6876643896102905
+    ]
+  ],
+  "bodyTopologyHash": "5caf0e2a89c20fc51b4c70255373a7322fd3700c6bad620427dd095dd2b05abf",
+  "bodyKeyNames": [
+    "eyeBlinkLeft",
+    "eyeLookDownLeft",
+    "eyeLookInLeft",
+    "eyeLookOutLeft",
+    "eyeLookUpLeft",
+    "eyeSquintLeft",
+    "eyeWideLeft",
+    "eyeBlinkRight",
+    "eyeLookDownRight",
+    "eyeLookInRight",
+    "eyeLookOutRight",
+    "eyeLookUpRight",
+    "eyeSquintRight",
+    "eyeWideRight",
+    "jawForward",
+    "jawLeft",
+    "jawRight",
+    "jawOpen",
+    "mouthFunnel",
+    "mouthPucker",
+    "mouthLeft",
+    "mouthRight",
+    "mouthSmileLeft",
+    "mouthSmileRight",
+    "mouthFrownLeft",
+    "mouthFrownRight",
+    "mouthDimpleLeft",
+    "mouthDimpleRight",
+    "mouthStretchLeft",
+    "mouthStretchRight",
+    "mouthRollLower",
+    "mouthRollUpper",
+    "mouthShrugLower",
+    "mouthShrugUpper",
+    "mouthPressLeft",
+    "mouthPressRight",
+    "mouthLowerDownLeft",
+    "mouthLowerDownRight",
+    "mouthUpperUpLeft",
+    "mouthUpperUpRight",
+    "browDownLeft",
+    "browDownRight",
+    "browInnerUp",
+    "browOuterUpLeft",
+    "browOuterUpRight",
+    "cheekPuff",
+    "cheekSquintLeft",
+    "cheekSquintRight",
+    "noseSneerLeft",
+    "noseSneerRight",
+    "tongueOut"
+  ],
+  "retainedAuxiliary": {
+    "hair": {
+      "expected": 32,
+      "retained": []
+    },
+    "wings": {
+      "expected": 26,
+      "retained": []
+    },
+    "tail": {
+      "expected": 12,
+      "retained": []
+    }
+  },
+  "bodyWeighting": {
+    "jointCount": 897,
+    "unweighted": 0,
+    "major": [
+      [
+        "head",
+        0.0456
+      ],
+      [
+        "spine_04",
+        0.0298
+      ],
+      [
+        "FACIAL_L_Ear1",
+        0.0203
+      ],
+      [
+        "FACIAL_R_Ear1",
+        0.0203
+      ],
+      [
+        "foot_r",
+        0.0192
+      ],
+      [
+        "foot_l",
+        0.0192
+      ],
+      [
+        "pelvis",
+        0.0159
+      ],
+      [
+        "calf_twist_01_l",
+        0.0131
+      ]
+    ]
+  },
+  "wardrobe": {
+    "Halo · Woven camellia": {
+      "hideSeparately": true,
+      "objects": [
+        {
+          "name": "Halo · Woven camellia",
+          "vertices": 3124,
+          "faces": 5748,
+          "linkedToBody": false,
+          "mods": [
+            "ARMATURE"
+          ],
+          "keys": [],
+          "jointCount": 40,
+          "unweighted": 0,
+          "major": [
+            [
+              "head",
+              0.2387
+            ],
+            [
+              "FACIAL_L_Masseter",
+              0.1594
+            ],
+            [
+              "FACIAL_L_12IPV_CheekL4",
+              0.137
+            ],
+            [
+              "FACIAL_L_12IPV_ForeheadOut29",
+              0.0886
+            ],
+            [
+              "FACIAL_L_12IPV_ForeheadOut28",
+              0.0701
+            ],
+            [
+              "FACIAL_L_CheekOuter3",
+              0.0643
+            ],
+            [
+              "FACIAL_L_12IPV_ForeheadOut31",
+              0.0472
+            ],
+            [
+              "FACIAL_L_12IPV_Jawline5",
+              0.0297
+            ]
+          ]
+        }
+      ]
+    },
+    "Silk · Cascades": {
+      "hideSeparately": true,
+      "objects": [
+        {
+          "name": "Silk · Cascades",
+          "vertices": 8312,
+          "faces": 16560,
+          "linkedToBody": false,
+          "mods": [
+            "ARMATURE"
+          ],
+          "keys": [],
+          "jointCount": 46,
+          "unweighted": 0,
+          "major": [
+            [
+              "head",
+              0.2083
+            ],
+            [
+              "spine_04",
+              0.1925
+            ],
+            [
+              "pelvis",
+              0.1812
+            ],
+            [
+              "FACIAL_C_Hair6",
+              0.0579
+            ],
+            [
+              "thigh_bck_r",
+              0.0535
+            ],
+            [
+              "spine_03",
+              0.0509
+            ],
+            [
+              "thigh_bck_l",
+              0.0505
+            ],
+            [
+              "clavicle_scap_r",
+              0.0427
+            ]
+          ]
+        }
+      ]
+    },
+    "Silk · Waterfall": {
+      "hideSeparately": true,
+      "objects": [
+        {
+          "name": "Silk · Waterfall",
+          "vertices": 6732,
+          "faces": 13420,
+          "linkedToBody": false,
+          "mods": [
+            "ARMATURE"
+          ],
+          "keys": [],
+          "jointCount": 58,
+          "unweighted": 0,
+          "major": [
+            [
+              "head",
+              0.2257
+            ],
+            [
+              "pelvis",
+              0.156
+            ],
+            [
+              "spine_04",
+              0.1361
+            ],
+            [
+              "FACIAL_C_Hair6",
+              0.0519
+            ],
+            [
+              "thigh_bck_l",
+              0.0472
+            ],
+            [
+              "thigh_bck_r",
+              0.0444
+            ],
+            [
+              "clavicle_scap_r",
+              0.0329
+            ],
+            [
+              "FACIAL_C_Hair5",
+              0.0329
+            ]
+          ]
+        }
+      ]
+    },
+    "Silk · Left curls": {
+      "hideSeparately": true,
+      "objects": [
+        {
+          "name": "Silk · Left curls",
+          "vertices": 7000,
+          "faces": 13940,
+          "linkedToBody": false,
+          "mods": [
+            "ARMATURE"
+          ],
+          "keys": [],
+          "jointCount": 72,
+          "unweighted": 0,
+          "major": [
+            [
+              "upperarm_twistCor_02_l",
+              0.1455
+            ],
+            [
+              "lowerarm_twist_02_l",
+              0.1068
+            ],
+            [
+              "head",
+              0.106
+            ],
+            [
+              "upperarm_twistCor_01_l",
+              0.0523
+            ],
+            [
+              "clavicle_l",
+              0.0517
+            ],
+            [
+              "spine_04",
+              0.0454
+            ],
+            [
+              "lowerarm_bck_l",
+              0.0451
+            ],
+            [
+              "lowerarm_out_l",
+              0.035
+            ]
+          ]
+        }
+      ]
+    },
+    "Silk · Right curls": {
+      "hideSeparately": true,
+      "objects": [
+        {
+          "name": "Silk · Right curls",
+          "vertices": 7000,
+          "faces": 13940,
+          "linkedToBody": false,
+          "mods": [
+            "ARMATURE"
+          ],
+          "keys": [],
+          "jointCount": 74,
+          "unweighted": 0,
+          "major": [
+            [
+              "upperarm_twistCor_02_r",
+              0.1387
+            ],
+            [
+              "head",
+              0.0997
+            ],
+            [
+              "lowerarm_twist_02_r",
+              0.096
+            ],
+            [
+              "upperarm_twistCor_01_r",
+              0.0523
+            ],
+            [
+              "clavicle_r",
+              0.0495
+            ],
+            [
+              "spine_04",
+              0.0435
+            ],
+            [
+              "thigh_bck_lwr_r",
+              0.0418
+            ],
+            [
+              "lowerarm_bck_r",
+              0.0406
+            ]
+          ]
+        }
+      ]
+    },
+    "Silk · Fringe": {
+      "hideSeparately": true,
+      "objects": [
+        {
+          "name": "Silk · Fringe",
+          "vertices": 9375,
+          "faces": 18630,
+          "linkedToBody": false,
+          "mods": [
+            "ARMATURE"
+          ],
+          "keys": [],
+          "jointCount": 271,
+          "unweighted": 0,
+          "major": [
+            [
+              "FACIAL_C_Hair2",
+              0.0789
+            ],
+            [
+              "head",
+              0.0728
+            ],
+            [
+              "FACIAL_C_Hair3",
+              0.0405
+            ],
+            [
+              "FACIAL_R_12IPV_Hair1",
+              0.0387
+            ],
+            [
+              "FACIAL_C_Hair4",
+              0.0336
+            ],
+            [
+              "FACIAL_L_12IPV_Hair1",
+              0.0271
+            ],
+            [
+              "FACIAL_L_HairA1",
+              0.0217
+            ],
+            [
+              "FACIAL_L_HairA2",
+              0.0202
+            ]
+          ]
+        }
+      ]
+    },
+    "Silk · Crown": {
+      "hideSeparately": true,
+      "objects": [
+        {
+          "name": "Silk · Crown",
+          "vertices": 4272,
+          "faces": 8384,
+          "linkedToBody": false,
+          "mods": [
+            "ARMATURE"
+          ],
+          "keys": [],
+          "jointCount": 192,
+          "unweighted": 0,
+          "major": [
+            [
+              "head",
+              0.095
+            ],
+            [
+              "FACIAL_C_Hair5",
+              0.0518
+            ],
+            [
+              "FACIAL_C_Hair4",
+              0.0465
+            ],
+            [
+              "FACIAL_R_HairB2",
+              0.0232
+            ],
+            [
+              "FACIAL_L_HairB2",
+              0.0232
+            ],
+            [
+              "FACIAL_R_HairC1",
+              0.022
+            ],
+            [
+              "FACIAL_L_HairC1",
+              0.0219
+            ],
+            [
+              "FACIAL_C_Hair3",
+              0.0213
+            ]
+          ]
+        }
+      ]
+    },
+    "Moonstone · Tail": {
+      "hideSeparately": true,
+      "objects": [
+        {
+          "name": "Moonstone · Tail",
+          "vertices": 21506,
+          "faces": 32496,
+          "linkedToBody": false,
+          "mods": [
+            "ARMATURE"
+          ],
+          "keys": [],
+          "jointCount": 17,
+          "unweighted": 0,
+          "major": [
+            [
+              "thigh_bck_lwr_l",
+              0.2458
+            ],
+            [
+              "thigh_twistCor_02_l",
+              0.1991
+            ],
+            [
+              "thigh_twistCor_01_l",
+              0.1932
+            ],
+            [
+              "pelvis",
+              0.1415
+            ],
+            [
+              "thigh_out_l",
+              0.0489
+            ],
+            [
+              "calf_twistCor_02_l",
+              0.0409
+            ],
+            [
+              "calf_twist_02_l",
+              0.0401
+            ],
+            [
+              "thigh_bck_lwr_r",
+              0.0301
+            ]
+          ]
+        }
+      ]
+    },
+    "Dusk · Wing L": {
+      "hideSeparately": true,
+      "objects": [
+        {
+          "name": "Dusk · Wing L",
+          "vertices": 9699,
+          "faces": 18682,
+          "linkedToBody": false,
+          "mods": [
+            "ARMATURE"
+          ],
+          "keys": [],
+          "jointCount": 15,
+          "unweighted": 0,
+          "major": [
+            [
+              "upperarm_twistCor_01_l",
+              0.1872
+            ],
+            [
+              "upperarm_twistCor_02_l",
+              0.1658
+            ],
+            [
+              "clavicle_l",
+              0.1495
+            ],
+            [
+              "upperarm_bck_l",
+              0.1232
+            ],
+            [
+              "upperarm_out_l",
+              0.0983
+            ],
+            [
+              "spine_04",
+              0.0876
+            ],
+            [
+              "clavicle_scap_l",
+              0.0679
+            ],
+            [
+              "upperarm_tricep_l",
+              0.0608
+            ]
+          ]
+        }
+      ]
+    },
+    "Elfin ear · L": {
+      "hideSeparately": true,
+      "objects": [
+        {
+          "name": "Elfin ear · L",
+          "vertices": 262,
+          "faces": 324,
+          "linkedToBody": false,
+          "mods": [
+            "ARMATURE"
+          ],
+          "keys": [],
+          "jointCount": 14,
+          "unweighted": 0,
+          "major": [
+            [
+              "FACIAL_L_Ear1",
+              0.3146
+            ],
+            [
+              "FACIAL_L_Ear4",
+              0.2278
+            ],
+            [
+              "head",
+              0.1794
+            ],
+            [
+              "FACIAL_L_Ear2",
+              0.0926
+            ],
+            [
+              "FACIAL_L_JawBulge",
+              0.0582
+            ],
+            [
+              "FACIAL_L_Ear3",
+              0.0524
+            ],
+            [
+              "FACIAL_L_Masseter",
+              0.0429
+            ],
+            [
+              "FACIAL_L_JawRecess",
+              0.0137
+            ]
+          ]
+        }
+      ]
+    },
+    "Ivory horn · L": {
+      "hideSeparately": true,
+      "objects": [
+        {
+          "name": "Ivory horn · L",
+          "vertices": 2184,
+          "faces": 3936,
+          "linkedToBody": false,
+          "mods": [
+            "ARMATURE"
+          ],
+          "keys": [],
+          "jointCount": 17,
+          "unweighted": 0,
+          "major": [
+            [
+              "FACIAL_L_HairA5",
+              0.2697
+            ],
+            [
+              "FACIAL_L_HairB4",
+              0.256
+            ],
+            [
+              "FACIAL_L_HairA6",
+              0.1004
+            ],
+            [
+              "FACIAL_L_HairB5",
+              0.0816
+            ],
+            [
+              "FACIAL_L_HairB3",
+              0.069
+            ],
+            [
+              "FACIAL_L_HairC2",
+              0.0628
+            ],
+            [
+              "FACIAL_L_HairA4",
+              0.0512
+            ],
+            [
+              "FACIAL_L_HairC3",
+              0.0473
+            ]
+          ]
+        }
+      ]
+    },
+    "Dusk · Wing R": {
+      "hideSeparately": true,
+      "objects": [
+        {
+          "name": "Dusk · Wing R",
+          "vertices": 9699,
+          "faces": 18682,
+          "linkedToBody": false,
+          "mods": [
+            "ARMATURE"
+          ],
+          "keys": [],
+          "jointCount": 15,
+          "unweighted": 0,
+          "major": [
+            [
+              "upperarm_twistCor_01_r",
+              0.1829
+            ],
+            [
+              "upperarm_twistCor_02_r",
+              0.1661
+            ],
+            [
+              "clavicle_r",
+              0.1391
+            ],
+            [
+              "upperarm_out_r",
+              0.1163
+            ],
+            [
+              "upperarm_bck_r",
+              0.1124
+            ],
+            [
+              "spine_04",
+              0.0954
+            ],
+            [
+              "clavicle_scap_r",
+              0.0679
+            ],
+            [
+              "upperarm_tricep_r",
+              0.0608
+            ]
+          ]
+        }
+      ]
+    },
+    "Elfin ear · R": {
+      "hideSeparately": true,
+      "objects": [
+        {
+          "name": "Elfin ear · R",
+          "vertices": 262,
+          "faces": 324,
+          "linkedToBody": false,
+          "mods": [
+            "ARMATURE"
+          ],
+          "keys": [],
+          "jointCount": 15,
+          "unweighted": 0,
+          "major": [
+            [
+              "FACIAL_R_Ear1",
+              0.3172
+            ],
+            [
+              "FACIAL_R_Ear4",
+              0.2319
+            ],
+            [
+              "head",
+              0.1727
+            ],
+            [
+              "FACIAL_R_Ear2",
+              0.0925
+            ],
+            [
+              "FACIAL_R_JawBulge",
+              0.0577
+            ],
+            [
+              "FACIAL_R_Ear3",
+              0.0541
+            ],
+            [
+              "FACIAL_R_Masseter",
+              0.0419
+            ],
+            [
+              "FACIAL_R_JawRecess",
+              0.0136
+            ]
+          ]
+        }
+      ]
+    },
+    "Ivory horn · R": {
+      "hideSeparately": true,
+      "objects": [
+        {
+          "name": "Ivory horn · R",
+          "vertices": 2184,
+          "faces": 3936,
+          "linkedToBody": false,
+          "mods": [
+            "ARMATURE"
+          ],
+          "keys": [],
+          "jointCount": 17,
+          "unweighted": 0,
+          "major": [
+            [
+              "FACIAL_R_HairA5",
+              0.2724
+            ],
+            [
+              "FACIAL_R_HairB4",
+              0.258
+            ],
+            [
+              "FACIAL_R_HairA6",
+              0.0993
+            ],
+            [
+              "FACIAL_R_HairB5",
+              0.0837
+            ],
+            [
+              "FACIAL_R_HairB3",
+              0.0705
+            ],
+            [
+              "FACIAL_R_HairC2",
+              0.0608
+            ],
+            [
+              "FACIAL_R_HairA4",
+              0.051
+            ],
+            [
+              "FACIAL_R_HairC3",
+              0.0469
+            ]
+          ]
+        }
+      ]
+    },
+    "Bomber  /  Sleeve & flight pocket": {
+      "hideSeparately": true,
+      "objects": [
+        {
+          "name": "Bomber  /  Sleeve & flight pocket",
+          "vertices": 15107,
+          "faces": 27542,
+          "linkedToBody": false,
+          "mods": [
+            "ARMATURE"
+          ],
+          "keys": [],
+          "jointCount": 31,
+          "unweighted": 0,
+          "major": [
+            [
+              "lowerarm_twist_02_l",
+              0.2007
+            ],
+            [
+              "upperarm_twistCor_02_l",
+              0.1217
+            ],
+            [
+              "thigh_out_l",
+              0.0664
+            ],
+            [
+              "lowerarm_twist_01_l",
+              0.0586
+            ],
+            [
+              "upperarm_bicep_l",
+              0.0474
+            ],
+            [
+              "upperarm_twistCor_01_l",
+              0.0468
+            ],
+            [
+              "spine_01",
+              0.0413
+            ],
+            [
+              "lowerarm_fwd_l",
+              0.0354
+            ]
+          ]
+        }
+      ]
+    },
+    "Bomber  /  Sleeve R": {
+      "hideSeparately": true,
+      "objects": [
+        {
+          "name": "Bomber  /  Sleeve R",
+          "vertices": 12791,
+          "faces": 23384,
+          "linkedToBody": false,
+          "mods": [
+            "ARMATURE"
+          ],
+          "keys": [],
+          "jointCount": 31,
+          "unweighted": 0,
+          "major": [
+            [
+              "lowerarm_twist_02_r",
+              0.1959
+            ],
+            [
+              "upperarm_twistCor_02_r",
+              0.0852
+            ],
+            [
+              "thigh_out_r",
+              0.0816
+            ],
+            [
+              "lowerarm_twist_01_r",
+              0.0669
+            ],
+            [
+              "thigh_twistCor_01_r",
+              0.0505
+            ],
+            [
+              "spine_01",
+              0.0485
+            ],
+            [
+              "upperarm_twistCor_01_r",
+              0.0433
+            ],
+            [
+              "clavicle_r",
+              0.0414
+            ]
+          ]
+        }
+      ]
+    },
+    "Bomber  /  Rosette": {
+      "hideSeparately": true,
+      "objects": [
+        {
+          "name": "Bomber  /  Rosette",
+          "vertices": 2176,
+          "faces": 4248,
+          "linkedToBody": false,
+          "mods": [
+            "ARMATURE"
+          ],
+          "keys": [],
+          "jointCount": 5,
+          "unweighted": 0,
+          "major": [
+            [
+              "clavicle_pec_l",
+              0.5269
+            ],
+            [
+              "spine_04",
+              0.4601
+            ],
+            [
+              "upperarm_fwd_l",
+              0.0107
+            ],
+            [
+              "spine_04_latissimus_l",
+              0.0013
+            ],
+            [
+              "spine_03",
+              0.001
+            ]
+          ]
+        }
+      ]
+    },
+    "Bomber  /  Glacier shell L": {
+      "hideSeparately": true,
+      "objects": [
+        {
+          "name": "Bomber  /  Glacier shell L",
+          "vertices": 17484,
+          "faces": 30820,
+          "linkedToBody": false,
+          "mods": [
+            "ARMATURE"
+          ],
+          "keys": [],
+          "jointCount": 37,
+          "unweighted": 0,
+          "major": [
+            [
+              "spine_04",
+              0.1398
+            ],
+            [
+              "pelvis",
+              0.1306
+            ],
+            [
+              "clavicle_pec_l",
+              0.0882
+            ],
+            [
+              "thigh_fwd_lwr_l",
+              0.0815
+            ],
+            [
+              "thigh_bck_lwr_l",
+              0.066
+            ],
+            [
+              "spine_03",
+              0.0618
+            ],
+            [
+              "thigh_out_l",
+              0.057
+            ],
+            [
+              "spine_02",
+              0.0569
+            ]
+          ]
+        }
+      ]
+    },
+    "Bomber  /  Glacier shell R": {
+      "hideSeparately": true,
+      "objects": [
+        {
+          "name": "Bomber  /  Glacier shell R",
+          "vertices": 18294,
+          "faces": 31548,
+          "linkedToBody": false,
+          "mods": [
+            "ARMATURE"
+          ],
+          "keys": [],
+          "jointCount": 35,
+          "unweighted": 0,
+          "major": [
+            [
+              "spine_04",
+              0.1441
+            ],
+            [
+              "pelvis",
+              0.1326
+            ],
+            [
+              "clavicle_pec_r",
+              0.1022
+            ],
+            [
+              "thigh_fwd_lwr_r",
+              0.0734
+            ],
+            [
+              "thigh_bck_lwr_r",
+              0.061
+            ],
+            [
+              "spine_03",
+              0.0591
+            ],
+            [
+              "spine_02",
+              0.0557
+            ],
+            [
+              "thigh_out_r",
+              0.0545
+            ]
+          ]
+        }
+      ]
+    },
+    "Amethyst  /  Utility belt": {
+      "hideSeparately": true,
+      "objects": [
+        {
+          "name": "Amethyst  /  Utility belt",
+          "vertices": 3380,
+          "faces": 5880,
+          "linkedToBody": false,
+          "mods": [
+            "ARMATURE"
+          ],
+          "keys": [],
+          "jointCount": 15,
+          "unweighted": 0,
+          "major": [
+            [
+              "spine_02",
+              0.4602
+            ],
+            [
+              "pelvis",
+              0.1757
+            ],
+            [
+              "spine_03",
+              0.1417
+            ],
+            [
+              "spine_01",
+              0.0888
+            ],
+            [
+              "thigh_fwd_r",
+              0.0873
+            ],
+            [
+              "thigh_fwd_lwr_r",
+              0.0166
+            ],
+            [
+              "thigh_fwd_l",
+              0.0119
+            ],
+            [
+              "spine_04",
+              0.0045
+            ]
+          ]
+        }
+      ]
+    },
+    "Amethyst  /  Mock neck": {
+      "hideSeparately": true,
+      "objects": [
+        {
+          "name": "Amethyst  /  Mock neck",
+          "vertices": 10657,
+          "faces": 20582,
+          "linkedToBody": false,
+          "mods": [
+            "ARMATURE"
+          ],
+          "keys": [],
+          "jointCount": 72,
+          "unweighted": 0,
+          "major": [
+            [
+              "spine_04",
+              0.3977
+            ],
+            [
+              "neck_01",
+              0.1038
+            ],
+            [
+              "spine_03",
+              0.0882
+            ],
+            [
+              "spine_02",
+              0.0596
+            ],
+            [
+              "clavicle_r",
+              0.04
+            ],
+            [
+              "clavicle_l",
+              0.0397
+            ],
+            [
+              "clavicle_pec_l",
+              0.0318
+            ],
+            [
+              "clavicle_pec_r",
+              0.0309
+            ]
+          ]
+        }
+      ]
+    },
+    "Lilac high tops": {
+      "hideSeparately": true,
+      "objects": [
+        {
+          "name": "Lilac high tops",
+          "vertices": 44792,
+          "faces": 80056,
+          "linkedToBody": false,
+          "mods": [
+            "ARMATURE"
+          ],
+          "keys": [],
+          "jointCount": 32,
+          "unweighted": 0,
+          "major": [
+            [
+              "foot_l",
+              0.298
+            ],
+            [
+              "foot_r",
+              0.298
+            ],
+            [
+              "calf_twist_01_l",
+              0.1071
+            ],
+            [
+              "calf_twist_01_r",
+              0.1071
+            ],
+            [
+              "bigtoe_02_r",
+              0.0237
+            ],
+            [
+              "bigtoe_02_l",
+              0.0237
+            ],
+            [
+              "ankle_fwd_r",
+              0.0171
+            ],
+            [
+              "ankle_fwd_l",
+              0.0171
+            ]
+          ]
+        }
+      ]
+    },
+    "Amethyst  /  Pleat piping": {
+      "hideSeparately": true,
+      "objects": [
+        {
+          "name": "Amethyst  /  Pleat piping",
+          "vertices": 3024,
+          "faces": 5364,
+          "linkedToBody": false,
+          "mods": [
+            "ARMATURE"
+          ],
+          "keys": [],
+          "jointCount": 20,
+          "unweighted": 0,
+          "major": [
+            [
+              "pelvis",
+              0.1582
+            ],
+            [
+              "thigh_twistCor_01_l",
+              0.1324
+            ],
+            [
+              "thigh_twistCor_01_r",
+              0.1225
+            ],
+            [
+              "spine_02",
+              0.0705
+            ],
+            [
+              "spine_01",
+              0.0571
+            ],
+            [
+              "thigh_twistCor_02_l",
+              0.0549
+            ],
+            [
+              "thigh_twistCor_02_r",
+              0.0535
+            ],
+            [
+              "thigh_bck_lwr_l",
+              0.0486
+            ]
+          ]
+        }
+      ]
+    },
+    "Knife-pleated skirt": {
+      "hideSeparately": true,
+      "objects": [
+        {
+          "name": "Knife-pleated skirt",
+          "vertices": 6322,
+          "faces": 10080,
+          "linkedToBody": false,
+          "mods": [
+            "ARMATURE"
+          ],
+          "keys": [],
+          "jointCount": 21,
+          "unweighted": 0,
+          "major": [
+            [
+              "pelvis",
+              0.1972
+            ],
+            [
+              "spine_02",
+              0.1159
+            ],
+            [
+              "thigh_twistCor_01_l",
+              0.085
+            ],
+            [
+              "thigh_twistCor_01_r",
+              0.0825
+            ],
+            [
+              "spine_01",
+              0.0782
+            ],
+            [
+              "thigh_out_r",
+              0.0454
+            ],
+            [
+              "thigh_bck_lwr_l",
+              0.0454
+            ],
+            [
+              "thigh_out_l",
+              0.0439
+            ]
+          ]
+        }
+      ]
+    }
+  },
+  "bodyDeltaAfterHidingAllMm": 0.0,
+  "wardrobeCount": 24,
+  "modifierTypes": {
+    "ARMATURE": 30
+  },
+  "physicsObjects": [],
+  "particleSystems": 0,
+  "actions": [],
+  "drivers": 0,
+  "poseConstraints": 0,
+  "extraBones": [
+    "FACIAL_C_Hair1",
+    "FACIAL_C_Hair2",
+    "FACIAL_C_Hair3",
+    "FACIAL_C_Hair4",
+    "FACIAL_C_Hair5",
+    "FACIAL_C_Hair6",
+    "FACIAL_L_12IPV_Hair1",
+    "FACIAL_L_HairA1",
+    "FACIAL_L_HairA2",
+    "FACIAL_L_HairA3",
+    "FACIAL_L_HairA4",
+    "FACIAL_L_HairA5",
+    "FACIAL_L_HairA6",
+    "FACIAL_L_HairB1",
+    "FACIAL_L_HairB2",
+    "FACIAL_L_HairB3",
+    "FACIAL_L_HairB4",
+    "FACIAL_L_HairB5",
+    "FACIAL_L_HairC1",
+    "FACIAL_L_HairC2",
+    "FACIAL_L_HairC3",
+    "FACIAL_L_HairC4",
+    "FACIAL_R_12IPV_Hair1",
+    "FACIAL_R_HairA1",
+    "FACIAL_R_HairA2",
+    "FACIAL_R_HairA3",
+    "FACIAL_R_HairA4",
+    "FACIAL_R_HairA5",
+    "FACIAL_R_HairA6",
+    "FACIAL_R_HairB1",
+    "FACIAL_R_HairB2",
+    "FACIAL_R_HairB3",
+    "FACIAL_R_HairB4",
+    "FACIAL_R_HairB5",
+    "FACIAL_R_HairC1",
+    "FACIAL_R_HairC2",
+    "FACIAL_R_HairC3",
+    "FACIAL_R_HairC4"
+  ],
+  "renderImages": [
+    {
+      "name": "Image_0",
+      "size": [
+        4096,
+        2048
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_1",
+      "size": [
+        4096,
+        2048
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_10",
+      "size": [
+        512,
+        512
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_100",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_101",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_102",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_103",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_104",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_105",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_106",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_107",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_108",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_109",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_11",
+      "size": [
+        512,
+        512
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_110",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_111",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_112",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_113",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_114",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_115",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_116",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_117",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_118",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_119",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_12",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_120",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_121",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_122",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_123",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_124",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_125",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_126",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_127",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_128",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_129",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_13",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_130",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_131",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_132",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_133",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_134",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_135",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_136",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_137",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_138",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_139",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_14",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_140",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_141",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_142",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_143",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_144",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_145",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_146",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_147",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_148",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_149",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_15",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_150",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_151",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_152",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_153",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_154",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_155",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_156",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_157",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_158",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_159",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_16",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_160",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_161",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_162",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_163",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_164",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_165",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_166",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_167",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_168",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_169",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_17",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_170",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_171",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_172",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_173",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_174",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_175",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_176",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_177",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_178",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_179",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_18",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_180",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_181",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_182",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_183",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_184",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_185",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_186",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_187",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_188",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_189",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_19",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_190",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_191",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_192",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_193",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_194",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_195",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_196",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_197",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_198",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_199",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_2",
+      "size": [
+        4096,
+        2048
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_20",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_200",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_201",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_202",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_203",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_204",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_205",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_206",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_207",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_208",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_209",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_21",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_210",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_211",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_212",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_213",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_214",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_215",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_216",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_217",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_218",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_219",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_22",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_220",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_221",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_222",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_223",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_224",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_225",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_226",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_227",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_228",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_229",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_23",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_230",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_231",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_232",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_233",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_234",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_235",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_236",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_237",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_238",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_239",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_24",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_240",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_241",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_242",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_243",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_244",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_245",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_246",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_247",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_248",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_249",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_25",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_250",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_251",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_252",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_253",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_254",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_255",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_256",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_257",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_258",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_259",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_26",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_260",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_261",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_262",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_263",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_264",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_265",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_266",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_267",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_268",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_269",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_27",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_270",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_271",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_272",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_273",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_274",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_275",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_276",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_277",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_278",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_279",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_28",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_280",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_281",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_282",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_283",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_284",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_285",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_286",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_287",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_288",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_289",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_29",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_290",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_291",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_292",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_293",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_294",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_295",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_296",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_297",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_298",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_299",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_3",
+      "size": [
+        768,
+        768
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_30",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_300",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_301",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_302",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_303",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_304",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_305",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_306",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_307",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_308",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_309",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_31",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_310",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_311",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_312",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_313",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_314",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_315",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_316",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_317",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_318",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_319",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_32",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_320",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_321",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_322",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_323",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_33",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_34",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_35",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_36",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_37",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_38",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_39",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_4",
+      "size": [
+        768,
+        768
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_40",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_41",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_42",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_43",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_44",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_45",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_46",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_47",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_48",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_49",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_5",
+      "size": [
+        512,
+        512
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_50",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_51",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_52",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_53",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_54",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_55",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_56",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_57",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_58",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_59",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_6",
+      "size": [
+        512,
+        512
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_60",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_61",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_62",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_63",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_64",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_65",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_66",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_67",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_68",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_69",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_7",
+      "size": [
+        512,
+        512
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_70",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_71",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_72",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_73",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_74",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_75",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_76",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_77",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_78",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_79",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_8",
+      "size": [
+        512,
+        512
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_80",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_81",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_82",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_83",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_84",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_85",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_86",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_87",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_88",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_89",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_9",
+      "size": [
+        512,
+        512
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_90",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_91",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_92",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_93",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_94",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_95",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_96",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_97",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_98",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_99",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    }
+  ],
+  "materials": 164,
+  "motion": [
+    {
+      "bone": "thumb_01_l",
+      "present": true,
+      "testedVertices": 577,
+      "maxMm": 8.020467,
+      "otherSameHandMm": 2.401934,
+      "oppositeHandMm": 0.0,
+      "movedVertices": 577,
+      "allMaxMm": 8.020467
+    },
+    {
+      "bone": "thumb_02_l",
+      "present": true,
+      "testedVertices": 577,
+      "maxMm": 3.743227,
+      "otherSameHandMm": 0.0,
+      "oppositeHandMm": 0.0,
+      "movedVertices": 416,
+      "allMaxMm": 3.743227
+    },
+    {
+      "bone": "thumb_03_l",
+      "present": true,
+      "testedVertices": 577,
+      "maxMm": 3.177406,
+      "otherSameHandMm": 0.0,
+      "oppositeHandMm": 0.0,
+      "movedVertices": 311,
+      "allMaxMm": 3.177406
+    },
+    {
+      "bone": "index_01_l",
+      "present": true,
+      "testedVertices": 671,
+      "maxMm": 3.37583,
+      "otherSameHandMm": 1.838528,
+      "oppositeHandMm": 0.0,
+      "movedVertices": 609,
+      "allMaxMm": 3.37583
+    },
+    {
+      "bone": "index_02_l",
+      "present": true,
+      "testedVertices": 671,
+      "maxMm": 2.535622,
+      "otherSameHandMm": 0.0,
+      "oppositeHandMm": 0.0,
+      "movedVertices": 405,
+      "allMaxMm": 2.535622
+    },
+    {
+      "bone": "index_03_l",
+      "present": true,
+      "testedVertices": 671,
+      "maxMm": 2.106137,
+      "otherSameHandMm": 0.0,
+      "oppositeHandMm": 0.0,
+      "movedVertices": 311,
+      "allMaxMm": 2.106137
+    },
+    {
+      "bone": "middle_01_l",
+      "present": true,
+      "testedVertices": 583,
+      "maxMm": 5.010968,
+      "otherSameHandMm": 1.189739,
+      "oppositeHandMm": 0.0,
+      "movedVertices": 537,
+      "allMaxMm": 5.010968
+    },
+    {
+      "bone": "middle_02_l",
+      "present": true,
+      "testedVertices": 583,
+      "maxMm": 2.712642,
+      "otherSameHandMm": 0.0,
+      "oppositeHandMm": 0.0,
+      "movedVertices": 385,
+      "allMaxMm": 2.712642
+    },
+    {
+      "bone": "middle_03_l",
+      "present": true,
+      "testedVertices": 583,
+      "maxMm": 2.033397,
+      "otherSameHandMm": 0.0,
+      "oppositeHandMm": 0.0,
+      "movedVertices": 303,
+      "allMaxMm": 2.033397
+    },
+    {
+      "bone": "ring_01_l",
+      "present": true,
+      "testedVertices": 619,
+      "maxMm": 5.673071,
+      "otherSameHandMm": 0.740774,
+      "oppositeHandMm": 0.0,
+      "movedVertices": 553,
+      "allMaxMm": 5.673071
+    },
+    {
+      "bone": "ring_02_l",
+      "present": true,
+      "testedVertices": 619,
+      "maxMm": 2.58817,
+      "otherSameHandMm": 0.0,
+      "oppositeHandMm": 0.0,
+      "movedVertices": 411,
+      "allMaxMm": 2.58817
+    },
+    {
+      "bone": "ring_03_l",
+      "present": true,
+      "testedVertices": 619,
+      "maxMm": 1.850034,
+      "otherSameHandMm": 0.0,
+      "oppositeHandMm": 0.0,
+      "movedVertices": 323,
+      "allMaxMm": 1.850034
+    },
+    {
+      "bone": "pinky_01_l",
+      "present": true,
+      "testedVertices": 737,
+      "maxMm": 4.329694,
+      "otherSameHandMm": 0.712112,
+      "oppositeHandMm": 0.0,
+      "movedVertices": 633,
+      "allMaxMm": 4.329694
+    },
+    {
+      "bone": "pinky_02_l",
+      "present": true,
+      "testedVertices": 737,
+      "maxMm": 2.390536,
+      "otherSameHandMm": 0.0,
+      "oppositeHandMm": 0.0,
+      "movedVertices": 425,
+      "allMaxMm": 2.390536
+    },
+    {
+      "bone": "pinky_03_l",
+      "present": true,
+      "testedVertices": 737,
+      "maxMm": 1.862331,
+      "otherSameHandMm": 0.0,
+      "oppositeHandMm": 0.0,
+      "movedVertices": 344,
+      "allMaxMm": 1.862331
+    },
+    {
+      "bone": "thumb_01_r",
+      "present": true,
+      "testedVertices": 576,
+      "maxMm": 8.0205,
+      "otherSameHandMm": 2.4019,
+      "oppositeHandMm": 0.0,
+      "movedVertices": 576,
+      "allMaxMm": 8.0205
+    },
+    {
+      "bone": "thumb_02_r",
+      "present": true,
+      "testedVertices": 576,
+      "maxMm": 3.743182,
+      "otherSameHandMm": 0.0,
+      "oppositeHandMm": 0.0,
+      "movedVertices": 415,
+      "allMaxMm": 3.743182
+    },
+    {
+      "bone": "thumb_03_r",
+      "present": true,
+      "testedVertices": 576,
+      "maxMm": 3.176654,
+      "otherSameHandMm": 0.0,
+      "oppositeHandMm": 0.0,
+      "movedVertices": 311,
+      "allMaxMm": 3.176654
+    },
+    {
+      "bone": "index_01_r",
+      "present": true,
+      "testedVertices": 668,
+      "maxMm": 3.376001,
+      "otherSameHandMm": 1.813745,
+      "oppositeHandMm": 0.0,
+      "movedVertices": 606,
+      "allMaxMm": 3.376001
+    },
+    {
+      "bone": "index_02_r",
+      "present": true,
+      "testedVertices": 668,
+      "maxMm": 2.535504,
+      "otherSameHandMm": 0.0,
+      "oppositeHandMm": 0.0,
+      "movedVertices": 403,
+      "allMaxMm": 2.535504
+    },
+    {
+      "bone": "index_03_r",
+      "present": true,
+      "testedVertices": 668,
+      "maxMm": 2.106281,
+      "otherSameHandMm": 0.0,
+      "oppositeHandMm": 0.0,
+      "movedVertices": 309,
+      "allMaxMm": 2.106281
+    },
+    {
+      "bone": "middle_01_r",
+      "present": true,
+      "testedVertices": 592,
+      "maxMm": 5.010972,
+      "otherSameHandMm": 1.444874,
+      "oppositeHandMm": 0.0,
+      "movedVertices": 542,
+      "allMaxMm": 5.010972
+    },
+    {
+      "bone": "middle_02_r",
+      "present": true,
+      "testedVertices": 592,
+      "maxMm": 2.712646,
+      "otherSameHandMm": 0.0,
+      "oppositeHandMm": 0.0,
+      "movedVertices": 373,
+      "allMaxMm": 2.712646
+    },
+    {
+      "bone": "middle_03_r",
+      "present": true,
+      "testedVertices": 592,
+      "maxMm": 2.033462,
+      "otherSameHandMm": 0.0,
+      "oppositeHandMm": 0.0,
+      "movedVertices": 302,
+      "allMaxMm": 2.033462
+    },
+    {
+      "bone": "ring_01_r",
+      "present": true,
+      "testedVertices": 612,
+      "maxMm": 5.673062,
+      "otherSameHandMm": 0.717727,
+      "oppositeHandMm": 0.0,
+      "movedVertices": 547,
+      "allMaxMm": 5.673062
+    },
+    {
+      "bone": "ring_02_r",
+      "present": true,
+      "testedVertices": 612,
+      "maxMm": 2.588143,
+      "otherSameHandMm": 0.0,
+      "oppositeHandMm": 0.0,
+      "movedVertices": 410,
+      "allMaxMm": 2.588143
+    },
+    {
+      "bone": "ring_03_r",
+      "present": true,
+      "testedVertices": 612,
+      "maxMm": 1.860554,
+      "otherSameHandMm": 0.0,
+      "oppositeHandMm": 0.0,
+      "movedVertices": 322,
+      "allMaxMm": 1.860554
+    },
+    {
+      "bone": "pinky_01_r",
+      "present": true,
+      "testedVertices": 731,
+      "maxMm": 4.329642,
+      "otherSameHandMm": 0.706883,
+      "oppositeHandMm": 0.0,
+      "movedVertices": 627,
+      "allMaxMm": 4.329642
+    },
+    {
+      "bone": "pinky_02_r",
+      "present": true,
+      "testedVertices": 731,
+      "maxMm": 2.390526,
+      "otherSameHandMm": 0.0,
+      "oppositeHandMm": 0.0,
+      "movedVertices": 420,
+      "allMaxMm": 2.390526
+    },
+    {
+      "bone": "pinky_03_r",
+      "present": true,
+      "testedVertices": 731,
+      "maxMm": 1.862291,
+      "otherSameHandMm": 0.0,
+      "oppositeHandMm": 0.0,
+      "movedVertices": 344,
+      "allMaxMm": 1.862291
+    }
+  ],
+  "expressionTests": [
+    {
+      "name": "eyeBlinkLeft",
+      "maxMm": 13.066926,
+      "changed": 2744
+    },
+    {
+      "name": "eyeLookDownLeft",
+      "maxMm": 12.834697,
+      "changed": 2588
+    },
+    {
+      "name": "eyeLookInLeft",
+      "maxMm": 2.859986,
+      "changed": 2214
+    },
+    {
+      "name": "eyeLookOutLeft",
+      "maxMm": 2.620557,
+      "changed": 2230
+    },
+    {
+      "name": "eyeLookUpLeft",
+      "maxMm": 7.170349,
+      "changed": 2490
+    },
+    {
+      "name": "eyeSquintLeft",
+      "maxMm": 5.802687,
+      "changed": 3189
+    },
+    {
+      "name": "eyeWideLeft",
+      "maxMm": 5.17827,
+      "changed": 1972
+    },
+    {
+      "name": "eyeBlinkRight",
+      "maxMm": 13.123735,
+      "changed": 2707
+    },
+    {
+      "name": "eyeLookDownRight",
+      "maxMm": 12.979877,
+      "changed": 2650
+    },
+    {
+      "name": "eyeLookInRight",
+      "maxMm": 2.720677,
+      "changed": 2252
+    },
+    {
+      "name": "eyeLookOutRight",
+      "maxMm": 2.839655,
+      "changed": 2271
+    },
+    {
+      "name": "eyeLookUpRight",
+      "maxMm": 7.165907,
+      "changed": 2492
+    },
+    {
+      "name": "eyeSquintRight",
+      "maxMm": 6.037643,
+      "changed": 3281
+    },
+    {
+      "name": "eyeWideRight",
+      "maxMm": 5.269907,
+      "changed": 2035
+    },
+    {
+      "name": "jawForward",
+      "maxMm": 11.129994,
+      "changed": 12610
+    },
+    {
+      "name": "jawLeft",
+      "maxMm": 19.074535,
+      "changed": 13473
+    },
+    {
+      "name": "jawRight",
+      "maxMm": 16.678976,
+      "changed": 12888
+    },
+    {
+      "name": "jawOpen",
+      "maxMm": 40.261787,
+      "changed": 17612
+    },
+    {
+      "name": "mouthFunnel",
+      "maxMm": 14.18318,
+      "changed": 10201
+    },
+    {
+      "name": "mouthPucker",
+      "maxMm": 17.139595,
+      "changed": 10223
+    },
+    {
+      "name": "mouthLeft",
+      "maxMm": 31.049631,
+      "changed": 12318
+    },
+    {
+      "name": "mouthRight",
+      "maxMm": 31.872072,
+      "changed": 12319
+    },
+    {
+      "name": "mouthSmileLeft",
+      "maxMm": 22.587074,
+      "changed": 10615
+    },
+    {
+      "name": "mouthSmileRight",
+      "maxMm": 22.322933,
+      "changed": 10589
+    },
+    {
+      "name": "mouthFrownLeft",
+      "maxMm": 10.559775,
+      "changed": 6698
+    },
+    {
+      "name": "mouthFrownRight",
+      "maxMm": 10.014065,
+      "changed": 6726
+    },
+    {
+      "name": "mouthDimpleLeft",
+      "maxMm": 15.157585,
+      "changed": 9691
+    },
+    {
+      "name": "mouthDimpleRight",
+      "maxMm": 15.101429,
+      "changed": 9632
+    },
+    {
+      "name": "mouthStretchLeft",
+      "maxMm": 18.740379,
+      "changed": 9595
+    },
+    {
+      "name": "mouthStretchRight",
+      "maxMm": 18.336714,
+      "changed": 9573
+    },
+    {
+      "name": "mouthRollLower",
+      "maxMm": 8.367561,
+      "changed": 5751
+    },
+    {
+      "name": "mouthRollUpper",
+      "maxMm": 7.266623,
+      "changed": 3297
+    },
+    {
+      "name": "mouthShrugLower",
+      "maxMm": 15.130183,
+      "changed": 6482
+    },
+    {
+      "name": "mouthShrugUpper",
+      "maxMm": 12.030078,
+      "changed": 8507
+    },
+    {
+      "name": "mouthPressLeft",
+      "maxMm": 9.602442,
+      "changed": 8317
+    },
+    {
+      "name": "mouthPressRight",
+      "maxMm": 9.57952,
+      "changed": 8477
+    },
+    {
+      "name": "mouthLowerDownLeft",
+      "maxMm": 9.552204,
+      "changed": 4102
+    },
+    {
+      "name": "mouthLowerDownRight",
+      "maxMm": 9.295456,
+      "changed": 4059
+    },
+    {
+      "name": "mouthUpperUpLeft",
+      "maxMm": 12.903024,
+      "changed": 6961
+    },
+    {
+      "name": "mouthUpperUpRight",
+      "maxMm": 13.006284,
+      "changed": 7043
+    },
+    {
+      "name": "browDownLeft",
+      "maxMm": 7.889398,
+      "changed": 2621
+    },
+    {
+      "name": "browDownRight",
+      "maxMm": 7.620938,
+      "changed": 3234
+    },
+    {
+      "name": "browInnerUp",
+      "maxMm": 10.793222,
+      "changed": 8177
+    },
+    {
+      "name": "browOuterUpLeft",
+      "maxMm": 14.406349,
+      "changed": 5392
+    },
+    {
+      "name": "browOuterUpRight",
+      "maxMm": 14.582186,
+      "changed": 5941
+    },
+    {
+      "name": "cheekPuff",
+      "maxMm": 24.024324,
+      "changed": 12248
+    },
+    {
+      "name": "cheekSquintLeft",
+      "maxMm": 6.970586,
+      "changed": 6704
+    },
+    {
+      "name": "cheekSquintRight",
+      "maxMm": 7.217717,
+      "changed": 7227
+    },
+    {
+      "name": "noseSneerLeft",
+      "maxMm": 13.827191,
+      "changed": 5830
+    },
+    {
+      "name": "noseSneerRight",
+      "maxMm": 14.120952,
+      "changed": 6048
+    },
+    {
+      "name": "tongueOut",
+      "maxMm": 0.230072,
+      "changed": 626
+    }
+  ],
+  "restErrorMm": 0.0
+}

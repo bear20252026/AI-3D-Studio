@@ -1,0 +1,21 @@
+{
+  "stats": {
+    "backend": "cpu",
+    "device": "CPU",
+    "seconds": 65.891,
+    "steps": 1620,
+    "vertices": 858,
+    "triangles": 1596
+  },
+  "metrics": [
+    {
+      "label": "shell",
+      "particles": 858,
+      "pins": 99,
+      "peakDisplacementMm": 90.45837365032811,
+      "maxPinErrorMm": 0,
+      "loopStepMm": 14.867993305704749,
+      "maxStepMm": 29.006995429022982
+    }
+  ]
+}

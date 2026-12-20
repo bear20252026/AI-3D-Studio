@@ -1,0 +1,30 @@
+{
+  "stats": {
+    "backend": "cpu",
+    "device": "CPU",
+    "seconds": 69.031,
+    "steps": 1620,
+    "vertices": 640,
+    "triangles": 1216
+  },
+  "metrics": [
+    {
+      "label": "arm-1",
+      "particles": 320,
+      "pins": 34,
+      "peakDisplacementMm": 50.209683116963554,
+      "maxPinErrorMm": 0,
+      "loopStepMm": 35.95332477216144,
+      "maxStepMm": 52.36421512575479
+    },
+    {
+      "label": "arm1",
+      "particles": 320,
+      "pins": 34,
+      "peakDisplacementMm": 68.24538068410334,
+      "maxPinErrorMm": 0,
+      "loopStepMm": 29.019152840344884,
+      "maxStepMm": 42.63601375200193
+    }
+  ]
+}

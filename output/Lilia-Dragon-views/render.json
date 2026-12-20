@@ -1,0 +1,108 @@
+{
+  "name": "霜翎 · Lilia",
+  "gpu": "ANGLE (Intel, Intel(R) Graphics (0x00007DD5) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+  "items": [
+    "Halo · Woven camellia",
+    "Silk · Cascades",
+    "Silk · Waterfall",
+    "Silk · Left curls",
+    "Silk · Right curls",
+    "Silk · Fringe",
+    "Silk · Crown",
+    "Moonstone · Tail",
+    "Dusk · Wing L",
+    "Elfin ear · L",
+    "Ivory horn · L",
+    "Dusk · Wing R",
+    "Elfin ear · R",
+    "Ivory horn · R",
+    "Bomber  /  Sleeve & flight pocket",
+    "Bomber  /  Sleeve R",
+    "Bomber  /  Rosette",
+    "Bomber  /  Glacier shell L",
+    "Bomber  /  Glacier shell R",
+    "Amethyst  /  Utility belt",
+    "Amethyst  /  Mock neck",
+    "Lilac high tops",
+    "Amethyst  /  Pleat piping",
+    "Knife-pleated skirt"
+  ],
+  "references": [
+    "referenceFront",
+    "referenceSide",
+    "referenceBack",
+    "faceReferenceFront",
+    "faceReferenceLeft"
+  ],
+  "expression": {
+    "eyeBlinkL": 0.22,
+    "eyeBlinkR": 0.22,
+    "mouthCornerPullL": 0.49,
+    "mouthCornerPullR": 0.44,
+    "eyeLookUpL": 0.175,
+    "eyeLookUpR": 0.175
+  },
+  "channel": "msedge",
+  "inputTest": {
+    "translation": 2.1347662761379547,
+    "rotation": 0.3806611642576322,
+    "lost": false
+  },
+  "images": {
+    "hero": {
+      "triangles": 560356,
+      "width": 1840,
+      "height": 2392
+    },
+    "front": {
+      "triangles": 560356,
+      "width": 1840,
+      "height": 2392
+    },
+    "quarter": {
+      "triangles": 560356,
+      "width": 1840,
+      "height": 2392
+    },
+    "right": {
+      "triangles": 560356,
+      "width": 1840,
+      "height": 2392
+    },
+    "back": {
+      "triangles": 560356,
+      "width": 1840,
+      "height": 2392
+    },
+    "left": {
+      "triangles": 560356,
+      "width": 1840,
+      "height": 2392
+    },
+    "rear": {
+      "triangles": 560356,
+      "width": 1840,
+      "height": 2392
+    },
+    "face": {
+      "triangles": 422232,
+      "width": 1840,
+      "height": 2392
+    },
+    "profile": {
+      "triangles": 422232,
+      "width": 1840,
+      "height": 2392
+    },
+    "coat": {
+      "triangles": 480300,
+      "width": 1840,
+      "height": 2392
+    },
+    "shoes": {
+      "triangles": 213708,
+      "width": 1840,
+      "height": 2392
+    }
+  }
+}

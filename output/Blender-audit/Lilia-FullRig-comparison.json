@@ -1,0 +1,86 @@
+{
+  "layers": {
+    "Knife-pleated skirt": {
+      "vertices": 6322
+    },
+    "Amethyst  /  Pleat piping": {
+      "vertices": 3024
+    },
+    "Lilac high tops": {
+      "vertices": 44792
+    },
+    "Amethyst  /  Mock neck": {
+      "vertices": 10657
+    },
+    "Amethyst  /  Utility belt": {
+      "vertices": 3380
+    },
+    "Bomber  /  Glacier shell R": {
+      "vertices": 18294
+    },
+    "Bomber  /  Glacier shell L": {
+      "vertices": 17484
+    },
+    "Bomber  /  Rosette": {
+      "vertices": 2176
+    },
+    "Bomber  /  Sleeve R": {
+      "vertices": 12791
+    },
+    "Bomber  /  Sleeve & flight pocket": {
+      "vertices": 15107
+    },
+    "Ivory horn · R": {
+      "vertices": 2184
+    },
+    "Elfin ear · R": {
+      "vertices": 262
+    },
+    "Dusk · Wing R": {
+      "vertices": 9699
+    },
+    "Ivory horn · L": {
+      "vertices": 2184
+    },
+    "Elfin ear · L": {
+      "vertices": 262
+    },
+    "Dusk · Wing L": {
+      "vertices": 9699
+    },
+    "Moonstone · Tail": {
+      "vertices": 21506
+    },
+    "Silk · Crown": {
+      "vertices": 4272
+    },
+    "Silk · Fringe": {
+      "vertices": 9375
+    },
+    "Silk · Right curls": {
+      "vertices": 7000
+    },
+    "Silk · Left curls": {
+      "vertices": 7000
+    },
+    "Silk · Waterfall": {
+      "vertices": 6732
+    },
+    "Silk · Cascades": {
+      "vertices": 8312
+    },
+    "Halo · Woven camellia": {
+      "vertices": 3124
+    }
+  },
+  "collisionMeshes": 20,
+  "intersections": {
+    "hair-wing": 0,
+    "hair-tail": 0,
+    "hair-cloth": 0,
+    "wing-tail": 0,
+    "wing-cloth": 0,
+    "tail-cloth": 0
+  },
+  "hits": {}
+}

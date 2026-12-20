@@ -1,0 +1,4080 @@
+{
+  "version": "5.2.2 LTS",
+  "bones": 342,
+  "bodyVertices": 73434,
+  "bodyTriangles": 142036,
+  "bodyRange": [
+    [
+      -0.3129761517047882,
+      -0.19661836326122284,
+      -5.8055277918356296e-08
+    ],
+    [
+      0.31298837065696716,
+      0.08033186197280884,
+      1.6889852285385132
+    ]
+  ],
+  "bodyTopologyHash": "56fb0e303853eda671966e5429220b0a1903f0a2dfc7bfedf347fcea3e36e68c",
+  "bodyKeyNames": [],
+  "retainedAuxiliary": {
+    "hair": {
+      "expected": 32,
+      "retained": []
+    },
+    "wings": {
+      "expected": 26,
+      "retained": []
+    },
+    "tail": {
+      "expected": 12,
+      "retained": []
+    }
+  },
+  "bodyWeighting": {
+    "jointCount": 282,
+    "unweighted": 0,
+    "major": [
+      [
+        "head",
+        0.3033
+      ],
+      [
+        "spine_02",
+        0.095
+      ],
+      [
+        "spine_03",
+        0.0865
+      ],
+      [
+        "spine_04",
+        0.0366
+      ],
+      [
+        "spine_01",
+        0.035
+      ],
+      [
+        "pelvis",
+        0.0244
+      ],
+      [
+        "foot_r",
+        0.0148
+      ],
+      [
+        "foot_l",
+        0.0148
+      ]
+    ]
+  },
+  "wardrobe": {
+    "Halo · Woven camellia": {
+      "hideSeparately": true,
+      "objects": [
+        {
+          "name": "Halo · Woven camellia",
+          "vertices": 3124,
+          "faces": 5748,
+          "linkedToBody": false,
+          "mods": [
+            "ARMATURE"
+          ],
+          "keys": [],
+          "jointCount": 5,
+          "unweighted": 0,
+          "major": [
+            [
+              "head",
+              0.985
+            ],
+            [
+              "clavicle_l",
+              0.0085
+            ],
+            [
+              "upperarm_out_l",
+              0.0024
+            ],
+            [
+              "upperarm_fwd_l",
+              0.0023
+            ],
+            [
+              "spine_04",
+              0.0019
+            ]
+          ]
+        }
+      ]
+    },
+    "Silk · Cascades": {
+      "hideSeparately": true,
+      "objects": [
+        {
+          "name": "Silk · Cascades",
+          "vertices": 8312,
+          "faces": 16560,
+          "linkedToBody": false,
+          "mods": [
+            "ARMATURE"
+          ],
+          "keys": [],
+          "jointCount": 33,
+          "unweighted": 0,
+          "major": [
+            [
+              "head",
+              0.2947
+            ],
+            [
+              "spine_04",
+              0.1798
+            ],
+            [
+              "pelvis",
+              0.1685
+            ],
+            [
+              "thigh_bck_r",
+              0.0488
+            ],
+            [
+              "thigh_bck_l",
+              0.0461
+            ],
+            [
+              "spine_03",
+              0.0461
+            ],
+            [
+              "clavicle_scap_l",
+              0.0397
+            ],
+            [
+              "clavicle_scap_r",
+              0.0394
+            ]
+          ]
+        }
+      ]
+    },
+    "Silk · Waterfall": {
+      "hideSeparately": true,
+      "objects": [
+        {
+          "name": "Silk · Waterfall",
+          "vertices": 6732,
+          "faces": 13420,
+          "linkedToBody": false,
+          "mods": [
+            "ARMATURE"
+          ],
+          "keys": [],
+          "jointCount": 38,
+          "unweighted": 0,
+          "major": [
+            [
+              "head",
+              0.3718
+            ],
+            [
+              "spine_04",
+              0.1337
+            ],
+            [
+              "pelvis",
+              0.1331
+            ],
+            [
+              "thigh_bck_l",
+              0.0402
+            ],
+            [
+              "thigh_bck_r",
+              0.0347
+            ],
+            [
+              "lowerarm_twist_02_l",
+              0.0323
+            ],
+            [
+              "clavicle_scap_r",
+              0.0323
+            ],
+            [
+              "clavicle_scap_l",
+              0.0319
+            ]
+          ]
+        }
+      ]
+    },
+    "Silk · Left curls": {
+      "hideSeparately": true,
+      "objects": [
+        {
+          "name": "Silk · Left curls",
+          "vertices": 7000,
+          "faces": 13940,
+          "linkedToBody": false,
+          "mods": [
+            "ARMATURE"
+          ],
+          "keys": [],
+          "jointCount": 25,
+          "unweighted": 0,
+          "major": [
+            [
+              "head",
+              0.312
+            ],
+            [
+              "lowerarm_twist_02_l",
+              0.2032
+            ],
+            [
+              "upperarm_twistCor_02_l",
+              0.0998
+            ],
+            [
+              "lowerarm_twist_01_l",
+              0.0821
+            ],
+            [
+              "spine_04",
+              0.0578
+            ],
+            [
+              "upperarm_twistCor_01_l",
+              0.0521
+            ],
+            [
+              "clavicle_l",
+              0.0484
+            ],
+            [
+              "upperarm_out_l",
+              0.0337
+            ]
+          ]
+        }
+      ]
+    },
+    "Silk · Right curls": {
+      "hideSeparately": true,
+      "objects": [
+        {
+          "name": "Silk · Right curls",
+          "vertices": 7000,
+          "faces": 13940,
+          "linkedToBody": false,
+          "mods": [
+            "ARMATURE"
+          ],
+          "keys": [],
+          "jointCount": 27,
+          "unweighted": 0,
+          "major": [
+            [
+              "head",
+              0.3156
+            ],
+            [
+              "lowerarm_twist_02_r",
+              0.192
+            ],
+            [
+              "upperarm_twistCor_02_r",
+              0.0997
+            ],
+            [
+              "lowerarm_twist_01_r",
+              0.0797
+            ],
+            [
+              "spine_04",
+              0.0559
+            ],
+            [
+              "upperarm_twistCor_01_r",
+              0.0521
+            ],
+            [
+              "clavicle_r",
+              0.0464
+            ],
+            [
+              "upperarm_out_r",
+              0.0327
+            ]
+          ]
+        }
+      ]
+    },
+    "Silk · Fringe": {
+      "hideSeparately": true,
+      "objects": [
+        {
+          "name": "Silk · Fringe",
+          "vertices": 9375,
+          "faces": 18630,
+          "linkedToBody": false,
+          "mods": [
+            "ARMATURE"
+          ],
+          "keys": [],
+          "jointCount": 8,
+          "unweighted": 0,
+          "major": [
+            [
+              "head",
+              0.9758
+            ],
+            [
+              "spine_04",
+              0.0101
+            ],
+            [
+              "clavicle_pec_r",
+              0.0049
+            ],
+            [
+              "clavicle_pec_l",
+              0.0046
+            ],
+            [
+              "clavicle_l",
+              0.0018
+            ],
+            [
+              "clavicle_r",
+              0.0011
+            ],
+            [
+              "upperarm_fwd_l",
+              0.0009
+            ],
+            [
+              "upperarm_fwd_r",
+              0.0008
+            ]
+          ]
+        }
+      ]
+    },
+    "Silk · Crown": {
+      "hideSeparately": true,
+      "objects": [
+        {
+          "name": "Silk · Crown",
+          "vertices": 4272,
+          "faces": 8384,
+          "linkedToBody": false,
+          "mods": [
+            "ARMATURE"
+          ],
+          "keys": [],
+          "jointCount": 14,
+          "unweighted": 0,
+          "major": [
+            [
+              "head",
+              0.9184
+            ],
+            [
+              "spine_04",
+              0.0144
+            ],
+            [
+              "clavicle_r",
+              0.0137
+            ],
+            [
+              "clavicle_l",
+              0.0136
+            ],
+            [
+              "upperarm_out_l",
+              0.0081
+            ],
+            [
+              "upperarm_out_r",
+              0.0081
+            ],
+            [
+              "neck_02",
+              0.0079
+            ],
+            [
+              "neck_01",
+              0.0063
+            ]
+          ]
+        }
+      ]
+    },
+    "Moonstone · Tail": {
+      "hideSeparately": true,
+      "objects": [
+        {
+          "name": "Moonstone · Tail",
+          "vertices": 21506,
+          "faces": 32496,
+          "linkedToBody": false,
+          "mods": [
+            "ARMATURE"
+          ],
+          "keys": [],
+          "jointCount": 23,
+          "unweighted": 0,
+          "major": [
+            [
+              "thigh_bck_lwr_l",
+              0.2174
+            ],
+            [
+              "thigh_twistCor_02_l",
+              0.1823
+            ],
+            [
+              "thigh_twistCor_01_l",
+              0.182
+            ],
+            [
+              "pelvis",
+              0.144
+            ],
+            [
+              "calf_twist_02_l",
+              0.0414
+            ],
+            [
+              "pinky_01_l",
+              0.0366
+            ],
+            [
+              "calf_twistCor_02_l",
+              0.0366
+            ],
+            [
+              "thigh_bck_l",
+              0.0341
+            ]
+          ]
+        }
+      ]
+    },
+    "Dusk · Wing L": {
+      "hideSeparately": true,
+      "objects": [
+        {
+          "name": "Dusk · Wing L",
+          "vertices": 9699,
+          "faces": 18682,
+          "linkedToBody": false,
+          "mods": [
+            "ARMATURE"
+          ],
+          "keys": [],
+          "jointCount": 13,
+          "unweighted": 0,
+          "major": [
+            [
+              "spine_04",
+              0.1699
+            ],
+            [
+              "upperarm_twistCor_01_l",
+              0.1443
+            ],
+            [
+              "upperarm_twistCor_02_l",
+              0.1393
+            ],
+            [
+              "clavicle_l",
+              0.1378
+            ],
+            [
+              "clavicle_scap_l",
+              0.1094
+            ],
+            [
+              "upperarm_bck_l",
+              0.1092
+            ],
+            [
+              "upperarm_out_l",
+              0.0863
+            ],
+            [
+              "head",
+              0.0595
+            ]
+          ]
+        }
+      ]
+    },
+    "Elfin ear · L": {
+      "hideSeparately": true,
+      "objects": [
+        {
+          "name": "Elfin ear · L",
+          "vertices": 262,
+          "faces": 324,
+          "linkedToBody": false,
+          "mods": [
+            "ARMATURE"
+          ],
+          "keys": [],
+          "jointCount": 2,
+          "unweighted": 0,
+          "major": [
+            [
+              "head",
+              0.9976
+            ],
+            [
+              "neck_02",
+              0.0024
+            ]
+          ]
+        }
+      ]
+    },
+    "Ivory horn · L": {
+      "hideSeparately": true,
+      "objects": [
+        {
+          "name": "Ivory horn · L",
+          "vertices": 2184,
+          "faces": 3936,
+          "linkedToBody": false,
+          "mods": [
+            "ARMATURE"
+          ],
+          "keys": [],
+          "jointCount": 1,
+          "unweighted": 0,
+          "major": [
+            [
+              "head",
+              1.0
+            ]
+          ]
+        }
+      ]
+    },
+    "Dusk · Wing R": {
+      "hideSeparately": true,
+      "objects": [
+        {
+          "name": "Dusk · Wing R",
+          "vertices": 9699,
+          "faces": 18682,
+          "linkedToBody": false,
+          "mods": [
+            "ARMATURE"
+          ],
+          "keys": [],
+          "jointCount": 13,
+          "unweighted": 0,
+          "major": [
+            [
+              "spine_04",
+              0.1754
+            ],
+            [
+              "upperarm_twistCor_01_r",
+              0.1405
+            ],
+            [
+              "upperarm_twistCor_02_r",
+              0.1401
+            ],
+            [
+              "clavicle_r",
+              0.1319
+            ],
+            [
+              "clavicle_scap_r",
+              0.1203
+            ],
+            [
+              "upperarm_bck_r",
+              0.103
+            ],
+            [
+              "upperarm_out_r",
+              0.0756
+            ],
+            [
+              "head",
+              0.0673
+            ]
+          ]
+        }
+      ]
+    },
+    "Elfin ear · R": {
+      "hideSeparately": true,
+      "objects": [
+        {
+          "name": "Elfin ear · R",
+          "vertices": 262,
+          "faces": 324,
+          "linkedToBody": false,
+          "mods": [
+            "ARMATURE"
+          ],
+          "keys": [],
+          "jointCount": 2,
+          "unweighted": 0,
+          "major": [
+            [
+              "head",
+              0.9977
+            ],
+            [
+              "neck_02",
+              0.0023
+            ]
+          ]
+        }
+      ]
+    },
+    "Ivory horn · R": {
+      "hideSeparately": true,
+      "objects": [
+        {
+          "name": "Ivory horn · R",
+          "vertices": 2184,
+          "faces": 3936,
+          "linkedToBody": false,
+          "mods": [
+            "ARMATURE"
+          ],
+          "keys": [],
+          "jointCount": 1,
+          "unweighted": 0,
+          "major": [
+            [
+              "head",
+              1.0
+            ]
+          ]
+        }
+      ]
+    },
+    "Bomber  /  Sleeve & flight pocket": {
+      "hideSeparately": true,
+      "objects": [
+        {
+          "name": "Bomber  /  Sleeve & flight pocket",
+          "vertices": 15107,
+          "faces": 27542,
+          "linkedToBody": false,
+          "mods": [
+            "ARMATURE"
+          ],
+          "keys": [],
+          "jointCount": 40,
+          "unweighted": 0,
+          "major": [
+            [
+              "lowerarm_twist_02_l",
+              0.2621
+            ],
+            [
+              "lowerarm_twist_01_l",
+              0.1446
+            ],
+            [
+              "upperarm_twistCor_02_l",
+              0.112
+            ],
+            [
+              "upperarm_bicep_l",
+              0.067
+            ],
+            [
+              "upperarm_twistCor_01_l",
+              0.061
+            ],
+            [
+              "lowerarm_fwd_l",
+              0.0464
+            ],
+            [
+              "hand_l",
+              0.0459
+            ],
+            [
+              "clavicle_l",
+              0.0315
+            ]
+          ]
+        }
+      ]
+    },
+    "Bomber  /  Sleeve R": {
+      "hideSeparately": true,
+      "objects": [
+        {
+          "name": "Bomber  /  Sleeve R",
+          "vertices": 12791,
+          "faces": 23384,
+          "linkedToBody": false,
+          "mods": [
+            "ARMATURE"
+          ],
+          "keys": [],
+          "jointCount": 39,
+          "unweighted": 0,
+          "major": [
+            [
+              "lowerarm_twist_02_r",
+              0.2757
+            ],
+            [
+              "lowerarm_twist_01_r",
+              0.1697
+            ],
+            [
+              "upperarm_twistCor_02_r",
+              0.0979
+            ],
+            [
+              "hand_r",
+              0.0542
+            ],
+            [
+              "upperarm_twistCor_01_r",
+              0.0489
+            ],
+            [
+              "clavicle_r",
+              0.0374
+            ],
+            [
+              "lowerarm_fwd_r",
+              0.0295
+            ],
+            [
+              "upperarm_out_r",
+              0.0293
+            ]
+          ]
+        }
+      ]
+    },
+    "Bomber  /  Rosette": {
+      "hideSeparately": true,
+      "objects": [
+        {
+          "name": "Bomber  /  Rosette",
+          "vertices": 2176,
+          "faces": 4248,
+          "linkedToBody": false,
+          "mods": [
+            "ARMATURE"
+          ],
+          "keys": [],
+          "jointCount": 5,
+          "unweighted": 0,
+          "major": [
+            [
+              "clavicle_pec_l",
+              0.5255
+            ],
+            [
+              "spine_04",
+              0.4615
+            ],
+            [
+              "upperarm_fwd_l",
+              0.0103
+            ],
+            [
+              "spine_04_latissimus_l",
+              0.0016
+            ],
+            [
+              "spine_03",
+              0.001
+            ]
+          ]
+        }
+      ]
+    },
+    "Bomber  /  Glacier shell L": {
+      "hideSeparately": true,
+      "objects": [
+        {
+          "name": "Bomber  /  Glacier shell L",
+          "vertices": 17484,
+          "faces": 30820,
+          "linkedToBody": false,
+          "mods": [
+            "ARMATURE"
+          ],
+          "keys": [],
+          "jointCount": 46,
+          "unweighted": 0,
+          "major": [
+            [
+              "pelvis",
+              0.1376
+            ],
+            [
+              "spine_04",
+              0.1327
+            ],
+            [
+              "clavicle_pec_l",
+              0.0851
+            ],
+            [
+              "thigh_fwd_lwr_l",
+              0.0797
+            ],
+            [
+              "thigh_bck_lwr_l",
+              0.0632
+            ],
+            [
+              "spine_02",
+              0.0526
+            ],
+            [
+              "spine_03",
+              0.048
+            ],
+            [
+              "thigh_fwd_l",
+              0.0392
+            ]
+          ]
+        }
+      ]
+    },
+    "Bomber  /  Glacier shell R": {
+      "hideSeparately": true,
+      "objects": [
+        {
+          "name": "Bomber  /  Glacier shell R",
+          "vertices": 18294,
+          "faces": 31548,
+          "linkedToBody": false,
+          "mods": [
+            "ARMATURE"
+          ],
+          "keys": [],
+          "jointCount": 47,
+          "unweighted": 0,
+          "major": [
+            [
+              "spine_04",
+              0.136
+            ],
+            [
+              "pelvis",
+              0.1305
+            ],
+            [
+              "clavicle_pec_r",
+              0.0979
+            ],
+            [
+              "thigh_fwd_lwr_r",
+              0.0725
+            ],
+            [
+              "thigh_bck_lwr_r",
+              0.0588
+            ],
+            [
+              "spine_02",
+              0.0498
+            ],
+            [
+              "clavicle_r",
+              0.0494
+            ],
+            [
+              "spine_03",
+              0.0459
+            ]
+          ]
+        }
+      ]
+    },
+    "Amethyst  /  Utility belt": {
+      "hideSeparately": true,
+      "objects": [
+        {
+          "name": "Amethyst  /  Utility belt",
+          "vertices": 3380,
+          "faces": 5880,
+          "linkedToBody": false,
+          "mods": [
+            "ARMATURE"
+          ],
+          "keys": [],
+          "jointCount": 12,
+          "unweighted": 0,
+          "major": [
+            [
+              "spine_02",
+              0.4138
+            ],
+            [
+              "pelvis",
+              0.1621
+            ],
+            [
+              "spine_03",
+              0.1605
+            ],
+            [
+              "spine_01",
+              0.1375
+            ],
+            [
+              "thigh_fwd_r",
+              0.0929
+            ],
+            [
+              "thigh_fwd_lwr_r",
+              0.0184
+            ],
+            [
+              "thigh_fwd_l",
+              0.0096
+            ],
+            [
+              "spine_04",
+              0.0045
+            ]
+          ]
+        }
+      ]
+    },
+    "Amethyst  /  Mock neck": {
+      "hideSeparately": true,
+      "objects": [
+        {
+          "name": "Amethyst  /  Mock neck",
+          "vertices": 10657,
+          "faces": 20582,
+          "linkedToBody": false,
+          "mods": [
+            "ARMATURE"
+          ],
+          "keys": [],
+          "jointCount": 44,
+          "unweighted": 0,
+          "major": [
+            [
+              "spine_04",
+              0.3881
+            ],
+            [
+              "neck_01",
+              0.1134
+            ],
+            [
+              "spine_03",
+              0.0834
+            ],
+            [
+              "spine_02",
+              0.0577
+            ],
+            [
+              "clavicle_r",
+              0.0369
+            ],
+            [
+              "clavicle_l",
+              0.0368
+            ],
+            [
+              "neck_02",
+              0.0337
+            ],
+            [
+              "clavicle_pec_l",
+              0.0309
+            ]
+          ]
+        }
+      ]
+    },
+    "Lilac high tops": {
+      "hideSeparately": true,
+      "objects": [
+        {
+          "name": "Lilac high tops",
+          "vertices": 44792,
+          "faces": 80056,
+          "linkedToBody": false,
+          "mods": [
+            "ARMATURE"
+          ],
+          "keys": [],
+          "jointCount": 32,
+          "unweighted": 0,
+          "major": [
+            [
+              "foot_l",
+              0.298
+            ],
+            [
+              "foot_r",
+              0.2977
+            ],
+            [
+              "calf_twist_01_r",
+              0.1076
+            ],
+            [
+              "calf_twist_01_l",
+              0.1073
+            ],
+            [
+              "bigtoe_02_r",
+              0.0231
+            ],
+            [
+              "bigtoe_02_l",
+              0.0231
+            ],
+            [
+              "ankle_fwd_l",
+              0.0171
+            ],
+            [
+              "ankle_fwd_r",
+              0.0168
+            ]
+          ]
+        }
+      ]
+    },
+    "Amethyst  /  Pleat piping": {
+      "hideSeparately": true,
+      "objects": [
+        {
+          "name": "Amethyst  /  Pleat piping",
+          "vertices": 3024,
+          "faces": 5364,
+          "linkedToBody": false,
+          "mods": [
+            "ARMATURE"
+          ],
+          "keys": [],
+          "jointCount": 20,
+          "unweighted": 0,
+          "major": [
+            [
+              "pelvis",
+              0.1656
+            ],
+            [
+              "thigh_twistCor_01_l",
+              0.1201
+            ],
+            [
+              "thigh_twistCor_01_r",
+              0.1156
+            ],
+            [
+              "spine_02",
+              0.0693
+            ],
+            [
+              "thigh_twistCor_02_l",
+              0.0607
+            ],
+            [
+              "thigh_twistCor_02_r",
+              0.0605
+            ],
+            [
+              "thigh_fwd_lwr_l",
+              0.0501
+            ],
+            [
+              "thigh_fwd_lwr_r",
+              0.05
+            ]
+          ]
+        }
+      ]
+    },
+    "Knife-pleated skirt": {
+      "hideSeparately": true,
+      "objects": [
+        {
+          "name": "Knife-pleated skirt",
+          "vertices": 6322,
+          "faces": 10080,
+          "linkedToBody": false,
+          "mods": [
+            "ARMATURE"
+          ],
+          "keys": [],
+          "jointCount": 21,
+          "unweighted": 0,
+          "major": [
+            [
+              "pelvis",
+              0.2152
+            ],
+            [
+              "spine_02",
+              0.1111
+            ],
+            [
+              "thigh_twistCor_01_l",
+              0.0714
+            ],
+            [
+              "thigh_twistCor_01_r",
+              0.0708
+            ],
+            [
+              "spine_01",
+              0.0628
+            ],
+            [
+              "thigh_fwd_lwr_r",
+              0.0496
+            ],
+            [
+              "thigh_fwd_lwr_l",
+              0.0487
+            ],
+            [
+              "thigh_bck_lwr_l",
+              0.0472
+            ]
+          ]
+        }
+      ]
+    }
+  },
+  "bodyDeltaAfterHidingAllMm": 0.0,
+  "wardrobeCount": 24,
+  "modifierTypes": {
+    "ARMATURE": 25
+  },
+  "physicsObjects": [],
+  "particleSystems": 0,
+  "actions": [],
+  "drivers": 0,
+  "poseConstraints": 0,
+  "extraBones": [],
+  "renderImages": [
+    {
+      "name": "Image_0",
+      "size": [
+        768,
+        768
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_1",
+      "size": [
+        768,
+        768
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_10",
+      "size": [
+        512,
+        512
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_100",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_101",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_102",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_103",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_104",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_105",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_106",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_107",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_108",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_109",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_11",
+      "size": [
+        512,
+        512
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_110",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_111",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_112",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_113",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_114",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_115",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_116",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_117",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_118",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_119",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_12",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_120",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_121",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_122",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_123",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_124",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_125",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_126",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_127",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_128",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_129",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_13",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_130",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_131",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_132",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_133",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_134",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_135",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_136",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_137",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_138",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_139",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_14",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_140",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_141",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_142",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_143",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_144",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_145",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_146",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_147",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_148",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_149",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_15",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_150",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_151",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_152",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_153",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_154",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_155",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_156",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_157",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_158",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_159",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_16",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_160",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_161",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_162",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_163",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_164",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_165",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_166",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_167",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_168",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_169",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_17",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_170",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_171",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_172",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_173",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_174",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_175",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_176",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_177",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_178",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_179",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_18",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_180",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_181",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_182",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_183",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_184",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_185",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_186",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_187",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_188",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_189",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_19",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_190",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_191",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_192",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_193",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_194",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_195",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_196",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_197",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_198",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_199",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_2",
+      "size": [
+        512,
+        512
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_20",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_200",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_201",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_202",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_203",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_204",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_205",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_206",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_207",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_208",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_209",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_21",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_210",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_211",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_212",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_213",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_214",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_215",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_216",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_217",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_218",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_219",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_22",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_220",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_221",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_222",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_223",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_224",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_225",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_226",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_227",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_228",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_229",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_23",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_230",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_231",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_232",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_233",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_234",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_235",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_236",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_237",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_238",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_239",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_24",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_240",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_241",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_242",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_243",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_244",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_245",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_246",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_247",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_248",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_249",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_25",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_250",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_251",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_252",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_253",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_254",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_255",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_256",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_257",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_258",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_259",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_26",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_260",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_261",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_262",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_263",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_264",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_265",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_266",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_267",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_268",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_269",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_27",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_270",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_271",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_272",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_273",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_274",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_275",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_276",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_277",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_278",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_279",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_28",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_280",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_281",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_282",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_283",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_284",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_285",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_286",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_287",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_288",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_289",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_29",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_290",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_291",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_292",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_293",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_294",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_295",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_296",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_297",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_298",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_299",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_3",
+      "size": [
+        512,
+        512
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_30",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_300",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_301",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_302",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_303",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_304",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_305",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_306",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_307",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_308",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_309",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_31",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_310",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_311",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_312",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_313",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_314",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_315",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_316",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_317",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_318",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_319",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_32",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_320",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_321",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_322",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_323",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_33",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_34",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_35",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_36",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_37",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_38",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_39",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_4",
+      "size": [
+        512,
+        512
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_40",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_41",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_42",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_43",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_44",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_45",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_46",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_47",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_48",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_49",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_5",
+      "size": [
+        4096,
+        2048
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_50",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_51",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_52",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_53",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_54",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_55",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_56",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_57",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_58",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_59",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_6",
+      "size": [
+        4096,
+        2048
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_60",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_61",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_62",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_63",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_64",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_65",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_66",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_67",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_68",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_69",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_7",
+      "size": [
+        4096,
+        2048
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_70",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_71",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_72",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_73",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_74",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_75",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_76",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_77",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_78",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_79",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_8",
+      "size": [
+        512,
+        512
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_80",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_81",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_82",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_83",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_84",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_85",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_86",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_87",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_88",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_89",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_9",
+      "size": [
+        512,
+        512
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_90",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_91",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_92",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_93",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_94",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_95",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_96",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_97",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_98",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_99",
+      "size": [
+        128,
+        128
+      ],
+      "packed": true
+    }
+  ],
+  "materials": 164,
+  "motion": [
+    {
+      "bone": "thumb_01_l",
+      "present": true,
+      "testedVertices": 582,
+      "maxMm": 9.430775,
+      "otherSameHandMm": 2.196151,
+      "oppositeHandMm": 0.0,
+      "movedVertices": 582,
+      "allMaxMm": 9.430775
+    },
+    {
+      "bone": "thumb_02_l",
+      "present": true,
+      "testedVertices": 582,
+      "maxMm": 4.308368,
+      "otherSameHandMm": 0.0,
+      "oppositeHandMm": 0.0,
+      "movedVertices": 418,
+      "allMaxMm": 4.308368
+    },
+    {
+      "bone": "thumb_03_l",
+      "present": true,
+      "testedVertices": 582,
+      "maxMm": 3.179772,
+      "otherSameHandMm": 0.0,
+      "oppositeHandMm": 0.0,
+      "movedVertices": 309,
+      "allMaxMm": 3.179772
+    },
+    {
+      "bone": "index_01_l",
+      "present": true,
+      "testedVertices": 639,
+      "maxMm": 3.788292,
+      "otherSameHandMm": 1.001942,
+      "oppositeHandMm": 0.0,
+      "movedVertices": 573,
+      "allMaxMm": 3.788292
+    },
+    {
+      "bone": "index_02_l",
+      "present": true,
+      "testedVertices": 639,
+      "maxMm": 2.497576,
+      "otherSameHandMm": 0.0,
+      "oppositeHandMm": 0.0,
+      "movedVertices": 393,
+      "allMaxMm": 2.497576
+    },
+    {
+      "bone": "index_03_l",
+      "present": true,
+      "testedVertices": 639,
+      "maxMm": 2.1063,
+      "otherSameHandMm": 0.0,
+      "oppositeHandMm": 0.0,
+      "movedVertices": 302,
+      "allMaxMm": 2.1063
+    },
+    {
+      "bone": "middle_01_l",
+      "present": true,
+      "testedVertices": 535,
+      "maxMm": 5.71782,
+      "otherSameHandMm": 1.267112,
+      "oppositeHandMm": 0.0,
+      "movedVertices": 485,
+      "allMaxMm": 5.71782
+    },
+    {
+      "bone": "middle_02_l",
+      "present": true,
+      "testedVertices": 535,
+      "maxMm": 2.710186,
+      "otherSameHandMm": 0.0,
+      "oppositeHandMm": 0.0,
+      "movedVertices": 365,
+      "allMaxMm": 2.710186
+    },
+    {
+      "bone": "middle_03_l",
+      "present": true,
+      "testedVertices": 535,
+      "maxMm": 2.033386,
+      "otherSameHandMm": 0.0,
+      "oppositeHandMm": 0.0,
+      "movedVertices": 289,
+      "allMaxMm": 2.033386
+    },
+    {
+      "bone": "ring_01_l",
+      "present": true,
+      "testedVertices": 595,
+      "maxMm": 6.009196,
+      "otherSameHandMm": 0.79808,
+      "oppositeHandMm": 0.0,
+      "movedVertices": 533,
+      "allMaxMm": 6.009196
+    },
+    {
+      "bone": "ring_02_l",
+      "present": true,
+      "testedVertices": 595,
+      "maxMm": 2.64632,
+      "otherSameHandMm": 0.0,
+      "oppositeHandMm": 0.0,
+      "movedVertices": 404,
+      "allMaxMm": 2.64632
+    },
+    {
+      "bone": "ring_03_l",
+      "present": true,
+      "testedVertices": 595,
+      "maxMm": 1.863322,
+      "otherSameHandMm": 0.0,
+      "oppositeHandMm": 0.0,
+      "movedVertices": 305,
+      "allMaxMm": 1.863322
+    },
+    {
+      "bone": "pinky_01_l",
+      "present": true,
+      "testedVertices": 719,
+      "maxMm": 4.745974,
+      "otherSameHandMm": 0.20357,
+      "oppositeHandMm": 0.0,
+      "movedVertices": 612,
+      "allMaxMm": 4.745974
+    },
+    {
+      "bone": "pinky_02_l",
+      "present": true,
+      "testedVertices": 719,
+      "maxMm": 2.366758,
+      "otherSameHandMm": 0.0,
+      "oppositeHandMm": 0.0,
+      "movedVertices": 419,
+      "allMaxMm": 2.366758
+    },
+    {
+      "bone": "pinky_03_l",
+      "present": true,
+      "testedVertices": 719,
+      "maxMm": 1.862194,
+      "otherSameHandMm": 0.0,
+      "oppositeHandMm": 0.0,
+      "movedVertices": 340,
+      "allMaxMm": 1.862194
+    },
+    {
+      "bone": "thumb_01_r",
+      "present": true,
+      "testedVertices": 582,
+      "maxMm": 9.432864,
+      "otherSameHandMm": 2.196301,
+      "oppositeHandMm": 0.0,
+      "movedVertices": 582,
+      "allMaxMm": 9.432864
+    },
+    {
+      "bone": "thumb_02_r",
+      "present": true,
+      "testedVertices": 582,
+      "maxMm": 4.308626,
+      "otherSameHandMm": 0.0,
+      "oppositeHandMm": 0.0,
+      "movedVertices": 418,
+      "allMaxMm": 4.308626
+    },
+    {
+      "bone": "thumb_03_r",
+      "present": true,
+      "testedVertices": 582,
+      "maxMm": 3.178459,
+      "otherSameHandMm": 0.0,
+      "oppositeHandMm": 0.0,
+      "movedVertices": 309,
+      "allMaxMm": 3.178459
+    },
+    {
+      "bone": "index_01_r",
+      "present": true,
+      "testedVertices": 639,
+      "maxMm": 3.788506,
+      "otherSameHandMm": 0.99425,
+      "oppositeHandMm": 0.0,
+      "movedVertices": 573,
+      "allMaxMm": 3.788506
+    },
+    {
+      "bone": "index_02_r",
+      "present": true,
+      "testedVertices": 639,
+      "maxMm": 2.496971,
+      "otherSameHandMm": 0.0,
+      "oppositeHandMm": 0.0,
+      "movedVertices": 393,
+      "allMaxMm": 2.496971
+    },
+    {
+      "bone": "index_03_r",
+      "present": true,
+      "testedVertices": 639,
+      "maxMm": 2.106439,
+      "otherSameHandMm": 0.0,
+      "oppositeHandMm": 0.0,
+      "movedVertices": 302,
+      "allMaxMm": 2.106439
+    },
+    {
+      "bone": "middle_01_r",
+      "present": true,
+      "testedVertices": 535,
+      "maxMm": 5.717941,
+      "otherSameHandMm": 1.247666,
+      "oppositeHandMm": 0.0,
+      "movedVertices": 485,
+      "allMaxMm": 5.717941
+    },
+    {
+      "bone": "middle_02_r",
+      "present": true,
+      "testedVertices": 535,
+      "maxMm": 2.710227,
+      "otherSameHandMm": 0.0,
+      "oppositeHandMm": 0.0,
+      "movedVertices": 365,
+      "allMaxMm": 2.710227
+    },
+    {
+      "bone": "middle_03_r",
+      "present": true,
+      "testedVertices": 535,
+      "maxMm": 2.033494,
+      "otherSameHandMm": 0.0,
+      "oppositeHandMm": 0.0,
+      "movedVertices": 289,
+      "allMaxMm": 2.033494
+    },
+    {
+      "bone": "ring_01_r",
+      "present": true,
+      "testedVertices": 595,
+      "maxMm": 6.009224,
+      "otherSameHandMm": 0.797155,
+      "oppositeHandMm": 0.0,
+      "movedVertices": 533,
+      "allMaxMm": 6.009224
+    },
+    {
+      "bone": "ring_02_r",
+      "present": true,
+      "testedVertices": 595,
+      "maxMm": 2.64647,
+      "otherSameHandMm": 0.0,
+      "oppositeHandMm": 0.0,
+      "movedVertices": 404,
+      "allMaxMm": 2.64647
+    },
+    {
+      "bone": "ring_03_r",
+      "present": true,
+      "testedVertices": 595,
+      "maxMm": 1.863213,
+      "otherSameHandMm": 0.0,
+      "oppositeHandMm": 0.0,
+      "movedVertices": 305,
+      "allMaxMm": 1.863213
+    },
+    {
+      "bone": "pinky_01_r",
+      "present": true,
+      "testedVertices": 719,
+      "maxMm": 4.746056,
+      "otherSameHandMm": 0.203574,
+      "oppositeHandMm": 0.0,
+      "movedVertices": 612,
+      "allMaxMm": 4.746056
+    },
+    {
+      "bone": "pinky_02_r",
+      "present": true,
+      "testedVertices": 719,
+      "maxMm": 2.366836,
+      "otherSameHandMm": 0.0,
+      "oppositeHandMm": 0.0,
+      "movedVertices": 419,
+      "allMaxMm": 2.366836
+    },
+    {
+      "bone": "pinky_03_r",
+      "present": true,
+      "testedVertices": 719,
+      "maxMm": 1.86227,
+      "otherSameHandMm": 0.0,
+      "oppositeHandMm": 0.0,
+      "movedVertices": 340,
+      "allMaxMm": 1.86227
+    }
+  ],
+  "expressionTests": [],
+  "restErrorMm": 0.0
+}

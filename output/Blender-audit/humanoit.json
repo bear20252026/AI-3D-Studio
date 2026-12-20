@@ -1,0 +1,437 @@
+{
+  "gpu": "ANGLE (Intel, Intel(R) Graphics (0x00007DD5) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+  "resolution": 2048,
+  "name": "霜翎 · Lilia 03",
+  "items": [
+    {
+      "name": "Halo · Woven camellia",
+      "type": "projectProp",
+      "anchor": "head"
+    },
+    {
+      "name": "Silk · Cascades",
+      "type": "projectProp",
+      "anchor": "head"
+    },
+    {
+      "name": "Silk · Waterfall",
+      "type": "projectProp",
+      "anchor": "head"
+    },
+    {
+      "name": "Silk · Left curls",
+      "type": "projectProp",
+      "anchor": "head"
+    },
+    {
+      "name": "Silk · Right curls",
+      "type": "projectProp",
+      "anchor": "head"
+    },
+    {
+      "name": "Silk · Fringe",
+      "type": "projectProp",
+      "anchor": "head"
+    },
+    {
+      "name": "Silk · Crown",
+      "type": "projectProp",
+      "anchor": "head"
+    },
+    {
+      "name": "Moonstone · Tail",
+      "type": "projectProp",
+      "anchor": "pelvis"
+    },
+    {
+      "name": "Dusk · Wing L",
+      "type": "projectProp",
+      "anchor": "spine_03"
+    },
+    {
+      "name": "Elfin ear · L",
+      "type": "projectProp",
+      "anchor": "head"
+    },
+    {
+      "name": "Ivory horn · L",
+      "type": "projectProp",
+      "anchor": "head"
+    },
+    {
+      "name": "Dusk · Wing R",
+      "type": "projectProp",
+      "anchor": "spine_03"
+    },
+    {
+      "name": "Elfin ear · R",
+      "type": "projectProp",
+      "anchor": "head"
+    },
+    {
+      "name": "Ivory horn · R",
+      "type": "projectProp",
+      "anchor": "head"
+    },
+    {
+      "name": "Bomber  /  Sleeve & flight pocket",
+      "type": "projectProp",
+      "anchor": "spine_03"
+    },
+    {
+      "name": "Bomber  /  Sleeve R",
+      "type": "projectProp",
+      "anchor": "spine_03"
+    },
+    {
+      "name": "Bomber  /  Rosette",
+      "type": "projectProp",
+      "anchor": "spine_03"
+    },
+    {
+      "name": "Bomber  /  Glacier shell L",
+      "type": "projectProp",
+      "anchor": "spine_03"
+    },
+    {
+      "name": "Bomber  /  Glacier shell R",
+      "type": "projectProp",
+      "anchor": "spine_03"
+    },
+    {
+      "name": "Amethyst  /  Utility belt",
+      "type": "projectProp",
+      "anchor": "spine_03"
+    },
+    {
+      "name": "Amethyst  /  Mock neck",
+      "type": "projectProp",
+      "anchor": "spine_03"
+    },
+    {
+      "name": "Lilac high tops",
+      "type": "projectShoes"
+    },
+    {
+      "name": "Amethyst  /  Pleat piping",
+      "type": "projectProp",
+      "anchor": "pelvis"
+    },
+    {
+      "name": "Knife-pleated skirt",
+      "type": "skirt"
+    }
+  ],
+  "meshes": [
+    {
+      "name": "",
+      "n": 2401,
+      "tri": 4608
+    },
+    {
+      "name": "Fitted body",
+      "n": 73728,
+      "tri": 96548
+    },
+    {
+      "name": "Right eye",
+      "n": 770,
+      "tri": 1536
+    },
+    {
+      "name": "Left eye",
+      "n": 770,
+      "tri": 1536
+    },
+    {
+      "name": "Individual brow hairs",
+      "n": 17472,
+      "tri": 14976
+    },
+    {
+      "name": "Articulated lashes",
+      "n": 9504,
+      "tri": 8640
+    },
+    {
+      "name": "Teeth",
+      "n": 83691,
+      "tri": 166908
+    },
+    {
+      "name": "Knife pleats",
+      "n": 23104,
+      "tri": 45360
+    },
+    {
+      "name": "Anime face",
+      "n": 20594,
+      "tri": 37415
+    },
+    {
+      "name": "Right ear",
+      "n": 2410,
+      "tri": 4816
+    },
+    {
+      "name": "Left ear",
+      "n": 2410,
+      "tri": 4816
+    },
+    {
+      "name": "Left eye",
+      "n": 637,
+      "tri": 1152
+    },
+    {
+      "name": "Left upper lid",
+      "n": 98,
+      "tri": 96
+    },
+    {
+      "name": "Left lash wing",
+      "n": 98,
+      "tri": 96
+    },
+    {
+      "name": "Left outer lash",
+      "n": 98,
+      "tri": 96
+    },
+    {
+      "name": "Left lid crease",
+      "n": 98,
+      "tri": 96
+    },
+    {
+      "name": "Left brow",
+      "n": 147,
+      "tri": 192
+    },
+    {
+      "name": "Right eye",
+      "n": 637,
+      "tri": 1152
+    },
+    {
+      "name": "Right upper lid",
+      "n": 98,
+      "tri": 96
+    },
+    {
+      "name": "Right lash wing",
+      "n": 98,
+      "tri": 96
+    },
+    {
+      "name": "Right outer lash",
+      "n": 98,
+      "tri": 96
+    },
+    {
+      "name": "Right lid crease",
+      "n": 98,
+      "tri": 96
+    },
+    {
+      "name": "Right brow",
+      "n": 147,
+      "tri": 192
+    },
+    {
+      "name": "Mouth · lip line, enamel, cavity and tongue",
+      "n": 1026,
+      "tri": 1904
+    },
+    {
+      "name": "Nose · underside accent",
+      "n": 55,
+      "tri": 80
+    },
+    {
+      "name": "Anime neck",
+      "n": 3405,
+      "tri": 6561
+    },
+    {
+      "name": "Knife-pleated skirt",
+      "n": 6322,
+      "tri": 10080
+    },
+    {
+      "name": "Amethyst  /  Pleat piping",
+      "n": 3024,
+      "tri": 5364
+    },
+    {
+      "name": "Lilac high tops",
+      "n": 44792,
+      "tri": 80056
+    },
+    {
+      "name": "Amethyst  /  Mock neck",
+      "n": 10657,
+      "tri": 20582
+    },
+    {
+      "name": "Amethyst  /  Utility belt",
+      "n": 3380,
+      "tri": 5880
+    },
+    {
+      "name": "Bomber  /  Glacier shell R",
+      "n": 18294,
+      "tri": 31548
+    },
+    {
+      "name": "Bomber  /  Glacier shell L",
+      "n": 17484,
+      "tri": 30820
+    },
+    {
+      "name": "Bomber  /  Rosette",
+      "n": 2176,
+      "tri": 4248
+    },
+    {
+      "name": "Bomber  /  Sleeve R",
+      "n": 12791,
+      "tri": 23384
+    },
+    {
+      "name": "Bomber  /  Sleeve & flight pocket",
+      "n": 15107,
+      "tri": 27542
+    },
+    {
+      "name": "Ivory horn · R",
+      "n": 2184,
+      "tri": 3936
+    },
+    {
+      "name": "Elfin ear · R",
+      "n": 262,
+      "tri": 324
+    },
+    {
+      "name": "Dusk · Wing R",
+      "n": 9699,
+      "tri": 18682
+    },
+    {
+      "name": "Ivory horn · L",
+      "n": 2184,
+      "tri": 3936
+    },
+    {
+      "name": "Elfin ear · L",
+      "n": 262,
+      "tri": 324
+    },
+    {
+      "name": "Dusk · Wing L",
+      "n": 9699,
+      "tri": 18682
+    },
+    {
+      "name": "Moonstone · Tail",
+      "n": 21506,
+      "tri": 32496
+    },
+    {
+      "name": "Silk · Crown",
+      "n": 4272,
+      "tri": 8384
+    },
+    {
+      "name": "Silk · Fringe",
+      "n": 9375,
+      "tri": 18630
+    },
+    {
+      "name": "Silk · Right curls",
+      "n": 7000,
+      "tri": 13940
+    },
+    {
+      "name": "Silk · Left curls",
+      "n": 7000,
+      "tri": 13940
+    },
+    {
+      "name": "Silk · Waterfall",
+      "n": 6732,
+      "tri": 13420
+    },
+    {
+      "name": "Silk · Cascades",
+      "n": 8312,
+      "tri": 16560
+    },
+    {
+      "name": "Halo · Woven camellia",
+      "n": 3124,
+      "tri": 5748
+    },
+    {
+      "name": "",
+      "n": 2916,
+      "tri": 972
+    },
+    {
+      "name": "",
+      "n": 2916,
+      "tri": 972
+    },
+    {
+      "name": "",
+      "n": 2916,
+      "tri": 972
+    },
+    {
+      "name": "",
+      "n": 2916,
+      "tri": 972
+    },
+    {
+      "name": "",
+      "n": 2916,
+      "tri": 972
+    },
+    {
+      "name": "",
+      "n": 2916,
+      "tri": 972
+    },
+    {
+      "name": "",
+      "n": 2916,
+      "tri": 972
+    },
+    {
+      "name": "",
+      "n": 2916,
+      "tri": 972
+    },
+    {
+      "name": "",
+      "n": 2916,
+      "tri": 972
+    },
+    {
+      "name": "",
+      "n": 2916,
+      "tri": 972
+    },
+    {
+      "name": "",
+      "n": 2916,
+      "tri": 972
+    },
+    {
+      "name": "",
+      "n": 2916,
+      "tri": 972
+    }
+  ]
+}

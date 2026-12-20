@@ -1,0 +1,971 @@
+{
+  "cases": [
+    {
+      "tag": "idle",
+      "action": "待机",
+      "frame": 461,
+      "fps": 23.2,
+      "speed": 0,
+      "x": 0,
+      "y": 0,
+      "z": 0,
+      "vy": 0,
+      "yaw": 0.028,
+      "dist": 4.12,
+      "paused": false,
+      "physics": {
+        "state": "实时",
+        "ticks": 77,
+        "ms": 81.8749008178711,
+        "peak": 0.0369994193315506,
+        "steps": 9,
+        "count": 3290
+      },
+      "contact": {
+        "state": "实时",
+        "steps": 8,
+        "peak": 0.014905720949172974,
+        "ms": 124.5,
+        "count": 175954,
+        "impulses": {
+          "hair-wing": {
+            "cells": 2,
+            "a": 0.003416399132888931,
+            "b": 0.0012915655258482544
+          },
+          "hair-tail": {
+            "cells": 0,
+            "a": 0,
+            "b": 0
+          },
+          "hair-cloth": {
+            "cells": 0,
+            "a": 0,
+            "b": 0
+          },
+          "wing-tail": {
+            "cells": 0,
+            "a": 0,
+            "b": 0
+          },
+          "wing-cloth": {
+            "cells": 0,
+            "a": 0,
+            "b": 0
+          },
+          "tail-cloth": {
+            "cells": 19,
+            "a": 0.0003866189299968255,
+            "b": 0.0016167700708958157
+          }
+        },
+        "residualMm": 0.000002384185793236071
+      },
+      "gpu": "ANGLE (Intel, Intel(R) Graphics (0x00007DD5) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "face": true,
+      "items": 24,
+      "bones": 71,
+      "body": 54412,
+      "display": 225638,
+      "finite": true,
+      "active": [
+        "山茶花发饰",
+        "Silk · Cascades",
+        "Silk · Waterfall",
+        "Silk · Left curls",
+        "Silk · Right curls",
+        "Silk · Fringe",
+        "Silk · Crown",
+        "月石龙尾",
+        "暮色双翼",
+        "Elfin ear · L",
+        "象牙龙角",
+        "Elfin ear · R",
+        "冰川飞行夹克",
+        "双扣腰带",
+        "紫晶高领衫",
+        "丁香高帮鞋",
+        "紫晶百褶裙"
+      ]
+    },
+    {
+      "tag": "walk",
+      "action": "行走",
+      "frame": 487,
+      "fps": 9.3,
+      "speed": 1.2995841100663403,
+      "x": -0.04353792409389682,
+      "y": 0,
+      "z": -1.5545194852977526,
+      "vy": 0,
+      "yaw": 0.028,
+      "dist": 4.12,
+      "paused": false,
+      "physics": {
+        "state": "实时",
+        "ticks": 154,
+        "ms": 85.8905029296875,
+        "peak": 0.04607456177473068,
+        "steps": 12,
+        "count": 3290
+      },
+      "contact": {
+        "state": "实时",
+        "steps": 18,
+        "peak": 0.036640822887420654,
+        "ms": 114.59999999403954,
+        "count": 175954,
+        "impulses": {
+          "hair-wing": {
+            "cells": 133,
+            "a": 0.009295605630365036,
+            "b": 0.024
+          },
+          "hair-tail": {
+            "cells": 0,
+            "a": 0,
+            "b": 0
+          },
+          "hair-cloth": {
+            "cells": 74,
+            "a": 0.0017982960820198059,
+            "b": 0.024
+          },
+          "wing-tail": {
+            "cells": 0,
+            "a": 0,
+            "b": 0
+          },
+          "wing-cloth": {
+            "cells": 0,
+            "a": 0,
+            "b": 0
+          },
+          "tail-cloth": {
+            "cells": 84,
+            "a": 0.0033093504633819847,
+            "b": 0.01383910193777921
+          }
+        },
+        "residualMm": 0.000002384185793236071
+      },
+      "gpu": "ANGLE (Intel, Intel(R) Graphics (0x00007DD5) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "face": true,
+      "items": 24,
+      "bones": 71,
+      "body": 54412,
+      "display": 225638,
+      "finite": true,
+      "active": [
+        "山茶花发饰",
+        "Silk · Cascades",
+        "Silk · Waterfall",
+        "Silk · Left curls",
+        "Silk · Right curls",
+        "Silk · Fringe",
+        "Silk · Crown",
+        "月石龙尾",
+        "暮色双翼",
+        "Elfin ear · L",
+        "象牙龙角",
+        "Elfin ear · R",
+        "冰川飞行夹克",
+        "双扣腰带",
+        "紫晶高领衫",
+        "丁香高帮鞋",
+        "紫晶百褶裙"
+      ]
+    },
+    {
+      "tag": "run",
+      "action": "奔跑",
+      "frame": 509,
+      "fps": 11.6,
+      "speed": 3.387679997855254,
+      "x": -0.2017577464350996,
+      "y": 0,
+      "z": -7.203750630524236,
+      "vy": 0,
+      "yaw": 0.028,
+      "dist": 4.12,
+      "paused": false,
+      "physics": {
+        "state": "实时",
+        "ticks": 238,
+        "ms": 99.6803970336914,
+        "peak": 0.05625784024596214,
+        "steps": 12,
+        "count": 3290
+      },
+      "contact": {
+        "state": "实时",
+        "steps": 25,
+        "peak": 0.04795750975608826,
+        "ms": 108.1000000089407,
+        "count": 175954,
+        "impulses": {
+          "hair-wing": {
+            "cells": 313,
+            "a": 0.013498849422877072,
+            "b": 0.024
+          },
+          "hair-tail": {
+            "cells": 0,
+            "a": 0,
+            "b": 0
+          },
+          "hair-cloth": {
+            "cells": 68,
+            "a": 0.0017621542521885465,
+            "b": 0.024
+          },
+          "wing-tail": {
+            "cells": 0,
+            "a": 0,
+            "b": 0
+          },
+          "wing-cloth": {
+            "cells": 0,
+            "a": 0,
+            "b": 0
+          },
+          "tail-cloth": {
+            "cells": 88,
+            "a": 0.0024237009935211716,
+            "b": 0.010135476881997629
+          }
+        },
+        "residualMm": 0.000002384185793236071
+      },
+      "gpu": "ANGLE (Intel, Intel(R) Graphics (0x00007DD5) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "face": true,
+      "items": 24,
+      "bones": 71,
+      "body": 54412,
+      "display": 225638,
+      "finite": true,
+      "active": [
+        "山茶花发饰",
+        "Silk · Cascades",
+        "Silk · Waterfall",
+        "Silk · Left curls",
+        "Silk · Right curls",
+        "Silk · Fringe",
+        "Silk · Crown",
+        "月石龙尾",
+        "暮色双翼",
+        "Elfin ear · L",
+        "象牙龙角",
+        "Elfin ear · R",
+        "冰川飞行夹克",
+        "双扣腰带",
+        "紫晶高领衫",
+        "丁香高帮鞋",
+        "紫晶百褶裙"
+      ]
+    },
+    {
+      "tag": "jump",
+      "action": "下落",
+      "frame": 523,
+      "fps": 12.4,
+      "speed": 3.387679997976722,
+      "x": -0.3124011773020039,
+      "y": 0.7820211281902364,
+      "z": -11.154269006913902,
+      "vy": -0.20442896539514843,
+      "yaw": 0.028,
+      "dist": 4.12,
+      "paused": false,
+      "physics": {
+        "state": "实时",
+        "ticks": 286,
+        "ms": 93.4009017944336,
+        "peak": 0.05389440804719925,
+        "steps": 12,
+        "count": 3290
+      },
+      "contact": {
+        "state": "实时",
+        "steps": 29,
+        "peak": 0.05701449513435364,
+        "ms": 110.70000000298023,
+        "count": 175954,
+        "impulses": {
+          "hair-wing": {
+            "cells": 318,
+            "a": 0.015947949449524625,
+            "b": 0.024
+          },
+          "hair-tail": {
+            "cells": 0,
+            "a": 0,
+            "b": 0
+          },
+          "hair-cloth": {
+            "cells": 74,
+            "a": 0.0035741622979042114,
+            "b": 0.024
+          },
+          "wing-tail": {
+            "cells": 0,
+            "a": 0,
+            "b": 0
+          },
+          "wing-cloth": {
+            "cells": 0,
+            "a": 0,
+            "b": 0
+          },
+          "tail-cloth": {
+            "cells": 101,
+            "a": 0.002832413179832592,
+            "b": 0.011844636933845387
+          }
+        },
+        "residualMm": 0.000002384185793236071
+      },
+      "gpu": "ANGLE (Intel, Intel(R) Graphics (0x00007DD5) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "face": true,
+      "items": 24,
+      "bones": 71,
+      "body": 54412,
+      "display": 225638,
+      "finite": true,
+      "active": [
+        "山茶花发饰",
+        "Silk · Cascades",
+        "Silk · Waterfall",
+        "Silk · Left curls",
+        "Silk · Right curls",
+        "Silk · Fringe",
+        "Silk · Crown",
+        "月石龙尾",
+        "暮色双翼",
+        "Elfin ear · L",
+        "象牙龙角",
+        "Elfin ear · R",
+        "冰川飞行夹克",
+        "双扣腰带",
+        "紫晶高领衫",
+        "丁香高帮鞋",
+        "紫晶百褶裙"
+      ]
+    },
+    {
+      "tag": "land",
+      "action": "待机",
+      "frame": 569,
+      "fps": 24.2,
+      "speed": 0,
+      "x": -0.3815901343281075,
+      "y": 0,
+      "z": -13.624657389064264,
+      "vy": 0,
+      "yaw": 0.028,
+      "dist": 4.12,
+      "paused": false,
+      "physics": {
+        "state": "实时",
+        "ticks": 422,
+        "ms": 46.75510025024414,
+        "peak": 0.0417221337556839,
+        "steps": 5,
+        "count": 3290
+      },
+      "contact": {
+        "state": "实时",
+        "steps": 43,
+        "peak": 0.04863947629928589,
+        "ms": 106.5,
+        "count": 175954,
+        "impulses": {
+          "hair-wing": {
+            "cells": 0,
+            "a": 0,
+            "b": 0
+          },
+          "hair-tail": {
+            "cells": 9,
+            "a": 0.0071570703266112794,
+            "b": 0.024
+          },
+          "hair-cloth": {
+            "cells": 0,
+            "a": 0,
+            "b": 0
+          },
+          "wing-tail": {
+            "cells": 0,
+            "a": 0,
+            "b": 0
+          },
+          "wing-cloth": {
+            "cells": 0,
+            "a": 0,
+            "b": 0
+          },
+          "tail-cloth": {
+            "cells": 0,
+            "a": 0,
+            "b": 0
+          }
+        },
+        "residualMm": 0.000002384185793236071
+      },
+      "gpu": "ANGLE (Intel, Intel(R) Graphics (0x00007DD5) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "face": true,
+      "items": 24,
+      "bones": 71,
+      "body": 54412,
+      "display": 225638,
+      "finite": true,
+      "active": [
+        "山茶花发饰",
+        "Silk · Cascades",
+        "Silk · Waterfall",
+        "Silk · Left curls",
+        "Silk · Right curls",
+        "Silk · Fringe",
+        "Silk · Crown",
+        "月石龙尾",
+        "暮色双翼",
+        "Elfin ear · L",
+        "象牙龙角",
+        "Elfin ear · R",
+        "冰川飞行夹克",
+        "双扣腰带",
+        "紫晶高领衫",
+        "丁香高帮鞋",
+        "紫晶百褶裙"
+      ]
+    },
+    {
+      "tag": "camera",
+      "action": "待机",
+      "frame": 607,
+      "fps": 23.6,
+      "speed": 0,
+      "x": -0.3815901343281075,
+      "y": 0,
+      "z": -13.624657389064264,
+      "vy": 0,
+      "yaw": -1.082,
+      "dist": 5.0321793636199,
+      "paused": false,
+      "physics": {
+        "state": "实时",
+        "ticks": 519,
+        "ms": 45.167999267578125,
+        "peak": 0.041567206382751465,
+        "steps": 6,
+        "count": 3290
+      },
+      "contact": {
+        "state": "实时",
+        "steps": 53,
+        "peak": 0.02632330358028412,
+        "ms": 117.90000000596046,
+        "count": 175954,
+        "impulses": {
+          "hair-wing": {
+            "cells": 12,
+            "a": 0.004361564985668386,
+            "b": 0.014069564469898021
+          },
+          "hair-tail": {
+            "cells": 0,
+            "a": 0,
+            "b": 0
+          },
+          "hair-cloth": {
+            "cells": 0,
+            "a": 0,
+            "b": 0
+          },
+          "wing-tail": {
+            "cells": 0,
+            "a": 0,
+            "b": 0
+          },
+          "wing-cloth": {
+            "cells": 0,
+            "a": 0,
+            "b": 0
+          },
+          "tail-cloth": {
+            "cells": 56,
+            "a": 0.0009873362382253014,
+            "b": 0.004128860632578534
+          }
+        },
+        "residualMm": 0.000002384185793236071
+      },
+      "gpu": "ANGLE (Intel, Intel(R) Graphics (0x00007DD5) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "face": true,
+      "items": 24,
+      "bones": 71,
+      "body": 54412,
+      "display": 225638,
+      "finite": true,
+      "active": [
+        "山茶花发饰",
+        "Silk · Cascades",
+        "Silk · Waterfall",
+        "Silk · Left curls",
+        "Silk · Right curls",
+        "Silk · Fringe",
+        "Silk · Crown",
+        "月石龙尾",
+        "暮色双翼",
+        "Elfin ear · L",
+        "象牙龙角",
+        "Elfin ear · R",
+        "冰川飞行夹克",
+        "双扣腰带",
+        "紫晶高领衫",
+        "丁香高帮鞋",
+        "紫晶百褶裙"
+      ]
+    },
+    {
+      "tag": "sport",
+      "action": "待机",
+      "frame": 666,
+      "fps": 3.8,
+      "speed": 0,
+      "x": 0,
+      "y": 0,
+      "z": 0,
+      "vy": 0,
+      "yaw": 0.028,
+      "dist": 4.12,
+      "paused": false,
+      "physics": {
+        "state": "未穿模拟衣物",
+        "ticks": 0,
+        "ms": 139.49130249023438,
+        "peak": 0,
+        "steps": 12,
+        "count": 0
+      },
+      "contact": {
+        "state": "实时",
+        "steps": 2,
+        "peak": 0.03490747511386871,
+        "ms": 270.20000000298023,
+        "count": 169579,
+        "impulses": {
+          "hair-wing": {
+            "cells": 84,
+            "a": 0.005402881562254811,
+            "b": 0.01742865020082197
+          },
+          "hair-tail": {
+            "cells": 0,
+            "a": 0,
+            "b": 0
+          },
+          "hair-cloth": {
+            "cells": 0,
+            "a": 0,
+            "b": 0
+          },
+          "wing-tail": {
+            "cells": 0,
+            "a": 0,
+            "b": 0
+          },
+          "wing-cloth": {
+            "cells": 0,
+            "a": 0,
+            "b": 0
+          },
+          "tail-cloth": {
+            "cells": 0,
+            "a": 0,
+            "b": 0
+          }
+        },
+        "residualMm": 0.000002384185793236071
+      },
+      "gpu": "ANGLE (Intel, Intel(R) Graphics (0x00007DD5) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "face": true,
+      "items": 24,
+      "bones": 71,
+      "body": 54412,
+      "display": 219263,
+      "finite": true,
+      "active": [
+        "山茶花发饰",
+        "Silk · Cascades",
+        "Silk · Waterfall",
+        "Silk · Left curls",
+        "Silk · Right curls",
+        "Silk · Fringe",
+        "Silk · Crown",
+        "月石龙尾",
+        "暮色双翼",
+        "Elfin ear · L",
+        "象牙龙角",
+        "Elfin ear · R",
+        "丁香高帮鞋",
+        "雾蓝运动衫",
+        "靛青运动短裤"
+      ]
+    },
+    {
+      "tag": "garden",
+      "action": "待机",
+      "frame": 708,
+      "fps": 25.1,
+      "speed": 0,
+      "x": 0,
+      "y": 0,
+      "z": 0,
+      "vy": 0,
+      "yaw": 0.028,
+      "dist": 4.12,
+      "paused": false,
+      "physics": {
+        "state": "实时",
+        "ticks": 60,
+        "ms": 9.550000190734863,
+        "peak": 0.028354860842227936,
+        "steps": 3,
+        "count": 1080
+      },
+      "contact": {
+        "state": "实时",
+        "steps": 2,
+        "peak": 0.027915120124816895,
+        "ms": 289,
+        "count": 91572,
+        "impulses": {
+          "hair-wing": {
+            "cells": 8,
+            "a": 0.003697167025267623,
+            "b": 0.011926345242798784
+          },
+          "hair-tail": {
+            "cells": 2,
+            "a": 0.0048764553593426225,
+            "b": 0.02120197982322879
+          },
+          "hair-cloth": {
+            "cells": 0,
+            "a": 0,
+            "b": 0
+          },
+          "wing-tail": {
+            "cells": 0,
+            "a": 0,
+            "b": 0
+          },
+          "wing-cloth": {
+            "cells": 0,
+            "a": 0,
+            "b": 0
+          },
+          "tail-cloth": {
+            "cells": 0,
+            "a": 0,
+            "b": 0
+          }
+        },
+        "residualMm": 0.000002384185793236071
+      },
+      "gpu": "ANGLE (Intel, Intel(R) Graphics (0x00007DD5) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "face": true,
+      "items": 24,
+      "bones": 71,
+      "body": 54412,
+      "display": 160088,
+      "finite": true,
+      "active": [
+        "山茶花发饰",
+        "Silk · Cascades",
+        "Silk · Waterfall",
+        "Silk · Left curls",
+        "Silk · Right curls",
+        "Silk · Fringe",
+        "Silk · Crown",
+        "月石龙尾",
+        "暮色双翼",
+        "Elfin ear · L",
+        "象牙龙角",
+        "Elfin ear · R",
+        "丁香高帮鞋",
+        "夜色长袜",
+        "月白无袖衫",
+        "海盐蓝伞裙"
+      ]
+    },
+    {
+      "tag": "original",
+      "action": "待机",
+      "frame": 777,
+      "fps": 22.9,
+      "speed": 0,
+      "x": 0,
+      "y": 0,
+      "z": 0,
+      "vy": 0,
+      "yaw": 0.028,
+      "dist": 4.12,
+      "paused": false,
+      "physics": {
+        "state": "实时",
+        "ticks": 59,
+        "ms": 144.67559814453125,
+        "peak": 0.036904752254486084,
+        "steps": 12,
+        "count": 3290
+      },
+      "contact": {
+        "state": "实时",
+        "steps": 6,
+        "peak": 0.03334309160709381,
+        "ms": 136,
+        "count": 175954,
+        "impulses": {
+          "hair-wing": {
+            "cells": 71,
+            "a": 0.006601714787592416,
+            "b": 0.02129585415352392
+          },
+          "hair-tail": {
+            "cells": 0,
+            "a": 0,
+            "b": 0
+          },
+          "hair-cloth": {
+            "cells": 0,
+            "a": 0,
+            "b": 0
+          },
+          "wing-tail": {
+            "cells": 0,
+            "a": 0,
+            "b": 0
+          },
+          "wing-cloth": {
+            "cells": 0,
+            "a": 0,
+            "b": 0
+          },
+          "tail-cloth": {
+            "cells": 13,
+            "a": 0.0002975424026188101,
+            "b": 0.0012442682291332063
+          }
+        },
+        "residualMm": 0.000002384185793236071
+      },
+      "gpu": "ANGLE (Intel, Intel(R) Graphics (0x00007DD5) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "face": true,
+      "items": 24,
+      "bones": 71,
+      "body": 54412,
+      "display": 225638,
+      "finite": true,
+      "active": [
+        "山茶花发饰",
+        "Silk · Cascades",
+        "Silk · Waterfall",
+        "Silk · Left curls",
+        "Silk · Right curls",
+        "Silk · Fringe",
+        "Silk · Crown",
+        "月石龙尾",
+        "暮色双翼",
+        "Elfin ear · L",
+        "象牙龙角",
+        "Elfin ear · R",
+        "冰川飞行夹克",
+        "双扣腰带",
+        "紫晶高领衫",
+        "丁香高帮鞋",
+        "紫晶百褶裙"
+      ]
+    },
+    {
+      "tag": "pause",
+      "action": "待机",
+      "frame": 807,
+      "fps": 24.6,
+      "speed": 0,
+      "x": 0,
+      "y": 0,
+      "z": 0,
+      "vy": 0,
+      "yaw": 0.028,
+      "dist": 4.12,
+      "paused": true,
+      "physics": {
+        "state": "实时",
+        "ticks": 95,
+        "ms": 136.8592987060547,
+        "peak": 0.036967724561691284,
+        "steps": 12,
+        "count": 3290
+      },
+      "contact": {
+        "state": "实时",
+        "steps": 10,
+        "peak": 0.040019869804382324,
+        "ms": 131.29999999701977,
+        "count": 175954,
+        "impulses": {
+          "hair-wing": {
+            "cells": 8,
+            "a": 0.004086758908424669,
+            "b": 0.013183093252982803
+          },
+          "hair-tail": {
+            "cells": 4,
+            "a": 0.004876126564615142,
+            "b": 0.0212005502809354
+          },
+          "hair-cloth": {
+            "cells": 0,
+            "a": 0,
+            "b": 0
+          },
+          "wing-tail": {
+            "cells": 0,
+            "a": 0,
+            "b": 0
+          },
+          "wing-cloth": {
+            "cells": 0,
+            "a": 0,
+            "b": 0
+          },
+          "tail-cloth": {
+            "cells": 69,
+            "a": 0.0008359239707913319,
+            "b": 0.003495682059672842
+          }
+        },
+        "residualMm": 0.000002384185793236071
+      },
+      "gpu": "ANGLE (Intel, Intel(R) Graphics (0x00007DD5) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "face": true,
+      "items": 24,
+      "bones": 71,
+      "body": 54412,
+      "display": 225638,
+      "finite": true,
+      "active": [
+        "山茶花发饰",
+        "Silk · Cascades",
+        "Silk · Waterfall",
+        "Silk · Left curls",
+        "Silk · Right curls",
+        "Silk · Fringe",
+        "Silk · Crown",
+        "月石龙尾",
+        "暮色双翼",
+        "Elfin ear · L",
+        "象牙龙角",
+        "Elfin ear · R",
+        "冰川飞行夹克",
+        "双扣腰带",
+        "紫晶高领衫",
+        "丁香高帮鞋",
+        "紫晶百褶裙"
+      ]
+    },
+    {
+      "tag": "resume",
+      "action": "待机",
+      "frame": 817,
+      "fps": 22.2,
+      "speed": 0,
+      "x": 0,
+      "y": 0,
+      "z": 0,
+      "vy": 0,
+      "yaw": 0.028,
+      "dist": 4.12,
+      "paused": false,
+      "physics": {
+        "state": "实时",
+        "ticks": 124,
+        "ms": 88.02429962158203,
+        "peak": 0.03696611523628235,
+        "steps": 8,
+        "count": 3290
+      },
+      "contact": {
+        "state": "实时",
+        "steps": 13,
+        "peak": 0.037756115198135376,
+        "ms": 117.5,
+        "count": 175954,
+        "impulses": {
+          "hair-wing": {
+            "cells": 1,
+            "a": 0.003557209040211367,
+            "b": 0.0013447985395921023
+          },
+          "hair-tail": {
+            "cells": 3,
+            "a": 0.005960658759605594,
+            "b": 0.024
+          },
+          "hair-cloth": {
+            "cells": 0,
+            "a": 0,
+            "b": 0
+          },
+          "wing-tail": {
+            "cells": 0,
+            "a": 0,
+            "b": 0
+          },
+          "wing-cloth": {
+            "cells": 0,
+            "a": 0,
+            "b": 0
+          },
+          "tail-cloth": {
+            "cells": 71,
+            "a": 0.001030706982863577,
+            "b": 0.004310229201065868
+          }
+        },
+        "residualMm": 0.000002384185793236071
+      },
+      "gpu": "ANGLE (Intel, Intel(R) Graphics (0x00007DD5) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "face": true,
+      "items": 24,
+      "bones": 71,
+      "body": 54412,
+      "display": 225638,
+      "finite": true,
+      "active": [
+        "山茶花发饰",
+        "Silk · Cascades",
+        "Silk · Waterfall",
+        "Silk · Left curls",
+        "Silk · Right curls",
+        "Silk · Fringe",
+        "Silk · Crown",
+        "月石龙尾",
+        "暮色双翼",
+        "Elfin ear · L",
+        "象牙龙角",
+        "Elfin ear · R",
+        "冰川飞行夹克",
+        "双扣腰带",
+        "紫晶高领衫",
+        "丁香高帮鞋",
+        "紫晶百褶裙"
+      ]
+    }
+  ],
+  "errors": [],
+  "pass": true
+}

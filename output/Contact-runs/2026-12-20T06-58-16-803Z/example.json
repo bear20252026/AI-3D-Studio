@@ -1,0 +1,9 @@
+{
+  "fps": 24,
+  "keys": [
+    { "t": 0, "angles": {} },
+    { "t": 0.8, "angles": { "head": [9, 0, -4], "upperarm_l": [0, -38, -14], "lowerarm_l": [0, -4, -26] }, "flap": 12, "tail": -10 },
+    { "t": 1.6, "angles": { "head": [-7, 4, -2], "upperarm_l": [0, -27, -8], "lowerarm_l": [0, -5, -19] }, "flap": 4, "tail": 13 },
+    { "t": 2.5, "angles": {} }
+  ]
+}

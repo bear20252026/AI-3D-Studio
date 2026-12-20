@@ -1,0 +1,89 @@
+{
+  "info": {
+    "gpu": "ANGLE (Intel, Intel(R) Graphics (0x00007DD5) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "vertices": 225638,
+    "chains": [
+      33,
+      12,
+      13,
+      13
+    ],
+    "size": [
+      920,
+      1196
+    ]
+  },
+  "count": 61,
+  "fps": 24,
+  "seconds": 2.5,
+  "before": {
+    "hair-wing": 4613,
+    "hair-tail": 0,
+    "hair-cloth": 0,
+    "wing-tail": 0,
+    "wing-cloth": 0,
+    "tail-cloth": 2947
+  },
+  "after": {
+    "hair-wing": 0,
+    "hair-tail": 0,
+    "hair-cloth": 0,
+    "wing-tail": 0,
+    "wing-cloth": 0,
+    "tail-cloth": 0
+  },
+  "beforeTotal": 7560,
+  "afterTotal": 0,
+  "active": {
+    "hair-wing": 58,
+    "hair-tail": 30,
+    "hair-cloth": 6,
+    "wing-tail": 0,
+    "wing-cloth": 0,
+    "tail-cloth": 61
+  },
+  "medianMs": 111.1550000011921,
+  "maxStep": 26.144,
+  "worst": 34,
+  "maxResidual": 0.000002384185793236071,
+  "peak": {
+    "Knife-pleated skirt": 1.7,
+    "Amethyst  /  Pleat piping": 1.3,
+    "Lilac high tops": 0,
+    "Amethyst  /  Mock neck": 0,
+    "Amethyst  /  Utility belt": 0,
+    "Bomber  /  Glacier shell R": 1.2,
+    "Bomber  /  Glacier shell L": 1.7,
+    "Bomber  /  Rosette": 0,
+    "Bomber  /  Sleeve R": 0,
+    "Bomber  /  Sleeve & flight pocket": 0.1,
+    "Dusk · Wing R": 14.1,
+    "Dusk · Wing L": 8.2,
+    "Moonstone · Tail": 9.1,
+    "Silk · Crown": 0,
+    "Silk · Fringe": 0,
+    "Silk · Right curls": 0.9,
+    "Silk · Left curls": 3.4,
+    "Silk · Waterfall": 56.4,
+    "Silk · Cascades": 45.8,
+    "Halo · Woven camellia": 0
+  },
+  "video": {
+    "front": {
+      "width": 920,
+      "height": 1196,
+      "r_frame_rate": "24/1",
+      "duration": "2.541667",
+      "nb_read_frames": "61",
+      "distinctPng": 61
+    },
+    "back": {
+      "width": 920,
+      "height": 1196,
+      "r_frame_rate": "24/1",
+      "duration": "2.541667",
+      "nb_read_frames": "61",
+      "distinctPng": 61
+    }
+  }
+}

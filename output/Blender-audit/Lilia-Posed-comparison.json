@@ -1,0 +1,223 @@
+{
+  "layers": {
+    "Knife-pleated skirt": {
+      "vertices": 6322,
+      "viewDiff": {
+        "method": "symmetric nearest vertex",
+        "maxMm": 0.0003606660072819068,
+        "rmsMm": 0.00010852504759218967
+      }
+    },
+    "Amethyst  /  Pleat piping": {
+      "vertices": 3024,
+      "viewDiff": {
+        "method": "per-index",
+        "maxMm": 0.0003579381748874281,
+        "rmsMm": 9.679492616278884e-05
+      }
+    },
+    "Lilac high tops": {
+      "vertices": 44792,
+      "viewDiff": {
+        "method": "symmetric nearest vertex",
+        "maxMm": 0.000168628545793581,
+        "rmsMm": 9.782112506172626e-05
+      }
+    },
+    "Amethyst  /  Mock neck": {
+      "vertices": 10657,
+      "viewDiff": {
+        "method": "per-index",
+        "maxMm": 0.000721298962554916,
+        "rmsMm": 0.0003299088580316011
+      }
+    },
+    "Amethyst  /  Utility belt": {
+      "vertices": 3380,
+      "viewDiff": {
+        "method": "per-index",
+        "maxMm": 0.00036142996089831494,
+        "rmsMm": 0.00016083591993299308
+      }
+    },
+    "Bomber  /  Glacier shell R": {
+      "vertices": 18294,
+      "viewDiff": {
+        "method": "per-index",
+        "maxMm": 0.0007213009166141733,
+        "rmsMm": 0.00025163832562992905
+      }
+    },
+    "Bomber  /  Glacier shell L": {
+      "vertices": 17484,
+      "viewDiff": {
+        "method": "per-index",
+        "maxMm": 0.0007208605181835141,
+        "rmsMm": 0.00020279690126802802
+      }
+    },
+    "Bomber  /  Rosette": {
+      "vertices": 2176,
+      "viewDiff": {
+        "method": "per-index",
+        "maxMm": 0.0005960930120637897,
+        "rmsMm": 0.0003574507765036631
+      }
+    },
+    "Bomber  /  Sleeve R": {
+      "vertices": 12791,
+      "viewDiff": {
+        "method": "per-index",
+        "maxMm": 0.0006010660945360616,
+        "rmsMm": 0.0002722153539035481
+      }
+    },
+    "Bomber  /  Sleeve & flight pocket": {
+      "vertices": 15107,
+      "viewDiff": {
+        "method": "per-index",
+        "maxMm": 0.0004777675730550706,
+        "rmsMm": 0.00016609308874077132
+      }
+    },
+    "Ivory horn · R": {
+      "vertices": 2184,
+      "viewDiff": {
+        "method": "per-index",
+        "maxMm": 0.0007206318680265042,
+        "rmsMm": 0.0006145012174201547
+      }
+    },
+    "Elfin ear · R": {
+      "vertices": 262,
+      "viewDiff": {
+        "method": "per-index",
+        "maxMm": 0.0005997861994086879,
+        "rmsMm": 0.0005990995404734824
+      }
+    },
+    "Dusk · Wing R": {
+      "vertices": 9699,
+      "viewDiff": {
+        "method": "per-index",
+        "maxMm": 0.0006230039882769249,
+        "rmsMm": 0.00033664285672051485
+      }
+    },
+    "Ivory horn · L": {
+      "vertices": 2184,
+      "viewDiff": {
+        "method": "per-index",
+        "maxMm": 0.0007234356459342454,
+        "rmsMm": 0.0006171535079400913
+      }
+    },
+    "Elfin ear · L": {
+      "vertices": 262,
+      "viewDiff": {
+        "method": "per-index",
+        "maxMm": 0.0006034625339363325,
+        "rmsMm": 0.0006012076829334988
+      }
+    },
+    "Dusk · Wing L": {
+      "vertices": 9699,
+      "viewDiff": {
+        "method": "per-index",
+        "maxMm": 0.0006419616707723741,
+        "rmsMm": 0.0002738441180467044
+      }
+    },
+    "Moonstone · Tail": {
+      "vertices": 21506,
+      "viewDiff": {
+        "method": "per-index",
+        "maxMm": 0.0004702727150338739,
+        "rmsMm": 0.0001551628529423232
+      }
+    },
+    "Silk · Crown": {
+      "vertices": 4272,
+      "viewDiff": {
+        "method": "per-index",
+        "maxMm": 0.0007239438214130383,
+        "rmsMm": 0.000584543113456275
+      }
+    },
+    "Silk · Fringe": {
+      "vertices": 9375,
+      "viewDiff": {
+        "method": "per-index",
+        "maxMm": 0.000721293551286268,
+        "rmsMm": 0.0005951674599110977
+      }
+    },
+    "Silk · Right curls": {
+      "vertices": 7000,
+      "viewDiff": {
+        "method": "per-index",
+        "maxMm": 0.0007228599217966299,
+        "rmsMm": 0.0004128235468635669
+      }
+    },
+    "Silk · Left curls": {
+      "vertices": 7000,
+      "viewDiff": {
+        "method": "per-index",
+        "maxMm": 0.0007263838464979143,
+        "rmsMm": 0.00038273608399703296
+      }
+    },
+    "Silk · Waterfall": {
+      "vertices": 6732,
+      "viewDiff": {
+        "method": "per-index",
+        "maxMm": 0.0007277795812744395,
+        "rmsMm": 0.00041445272361567985
+      }
+    },
+    "Silk · Cascades": {
+      "vertices": 8312,
+      "viewDiff": {
+        "method": "per-index",
+        "maxMm": 0.0007277581287058434,
+        "rmsMm": 0.0003843900339474415
+      }
+    },
+    "Halo · Woven camellia": {
+      "vertices": 3124,
+      "viewDiff": {
+        "method": "per-index",
+        "maxMm": 0.0006014700097046462,
+        "rmsMm": 0.0005964227931368006
+      }
+    }
+  },
+  "collisionMeshes": 20,
+  "intersections": {
+    "hair-wing": 0,
+    "hair-tail": 0,
+    "hair-cloth": 0,
+    "wing-tail": 0,
+    "wing-cloth": 0,
+    "tail-cloth": 0
+  },
+  "hits": {},
+  "pairedBody": {
+    "vertices": [
+      73434,
+      56742
+    ],
+    "faces": [
+      142036,
+      108820
+    ],
+    "sameFaceIndices": false,
+    "diff": {
+      "method": "symmetric nearest vertex",
+      "maxMm": 6.518263835459948,
+      "rmsMm": 1.2808012685984826
+    },
+    "remainingLayers": []
+  }
+}

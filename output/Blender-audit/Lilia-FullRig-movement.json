@@ -1,0 +1,977 @@
+{
+  "key": "FullRig",
+  "tests": [
+    {
+      "case": "bind",
+      "worldRotationDegrees": [],
+      "intersections": {
+        "hair-wing": 0,
+        "hair-tail": 0,
+        "hair-cloth": 0,
+        "wing-tail": 0,
+        "wing-cloth": 0,
+        "tail-cloth": 0
+      },
+      "total": 0,
+      "pairs": {},
+      "bodyOverlapCandidates": {
+        "Lilac high tops": 1472,
+        "Amethyst  /  Mock neck": 308,
+        "Bomber  /  Glacier shell R": 222,
+        "Bomber  /  Glacier shell L": 213,
+        "Bomber  /  Sleeve R": 757,
+        "Bomber  /  Sleeve & flight pocket": 1116,
+        "Silk · Crown": 38
+      },
+      "displacement": {
+        "Fitted body": {
+          "peakMm": 0.0,
+          "affected": 0,
+          "p95Mm": 0.0
+        },
+        "Knife-pleated skirt": {
+          "peakMm": 0.0,
+          "affected": 0,
+          "p95Mm": 0.0
+        },
+        "Amethyst  /  Pleat piping": {
+          "peakMm": 0.0,
+          "affected": 0,
+          "p95Mm": 0.0
+        },
+        "Lilac high tops": {
+          "peakMm": 0.0,
+          "affected": 0,
+          "p95Mm": 0.0
+        },
+        "Amethyst  /  Mock neck": {
+          "peakMm": 0.0,
+          "affected": 0,
+          "p95Mm": 0.0
+        },
+        "Amethyst  /  Utility belt": {
+          "peakMm": 0.0,
+          "affected": 0,
+          "p95Mm": 0.0
+        },
+        "Bomber  /  Glacier shell R": {
+          "peakMm": 0.0,
+          "affected": 0,
+          "p95Mm": 0.0
+        },
+        "Bomber  /  Glacier shell L": {
+          "peakMm": 0.0,
+          "affected": 0,
+          "p95Mm": 0.0
+        },
+        "Bomber  /  Rosette": {
+          "peakMm": 0.0,
+          "affected": 0,
+          "p95Mm": 0.0
+        },
+        "Bomber  /  Sleeve R": {
+          "peakMm": 0.0,
+          "affected": 0,
+          "p95Mm": 0.0
+        },
+        "Bomber  /  Sleeve & flight pocket": {
+          "peakMm": 0.0,
+          "affected": 0,
+          "p95Mm": 0.0
+        },
+        "Dusk · Wing R": {
+          "peakMm": 0.0,
+          "affected": 0,
+          "p95Mm": 0.0
+        },
+        "Dusk · Wing L": {
+          "peakMm": 0.0,
+          "affected": 0,
+          "p95Mm": 0.0
+        },
+        "Moonstone · Tail": {
+          "peakMm": 0.0,
+          "affected": 0,
+          "p95Mm": 0.0
+        },
+        "Silk · Crown": {
+          "peakMm": 0.0,
+          "affected": 0,
+          "p95Mm": 0.0
+        },
+        "Silk · Fringe": {
+          "peakMm": 0.0,
+          "affected": 0,
+          "p95Mm": 0.0
+        },
+        "Silk · Right curls": {
+          "peakMm": 0.0,
+          "affected": 0,
+          "p95Mm": 0.0
+        },
+        "Silk · Left curls": {
+          "peakMm": 0.0,
+          "affected": 0,
+          "p95Mm": 0.0
+        },
+        "Silk · Waterfall": {
+          "peakMm": 0.0,
+          "affected": 0,
+          "p95Mm": 0.0
+        },
+        "Silk · Cascades": {
+          "peakMm": 0.0,
+          "affected": 0,
+          "p95Mm": 0.0
+        },
+        "Halo · Woven camellia": {
+          "peakMm": 0.0,
+          "affected": 0,
+          "p95Mm": 0.0
+        }
+      }
+    },
+    {
+      "case": "turnHead",
+      "worldRotationDegrees": [
+        [
+          "head",
+          "Z",
+          30
+        ]
+      ],
+      "intersections": {
+        "hair-wing": 0,
+        "hair-tail": 0,
+        "hair-cloth": 0,
+        "wing-tail": 0,
+        "wing-cloth": 0,
+        "tail-cloth": 0
+      },
+      "total": 0,
+      "pairs": {},
+      "bodyOverlapCandidates": {
+        "Lilac high tops": 1472,
+        "Amethyst  /  Mock neck": 308,
+        "Bomber  /  Glacier shell R": 222,
+        "Bomber  /  Glacier shell L": 213,
+        "Bomber  /  Sleeve R": 757,
+        "Bomber  /  Sleeve & flight pocket": 1116,
+        "Silk · Crown": 38
+      },
+      "displacement": {
+        "Fitted body": {
+          "peakMm": 75.381,
+          "affected": 22738,
+          "p95Mm": 63.402
+        },
+        "Knife-pleated skirt": {
+          "peakMm": 0.0,
+          "affected": 0,
+          "p95Mm": 0.0
+        },
+        "Amethyst  /  Pleat piping": {
+          "peakMm": 0.0,
+          "affected": 0,
+          "p95Mm": 0.0
+        },
+        "Lilac high tops": {
+          "peakMm": 0.0,
+          "affected": 0,
+          "p95Mm": 0.0
+        },
+        "Amethyst  /  Mock neck": {
+          "peakMm": 19.0,
+          "affected": 462,
+          "p95Mm": 0.0
+        },
+        "Amethyst  /  Utility belt": {
+          "peakMm": 0.0,
+          "affected": 0,
+          "p95Mm": 0.0
+        },
+        "Bomber  /  Glacier shell R": {
+          "peakMm": 0.0,
+          "affected": 0,
+          "p95Mm": 0.0
+        },
+        "Bomber  /  Glacier shell L": {
+          "peakMm": 0.0,
+          "affected": 0,
+          "p95Mm": 0.0
+        },
+        "Bomber  /  Rosette": {
+          "peakMm": 0.0,
+          "affected": 0,
+          "p95Mm": 0.0
+        },
+        "Bomber  /  Sleeve R": {
+          "peakMm": 0.0,
+          "affected": 0,
+          "p95Mm": 0.0
+        },
+        "Bomber  /  Sleeve & flight pocket": {
+          "peakMm": 0.0,
+          "affected": 0,
+          "p95Mm": 0.0
+        },
+        "Dusk · Wing R": {
+          "peakMm": 202.081,
+          "affected": 357,
+          "p95Mm": 0.0
+        },
+        "Dusk · Wing L": {
+          "peakMm": 199.158,
+          "affected": 347,
+          "p95Mm": 0.0
+        },
+        "Moonstone · Tail": {
+          "peakMm": 0.0,
+          "affected": 0,
+          "p95Mm": 0.0
+        },
+        "Silk · Crown": {
+          "peakMm": 92.619,
+          "affected": 3984,
+          "p95Mm": 76.239
+        },
+        "Silk · Fringe": {
+          "peakMm": 97.223,
+          "affected": 9151,
+          "p95Mm": 82.463
+        },
+        "Silk · Right curls": {
+          "peakMm": 124.501,
+          "affected": 2202,
+          "p95Mm": 86.245
+        },
+        "Silk · Left curls": {
+          "peakMm": 124.994,
+          "affected": 2182,
+          "p95Mm": 85.163
+        },
+        "Silk · Waterfall": {
+          "peakMm": 130.242,
+          "affected": 2502,
+          "p95Mm": 93.479
+        },
+        "Silk · Cascades": {
+          "peakMm": 145.235,
+          "affected": 2442,
+          "p95Mm": 105.526
+        },
+        "Halo · Woven camellia": {
+          "peakMm": 95.302,
+          "affected": 3089,
+          "p95Mm": 86.771
+        }
+      }
+    },
+    {
+      "case": "leftArm",
+      "worldRotationDegrees": [
+        [
+          "upperarm_l",
+          "Y",
+          -35
+        ]
+      ],
+      "intersections": {
+        "hair-wing": 0,
+        "hair-tail": 0,
+        "hair-cloth": 0,
+        "wing-tail": 0,
+        "wing-cloth": 0,
+        "tail-cloth": 0
+      },
+      "total": 0,
+      "pairs": {},
+      "bodyOverlapCandidates": {
+        "Lilac high tops": 1472,
+        "Amethyst  /  Mock neck": 320,
+        "Bomber  /  Glacier shell R": 222,
+        "Bomber  /  Glacier shell L": 207,
+        "Bomber  /  Sleeve R": 757,
+        "Bomber  /  Sleeve & flight pocket": 1180,
+        "Silk · Crown": 38
+      },
+      "displacement": {
+        "Fitted body": {
+          "peakMm": 314.558,
+          "affected": 8750,
+          "p95Mm": 280.01
+        },
+        "Knife-pleated skirt": {
+          "peakMm": 0.0,
+          "affected": 0,
+          "p95Mm": 0.0
+        },
+        "Amethyst  /  Pleat piping": {
+          "peakMm": 0.0,
+          "affected": 0,
+          "p95Mm": 0.0
+        },
+        "Lilac high tops": {
+          "peakMm": 0.0,
+          "affected": 0,
+          "p95Mm": 0.0
+        },
+        "Amethyst  /  Mock neck": {
+          "peakMm": 79.087,
+          "affected": 2138,
+          "p95Mm": 6.5
+        },
+        "Amethyst  /  Utility belt": {
+          "peakMm": 0.0,
+          "affected": 0,
+          "p95Mm": 0.0
+        },
+        "Bomber  /  Glacier shell R": {
+          "peakMm": 0.152,
+          "affected": 7,
+          "p95Mm": 0.0
+        },
+        "Bomber  /  Glacier shell L": {
+          "peakMm": 115.68,
+          "affected": 4741,
+          "p95Mm": 12.503
+        },
+        "Bomber  /  Rosette": {
+          "peakMm": 1.525,
+          "affected": 2130,
+          "p95Mm": 1.364
+        },
+        "Bomber  /  Sleeve R": {
+          "peakMm": 0.0,
+          "affected": 0,
+          "p95Mm": 0.0
+        },
+        "Bomber  /  Sleeve & flight pocket": {
+          "peakMm": 279.329,
+          "affected": 10490,
+          "p95Mm": 226.385
+        },
+        "Dusk · Wing R": {
+          "peakMm": 0.0,
+          "affected": 0,
+          "p95Mm": 0.0
+        },
+        "Dusk · Wing L": {
+          "peakMm": 212.061,
+          "affected": 9352,
+          "p95Mm": 175.268
+        },
+        "Moonstone · Tail": {
+          "peakMm": 0.0,
+          "affected": 0,
+          "p95Mm": 0.0
+        },
+        "Silk · Crown": {
+          "peakMm": 18.073,
+          "affected": 144,
+          "p95Mm": 0.0
+        },
+        "Silk · Fringe": {
+          "peakMm": 3.363,
+          "affected": 116,
+          "p95Mm": 0.0
+        },
+        "Silk · Right curls": {
+          "peakMm": 0.0,
+          "affected": 0,
+          "p95Mm": 0.0
+        },
+        "Silk · Left curls": {
+          "peakMm": 296.444,
+          "affected": 4310,
+          "p95Mm": 241.084
+        },
+        "Silk · Waterfall": {
+          "peakMm": 195.063,
+          "affected": 854,
+          "p95Mm": 4.992
+        },
+        "Silk · Cascades": {
+          "peakMm": 141.508,
+          "affected": 1057,
+          "p95Mm": 4.288
+        },
+        "Halo · Woven camellia": {
+          "peakMm": 20.669,
+          "affected": 35,
+          "p95Mm": 0.0
+        }
+      }
+    },
+    {
+      "case": "leftThigh",
+      "worldRotationDegrees": [
+        [
+          "thigh_l",
+          "X",
+          -35
+        ]
+      ],
+      "intersections": {
+        "hair-wing": 0,
+        "hair-tail": 0,
+        "hair-cloth": 0,
+        "wing-tail": 0,
+        "wing-cloth": 0,
+        "tail-cloth": 0
+      },
+      "total": 0,
+      "pairs": {},
+      "bodyOverlapCandidates": {
+        "Lilac high tops": 1472,
+        "Amethyst  /  Mock neck": 308,
+        "Bomber  /  Glacier shell R": 222,
+        "Bomber  /  Glacier shell L": 213,
+        "Bomber  /  Sleeve R": 757,
+        "Bomber  /  Sleeve & flight pocket": 1116,
+        "Silk · Crown": 38
+      },
+      "displacement": {
+        "Fitted body": {
+          "peakMm": 564.42,
+          "affected": 7390,
+          "p95Mm": 544.536
+        },
+        "Knife-pleated skirt": {
+          "peakMm": 152.277,
+          "affected": 3208,
+          "p95Mm": 104.122
+        },
+        "Amethyst  /  Pleat piping": {
+          "peakMm": 153.392,
+          "affected": 1609,
+          "p95Mm": 132.903
+        },
+        "Lilac high tops": {
+          "peakMm": 582.477,
+          "affected": 22396,
+          "p95Mm": 567.754
+        },
+        "Amethyst  /  Mock neck": {
+          "peakMm": 13.189,
+          "affected": 263,
+          "p95Mm": 0.0
+        },
+        "Amethyst  /  Utility belt": {
+          "peakMm": 13.464,
+          "affected": 1204,
+          "p95Mm": 7.559
+        },
+        "Bomber  /  Glacier shell R": {
+          "peakMm": 54.767,
+          "affected": 508,
+          "p95Mm": 0.0
+        },
+        "Bomber  /  Glacier shell L": {
+          "peakMm": 137.102,
+          "affected": 9588,
+          "p95Mm": 81.412
+        },
+        "Bomber  /  Rosette": {
+          "peakMm": 0.0,
+          "affected": 0,
+          "p95Mm": 0.0
+        },
+        "Bomber  /  Sleeve R": {
+          "peakMm": 0.0,
+          "affected": 0,
+          "p95Mm": 0.0
+        },
+        "Bomber  /  Sleeve & flight pocket": {
+          "peakMm": 47.086,
+          "affected": 3636,
+          "p95Mm": 34.368
+        },
+        "Dusk · Wing R": {
+          "peakMm": 0.0,
+          "affected": 0,
+          "p95Mm": 0.0
+        },
+        "Dusk · Wing L": {
+          "peakMm": 0.0,
+          "affected": 0,
+          "p95Mm": 0.0
+        },
+        "Moonstone · Tail": {
+          "peakMm": 419.214,
+          "affected": 20354,
+          "p95Mm": 408.687
+        },
+        "Silk · Crown": {
+          "peakMm": 0.0,
+          "affected": 0,
+          "p95Mm": 0.0
+        },
+        "Silk · Fringe": {
+          "peakMm": 0.0,
+          "affected": 0,
+          "p95Mm": 0.0
+        },
+        "Silk · Right curls": {
+          "peakMm": 0.0,
+          "affected": 0,
+          "p95Mm": 0.0
+        },
+        "Silk · Left curls": {
+          "peakMm": 130.813,
+          "affected": 504,
+          "p95Mm": 97.707
+        },
+        "Silk · Waterfall": {
+          "peakMm": 130.735,
+          "affected": 1101,
+          "p95Mm": 100.88
+        },
+        "Silk · Cascades": {
+          "peakMm": 115.502,
+          "affected": 1535,
+          "p95Mm": 99.42
+        },
+        "Halo · Woven camellia": {
+          "peakMm": 0.0,
+          "affected": 0,
+          "p95Mm": 0.0
+        }
+      }
+    },
+    {
+      "case": "rightArm",
+      "worldRotationDegrees": [
+        [
+          "upperarm_r",
+          "Y",
+          35
+        ]
+      ],
+      "intersections": {
+        "hair-wing": 0,
+        "hair-tail": 0,
+        "hair-cloth": 0,
+        "wing-tail": 0,
+        "wing-cloth": 0,
+        "tail-cloth": 0
+      },
+      "total": 0,
+      "pairs": {},
+      "bodyOverlapCandidates": {
+        "Lilac high tops": 1472,
+        "Amethyst  /  Mock neck": 320,
+        "Bomber  /  Glacier shell R": 227,
+        "Bomber  /  Glacier shell L": 213,
+        "Bomber  /  Sleeve R": 831,
+        "Bomber  /  Sleeve & flight pocket": 1116,
+        "Silk · Crown": 38
+      },
+      "displacement": {
+        "Fitted body": {
+          "peakMm": 314.557,
+          "affected": 8752,
+          "p95Mm": 280.01
+        },
+        "Knife-pleated skirt": {
+          "peakMm": 0.0,
+          "affected": 0,
+          "p95Mm": 0.0
+        },
+        "Amethyst  /  Pleat piping": {
+          "peakMm": 0.0,
+          "affected": 0,
+          "p95Mm": 0.0
+        },
+        "Lilac high tops": {
+          "peakMm": 0.0,
+          "affected": 0,
+          "p95Mm": 0.0
+        },
+        "Amethyst  /  Mock neck": {
+          "peakMm": 79.087,
+          "affected": 2136,
+          "p95Mm": 6.535
+        },
+        "Amethyst  /  Utility belt": {
+          "peakMm": 0.0,
+          "affected": 0,
+          "p95Mm": 0.0
+        },
+        "Bomber  /  Glacier shell R": {
+          "peakMm": 115.68,
+          "affected": 5811,
+          "p95Mm": 16.569
+        },
+        "Bomber  /  Glacier shell L": {
+          "peakMm": 0.411,
+          "affected": 4,
+          "p95Mm": 0.0
+        },
+        "Bomber  /  Rosette": {
+          "peakMm": 0.0,
+          "affected": 0,
+          "p95Mm": 0.0
+        },
+        "Bomber  /  Sleeve R": {
+          "peakMm": 279.329,
+          "affected": 8083,
+          "p95Mm": 231.204
+        },
+        "Bomber  /  Sleeve & flight pocket": {
+          "peakMm": 0.0,
+          "affected": 0,
+          "p95Mm": 0.0
+        },
+        "Dusk · Wing R": {
+          "peakMm": 212.12,
+          "affected": 9342,
+          "p95Mm": 175.34
+        },
+        "Dusk · Wing L": {
+          "peakMm": 0.0,
+          "affected": 0,
+          "p95Mm": 0.0
+        },
+        "Moonstone · Tail": {
+          "peakMm": 0.0,
+          "affected": 0,
+          "p95Mm": 0.0
+        },
+        "Silk · Crown": {
+          "peakMm": 18.215,
+          "affected": 144,
+          "p95Mm": 0.0
+        },
+        "Silk · Fringe": {
+          "peakMm": 3.54,
+          "affected": 108,
+          "p95Mm": 0.0
+        },
+        "Silk · Right curls": {
+          "peakMm": 305.038,
+          "affected": 4118,
+          "p95Mm": 239.304
+        },
+        "Silk · Left curls": {
+          "peakMm": 0.0,
+          "affected": 0,
+          "p95Mm": 0.0
+        },
+        "Silk · Waterfall": {
+          "peakMm": 199.139,
+          "affected": 764,
+          "p95Mm": 3.978
+        },
+        "Silk · Cascades": {
+          "peakMm": 135.912,
+          "affected": 1028,
+          "p95Mm": 4.259
+        },
+        "Halo · Woven camellia": {
+          "peakMm": 0.0,
+          "affected": 0,
+          "p95Mm": 0.0
+        }
+      }
+    },
+    {
+      "case": "bothArms",
+      "worldRotationDegrees": [
+        [
+          "upperarm_l",
+          "Y",
+          -45
+        ],
+        [
+          "upperarm_r",
+          "Y",
+          45
+        ]
+      ],
+      "intersections": {
+        "hair-wing": 0,
+        "hair-tail": 0,
+        "hair-cloth": 0,
+        "wing-tail": 0,
+        "wing-cloth": 0,
+        "tail-cloth": 0
+      },
+      "total": 0,
+      "pairs": {},
+      "bodyOverlapCandidates": {
+        "Lilac high tops": 1472,
+        "Amethyst  /  Mock neck": 348,
+        "Bomber  /  Glacier shell R": 226,
+        "Bomber  /  Glacier shell L": 213,
+        "Bomber  /  Sleeve R": 859,
+        "Bomber  /  Sleeve & flight pocket": 1216,
+        "Silk · Crown": 38
+      },
+      "displacement": {
+        "Fitted body": {
+          "peakMm": 400.312,
+          "affected": 17502,
+          "p95Mm": 380.194
+        },
+        "Knife-pleated skirt": {
+          "peakMm": 0.0,
+          "affected": 0,
+          "p95Mm": 0.0
+        },
+        "Amethyst  /  Pleat piping": {
+          "peakMm": 0.0,
+          "affected": 0,
+          "p95Mm": 0.0
+        },
+        "Lilac high tops": {
+          "peakMm": 0.0,
+          "affected": 0,
+          "p95Mm": 0.0
+        },
+        "Amethyst  /  Mock neck": {
+          "peakMm": 100.647,
+          "affected": 4283,
+          "p95Mm": 14.054
+        },
+        "Amethyst  /  Utility belt": {
+          "peakMm": 0.0,
+          "affected": 0,
+          "p95Mm": 0.0
+        },
+        "Bomber  /  Glacier shell R": {
+          "peakMm": 147.216,
+          "affected": 5821,
+          "p95Mm": 21.086
+        },
+        "Bomber  /  Glacier shell L": {
+          "peakMm": 147.216,
+          "affected": 4747,
+          "p95Mm": 15.912
+        },
+        "Bomber  /  Rosette": {
+          "peakMm": 1.941,
+          "affected": 2137,
+          "p95Mm": 1.736
+        },
+        "Bomber  /  Sleeve R": {
+          "peakMm": 355.479,
+          "affected": 8083,
+          "p95Mm": 294.235
+        },
+        "Bomber  /  Sleeve & flight pocket": {
+          "peakMm": 355.479,
+          "affected": 10490,
+          "p95Mm": 288.102
+        },
+        "Dusk · Wing R": {
+          "peakMm": 269.947,
+          "affected": 9342,
+          "p95Mm": 223.14
+        },
+        "Dusk · Wing L": {
+          "peakMm": 269.873,
+          "affected": 9352,
+          "p95Mm": 223.05
+        },
+        "Moonstone · Tail": {
+          "peakMm": 0.0,
+          "affected": 0,
+          "p95Mm": 0.0
+        },
+        "Silk · Crown": {
+          "peakMm": 23.18,
+          "affected": 288,
+          "p95Mm": 14.883
+        },
+        "Silk · Fringe": {
+          "peakMm": 4.506,
+          "affected": 224,
+          "p95Mm": 0.0
+        },
+        "Silk · Right curls": {
+          "peakMm": 388.197,
+          "affected": 4118,
+          "p95Mm": 304.543
+        },
+        "Silk · Left curls": {
+          "peakMm": 377.26,
+          "affected": 4310,
+          "p95Mm": 306.807
+        },
+        "Silk · Waterfall": {
+          "peakMm": 253.427,
+          "affected": 1618,
+          "p95Mm": 133.566
+        },
+        "Silk · Cascades": {
+          "peakMm": 180.085,
+          "affected": 2085,
+          "p95Mm": 7.001
+        },
+        "Halo · Woven camellia": {
+          "peakMm": 26.303,
+          "affected": 35,
+          "p95Mm": 0.0
+        }
+      }
+    },
+    {
+      "case": "combined",
+      "worldRotationDegrees": [
+        [
+          "upperarm_l",
+          "Y",
+          -35
+        ],
+        [
+          "head",
+          "Z",
+          -25
+        ],
+        [
+          "thigh_l",
+          "X",
+          -35
+        ]
+      ],
+      "intersections": {
+        "hair-wing": 0,
+        "hair-tail": 0,
+        "hair-cloth": 464,
+        "wing-tail": 0,
+        "wing-cloth": 0,
+        "tail-cloth": 0
+      },
+      "total": 464,
+      "pairs": {
+        "Silk · Fringe | Bomber  /  Glacier shell R": 113,
+        "Silk · Right curls | Bomber  /  Glacier shell R": 351
+      },
+      "bodyOverlapCandidates": {
+        "Lilac high tops": 1472,
+        "Amethyst  /  Mock neck": 320,
+        "Bomber  /  Glacier shell R": 222,
+        "Bomber  /  Glacier shell L": 207,
+        "Bomber  /  Sleeve R": 757,
+        "Bomber  /  Sleeve & flight pocket": 1180,
+        "Silk · Crown": 38
+      },
+      "displacement": {
+        "Fitted body": {
+          "peakMm": 564.42,
+          "affected": 38878,
+          "p95Mm": 544.536
+        },
+        "Knife-pleated skirt": {
+          "peakMm": 152.277,
+          "affected": 3208,
+          "p95Mm": 104.122
+        },
+        "Amethyst  /  Pleat piping": {
+          "peakMm": 153.392,
+          "affected": 1609,
+          "p95Mm": 132.903
+        },
+        "Lilac high tops": {
+          "peakMm": 582.477,
+          "affected": 22396,
+          "p95Mm": 567.754
+        },
+        "Amethyst  /  Mock neck": {
+          "peakMm": 79.087,
+          "affected": 2863,
+          "p95Mm": 8.857
+        },
+        "Amethyst  /  Utility belt": {
+          "peakMm": 13.464,
+          "affected": 1204,
+          "p95Mm": 7.559
+        },
+        "Bomber  /  Glacier shell R": {
+          "peakMm": 54.767,
+          "affected": 515,
+          "p95Mm": 0.0
+        },
+        "Bomber  /  Glacier shell L": {
+          "peakMm": 137.102,
+          "affected": 14329,
+          "p95Mm": 82.476
+        },
+        "Bomber  /  Rosette": {
+          "peakMm": 1.525,
+          "affected": 2130,
+          "p95Mm": 1.364
+        },
+        "Bomber  /  Sleeve R": {
+          "peakMm": 0.0,
+          "affected": 0,
+          "p95Mm": 0.0
+        },
+        "Bomber  /  Sleeve & flight pocket": {
+          "peakMm": 279.329,
+          "affected": 14126,
+          "p95Mm": 226.385
+        },
+        "Dusk · Wing R": {
+          "peakMm": 168.992,
+          "affected": 357,
+          "p95Mm": 0.0
+        },
+        "Dusk · Wing L": {
+          "peakMm": 212.061,
+          "affected": 9699,
+          "p95Mm": 175.268
+        },
+        "Moonstone · Tail": {
+          "peakMm": 419.214,
+          "affected": 20354,
+          "p95Mm": 408.687
+        },
+        "Silk · Crown": {
+          "peakMm": 77.453,
+          "affected": 4128,
+          "p95Mm": 63.756
+        },
+        "Silk · Fringe": {
+          "peakMm": 81.303,
+          "affected": 9267,
+          "p95Mm": 68.96
+        },
+        "Silk · Right curls": {
+          "peakMm": 104.115,
+          "affected": 2202,
+          "p95Mm": 72.123
+        },
+        "Silk · Left curls": {
+          "peakMm": 296.444,
+          "affected": 6996,
+          "p95Mm": 241.084
+        },
+        "Silk · Waterfall": {
+          "peakMm": 195.063,
+          "affected": 4457,
+          "p95Mm": 109.609
+        },
+        "Silk · Cascades": {
+          "peakMm": 141.508,
+          "affected": 5034,
+          "p95Mm": 105.176
+        },
+        "Halo · Woven camellia": {
+          "peakMm": 79.697,
+          "affected": 3124,
+          "p95Mm": 72.563
+        }
+      }
+    }
+  ],
+  "returnToBindMm": 0.0,
+  "fullVsUnclothedTopology": {
+    "fullTriangles": 108820,
+    "checkTriangles": 108820,
+    "sameIndices": true,
+    "sameVerticesCount": true,
+    "sameConnectivity": true
+  }
+}

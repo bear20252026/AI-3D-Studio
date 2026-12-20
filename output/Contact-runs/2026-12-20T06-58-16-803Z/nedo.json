@@ -1,0 +1,45 @@
+[
+  {
+    "first": 0,
+    "stats": {
+      "backend": "cpu",
+      "device": "CPU",
+      "seconds": 319.656,
+      "steps": 1620,
+      "vertices": 3290,
+      "triangles": 6164
+    },
+    "layers": [
+      {
+        "label": "skirt",
+        "particles": 1380,
+        "maxComponentMm": 71.33092731237411,
+        "pinMm": 0
+      },
+      {
+        "label": "shell",
+        "particles": 858,
+        "maxComponentMm": 135.11112332344055,
+        "pinMm": 0
+      },
+      {
+        "label": "arm-1",
+        "particles": 320,
+        "maxComponentMm": 45.66546529531479,
+        "pinMm": 0
+      },
+      {
+        "label": "arm1",
+        "particles": 320,
+        "maxComponentMm": 110.9386533498764,
+        "pinMm": 0
+      },
+      {
+        "label": "knit",
+        "particles": 442,
+        "maxComponentMm": 55.673107504844666,
+        "pinMm": 0
+      }
+    ]
+  }
+]

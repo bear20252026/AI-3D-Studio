@@ -1,0 +1,26 @@
+{
+  "baseVertexCount": 56742,
+  "addedVertices": 16692,
+  "maxBaseMm": 0.8404792547225952,
+  "rmsBaseMm": 0.04953712224960327,
+  "movedBase": 651,
+  "fullRigEqualsCheckIndices": true,
+  "bounds": {
+    "Posed": {
+      "xSpanBodyMm": 625.9644165039062,
+      "xSpanSleevesMm": 632.7449340820312
+    },
+    "FullRig": {
+      "xSpanBodyMm": 901.178955078125,
+      "xSpanSleevesMm": 632.7449340820312
+    }
+  },
+  "Posed": {
+    "indicesIdentical": true,
+    "maxCoordinateDeltaMm": 0.0007223083559689855
+  },
+  "FullRig": {
+    "indicesIdentical": true,
+    "maxCoordinateDeltaMm": 0.0008527660634179139
+  }
+}

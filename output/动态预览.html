@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>霜翎 · Lilia ｜动作校验</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#28213c;font:16px/1.67 "Microsoft YaHei UI","PingFang SC",sans-serif;background:#f8f7fc}
+main{width:min(1190px,96%);margin:auto;display:grid;grid-template-columns:minmax(0,1.4fr) minmax(320px,1fr);align-items:center;gap:5vw;min-height:100vh;padding:3vh 0}
+figure{margin:0;position:relative;max-width:100%;display:grid;place-items:center}
+video{display:block;max-height:94vh;max-width:100%;height:auto;border-radius:15px;background:#ddd9eb;width:auto}
+aside{padding-right:1rem}.kicker{font:600 12px/1.4 system-ui;color:#735ba2;letter-spacing:.17em}
+h1{font-size:clamp(2.2rem,4vw,3.9rem);margin:.3em 0 0;letter-spacing:.04em;line-height:1.2}em{font:italic 1em Georgia;color:#755497}
+small{display:block;color:#746981;margin:1em 0 2em}nav{display:flex;background:#eae6f1;padding:4px;border-radius:12px;gap:4px}
+button{font:inherit;cursor:pointer;border:0;border-radius:9px;padding:.55rem .4rem;flex:1;background:transparent;color:inherit}
+button[aria-pressed=true]{background:#553b85;color:white}p{margin:1.2em 0}#hint{min-height:3.4em}
+a{color:#63418d;text-underline-offset:4px}footer{font-size:14px;border-top:1px solid #dcd6e8;margin-top:1.3em;padding-top:1.1em;line-height:2}
+dl{display:flex;justify-content:space-between;gap:8px;margin:1.6em 0}dt{color:#706085;font-size:13px}dd{font:500 1.6em/1.5 system-ui;margin:0}
+.info{font-size:14px;color:#544b67}section{margin:1em 0;display:flex;align-items:center;gap:8px}input{width:100%;min-width:40px;accent-color:#7852b0}output{font-family:monospace;white-space:nowrap}
+@media(max-width:760px){main{grid-template-columns:1fr;gap:1.2em;width:91%}video{max-height:67vh}aside{padding:0}small{margin:.7em 0 1em}}
+</style>
+<main>
+<figure><video id="clip" src="Lilia-Motion.mp4" autoplay muted loop controls playsinline width="920" height="1196"></video></figure>
+<aside>
+<div class="kicker">HUMANOIT &nbsp; / &nbsp; FULL ANIME &nbsp; 02</div>
+<h1>霜翎 <em>Lilia</em></h1>
+<small>5 秒循环　·　30 fps　·　原版无头视口</small>
+<nav aria-label="镜头"><button aria-pressed="true">全身</button><button aria-pressed="false">脸部</button><button aria-pressed="false">环绕</button></nav>
+<section><input type="range" min="0" max="149" value="0" step="1" aria-label="暂停并逐帧查看"><output>001 / 150</output></section>
+<p id="hint">观察身体重心、两侧翼膜、卷尾和裙摆。拖动滑块可暂停并逐帧查看。</p>
+<dl><div><dt>头发骨骼</dt><dd>32</dd></div><div><dt>双翼骨骼</dt><dd>13 × 2</dd></div><div><dt>龙尾骨骼</dt><dd>12</dd></div><div><dt>布料组</dt><dd>5</dd></div></dl>
+<p class="info">工程包含原版角色、24 个穿戴图层、五张参考图和裙装静态垂坠。动态演示使用随附的骨骼和布料缓存，单独打开工程时不会播放。头发骨骼含 3 个固定发根。</p>
+<footer>
+<a href="Lilia-Motion-views/face.png">高清脸部</a>　<a href="Lilia-Motion-views/hero.png">高清全身</a>　<a href="Lilia-Motion-views/back.png">背面</a>　<a href="Lilia-Motion-views/coat.png">服装</a><br>
+<a href="Lilia-Motion.humanoit" download>保存工程副本</a>　<a href="Motion/audit.json">验证记录</a>　<a href="动态工程说明.md">使用说明</a>
+</footer>
+</aside></main>
+<script>
+const clip=document.querySelector('video'),slider=document.querySelector('input'),counter=document.querySelector('output'),buttons=[...document.querySelectorAll('button')]
+const urls=['Lilia-Motion.mp4','Lilia-Motion-portrait.mp4','Lilia-Motion-orbit.mp4']
+const hints=[document.getElementById('hint').textContent,'观察刘海、眼睑、目光和发梢。两次眨眼分别在第 32 帧和第 114 帧附近。','环绕一周，检查侧面的发束、翅根、尾部鳞片和衣袖。']
+buttons.forEach((button,i)=>button.onclick=()=>{
+ if(button.getAttribute('aria-pressed')==='true')return
+ const t=clip.currentTime,run=!clip.paused
+ buttons.forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)))
+ document.getElementById('hint').textContent=hints[i]
+ clip.pause();clip.autoplay=false
+ clip.onloadedmetadata=()=>{clip.currentTime=Math.min(t,4.994);if(run)clip.play().catch(()=>{})}
+ clip.src=urls[i]
+})
+function update(t){const n=Math.min(149,Math.floor(t*30+.001));slider.value=n;counter.textContent=String(n+1).padStart(3,'0')+' / 150'}
+slider.oninput=()=>{clip.pause();clip.currentTime=(+slider.value+.2)/30;update(clip.currentTime)}
+if(clip.requestVideoFrameCallback){function frame(_,m){update(m.mediaTime);clip.requestVideoFrameCallback(frame)}clip.requestVideoFrameCallback(frame)}else clip.ontimeupdate=()=>update(clip.currentTime)
+</script>
+</html>
