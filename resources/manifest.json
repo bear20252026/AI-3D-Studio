@@ -1,0 +1,304 @@
+{
+  "humanoit": "29ef3b4d429ff6211194d36fe369158e784d0e1c",
+  "threadfit": "86bfe66fdc68c14f5b1c242f3240ece11d40c523",
+  "files": [
+    {
+      "group": "anatomy",
+      "path": "Addons/anatomy/atlas.json",
+      "bytes": 260163,
+      "sha256": "a5b618ca67730e11e867bb4a18d5fff378777d99c6c78155257d135a160b5cbf",
+      "distribution": "included",
+      "acceptedLegacy": {
+        "bytes": 256111,
+        "sha256": "fdfe7a2882a6552adde98206cc7e64d65c476fb85da6c40bd1344f32de808550"
+      },
+      "verifiedLocalSha256": "a5b618ca67730e11e867bb4a18d5fff378777d99c6c78155257d135a160b5cbf"
+    },
+    {
+      "group": "sora-05",
+      "path": "Addons/faces/sora-05.face",
+      "bytes": 1306021,
+      "sha256": "43ad0aec4daa8a5bb8655b1cc8e6df6561bc16a2746bcfce24f2e5e8861145e9",
+      "distribution": "companion"
+    },
+    {
+      "group": "shadow-blonde",
+      "path": "Addons/hairstyles/shadow-blonde.hair",
+      "bytes": 5553027,
+      "sha256": "75b6fc139b2ba68e9350be9cf3f634e2060e8794e64d955b5c3f4d6e162667cb",
+      "distribution": "companion"
+    },
+    {
+      "group": "shadow-blonde",
+      "path": "Addons/hairstyles/shadow-blonde.jpg",
+      "bytes": 12118,
+      "sha256": "aeb2c7ec4e64f7e3839fb65baaf67c0c2af4b7292be24e8d0325f488c9035761",
+      "distribution": "companion"
+    },
+    {
+      "group": "porcelain",
+      "path": "Addons/skin/porcelain/color.png",
+      "bytes": 4854499,
+      "sha256": "9df2e63700578f3958c7c03f9a23b15d7ff3a04b5f088fba14e29c74a37982f0",
+      "distribution": "included"
+    },
+    {
+      "group": "porcelain",
+      "path": "Addons/skin/porcelain/gray.png",
+      "bytes": 4654997,
+      "sha256": "2553a1abd1d780f47e6e4707ca475ebf57e49d10a3aa24c47c1601c3f585e3e0",
+      "distribution": "included"
+    },
+    {
+      "group": "porcelain",
+      "path": "Addons/skin/porcelain/normal.png",
+      "bytes": 7417927,
+      "sha256": "f7da09b9c5ec1138fa85721e0c07f57fbebf02ccdf74b8b4b79fceb0bd707be9",
+      "distribution": "included"
+    },
+    {
+      "group": "athletic",
+      "path": "BodySources/Athletic.body",
+      "bytes": 1334424,
+      "sha256": "098cb8c4289ad04e9223c00d62f57deae6674b6cd47e92f00386efc889983910",
+      "distribution": "optional-not-installed"
+    },
+    {
+      "group": "character",
+      "path": "Runtime/dna/assembly-v1.bin",
+      "bytes": 2983390,
+      "sha256": "e25fe50285a34c8c3775fbcda91b858fa454d0c45c5d236bfa44dcfd6b57d18e",
+      "distribution": "companion"
+    },
+    {
+      "group": "character",
+      "path": "Runtime/dna/face-v1.bin",
+      "bytes": 5939592,
+      "sha256": "8990077734a3e4afc2de0a9a92ff79de5adbf5036b61ab85927abd75ddd7d5b6",
+      "distribution": "companion"
+    },
+    {
+      "group": "character",
+      "path": "Runtime/epic/custom-masks.bin",
+      "bytes": 1305888,
+      "sha256": "e4c2525f39cecf6340b22b4bae0c9e7da44b738450b890558d929e1d821ede80",
+      "distribution": "companion"
+    },
+    {
+      "group": "character",
+      "path": "Runtime/epic/form-v1.bin",
+      "bytes": 12991640,
+      "sha256": "3e485db735cbdde60f1009b67c114332d5d1eb3a3d39ebff121d36af7db2cc90",
+      "distribution": "companion",
+      "acceptedLegacy": {
+        "bytes": 13010171,
+        "sha256": "b0a025292cb4e8100cbcb7ebcd671d7e43d2940f006619a5d901400e63e06ba3"
+      },
+      "verifiedLocalSha256": "b0a025292cb4e8100cbcb7ebcd671d7e43d2940f006619a5d901400e63e06ba3"
+    },
+    {
+      "group": "character",
+      "path": "Runtime/epic/state-lods.bin",
+      "bytes": 146769,
+      "sha256": "035e4fa251dec6e783a8d40d250ffd330dedb28b47ee4c7f8924e08585ec4653",
+      "distribution": "companion"
+    },
+    {
+      "group": "character",
+      "path": "Runtime/head/conform-v1.bin",
+      "bytes": 37814849,
+      "sha256": "8452e98686cb6088ed8c08c8daf7ddf3b4286724a4d6cd0b9bb67fdbf1ab77a7",
+      "distribution": "companion"
+    },
+    {
+      "group": "character",
+      "path": "Runtime/head/model-v1.bin",
+      "bytes": 29349117,
+      "sha256": "07100d85b50ec776a8b155d73d1bef34561a1defb9ad3e034ea46bd50b069523",
+      "distribution": "companion",
+      "acceptedLegacy": {
+        "bytes": 30087637,
+        "sha256": "975409a5ec3a1b1141c5e28068075214c0685fcdf21117ea126484210ad559a9"
+      },
+      "verifiedLocalSha256": "07100d85b50ec776a8b155d73d1bef34561a1defb9ad3e034ea46bd50b069523"
+    },
+    {
+      "group": "character",
+      "path": "Runtime/posing/skin-v1.bin",
+      "bytes": 13452825,
+      "sha256": "8dea131e2c0fd7b0020816855bea68e3dbf89d48959e989f8d23e6d936831f86",
+      "distribution": "companion"
+    },
+    {
+      "group": "character",
+      "path": "Runtime/presets/regions-v1.bin",
+      "bytes": 214162,
+      "sha256": "8d79a5e7607b20424a9122b889ddba5d2a7b43579917925edfe9e58a1ad943ef",
+      "distribution": "companion"
+    },
+    {
+      "group": "character",
+      "path": "Runtime/studio/epic.ao",
+      "bytes": 108824,
+      "sha256": "45fae6d856666de447dc1f170c78439ca537d7037c4b88da5a3ceca59b50f735",
+      "distribution": "companion"
+    },
+    {
+      "group": "character",
+      "path": "Runtime/studio/epic.skin",
+      "bytes": 108824,
+      "sha256": "11f029f6ff49577c26353040855cf7e218cff5e4e5b3099e994212b723e59513",
+      "distribution": "companion"
+    },
+    {
+      "group": "skin",
+      "path": "Skin/surface-0-2048.bin",
+      "bytes": 33805957,
+      "sha256": "29ac3b6ed025c6083abf9d1cd444d4ab129f789bfbca7c63d58820c0808a41df",
+      "distribution": "optional-not-installed"
+    },
+    {
+      "group": "skin",
+      "path": "Skin/surface-1-2048.bin",
+      "bytes": 35493848,
+      "sha256": "337607e784479ee0443cb2fa8d22f267913b5f97119f5f39c01362fa858b9ca3",
+      "distribution": "optional-not-installed"
+    },
+    {
+      "group": "skin",
+      "path": "Skin/surface-2-2048.bin",
+      "bytes": 27019040,
+      "sha256": "304259044d4b3c0d1bcf8129a6ccbec830b2123c73f55207dbe818da5717cbc9",
+      "distribution": "optional-not-installed"
+    },
+    {
+      "group": "skin",
+      "path": "Skin/surface-3-2048.bin",
+      "bytes": 35822828,
+      "sha256": "4d2252d446709a01852788a6bad6904008eda4e735c75259ac5a5c50d62b5404",
+      "distribution": "optional-not-installed"
+    },
+    {
+      "group": "skin",
+      "path": "Skin/surface-4-2048.bin",
+      "bytes": 35189958,
+      "sha256": "a1e83a7771e9b993f8488d3f9dd8d16560b9afa6d2c268540109c0091ae86292",
+      "distribution": "optional-not-installed"
+    },
+    {
+      "group": "skin",
+      "path": "Skin/surface-5-2048.bin",
+      "bytes": 35343140,
+      "sha256": "d874f70d42c586597e3d2d59e5e7c10b97f0f7976c6654d9aa7290c248b439be",
+      "distribution": "optional-not-installed"
+    },
+    {
+      "group": "skin",
+      "path": "Skin/surface-6-2048.bin",
+      "bytes": 38147403,
+      "sha256": "73d3e9333077303de55d1d5ef35824a681287549ae702f34f98d89e095ae1308",
+      "distribution": "optional-not-installed"
+    },
+    {
+      "group": "skin",
+      "path": "Skin/surface-7-2048.bin",
+      "bytes": 37676868,
+      "sha256": "e3916daec7eca6a1405b0ad00ddf9c4fdadd46d1162fe07b0f4bfddaf2e61789",
+      "distribution": "optional-not-installed"
+    },
+    {
+      "group": "skin",
+      "path": "Skin/surface-8-2048.bin",
+      "bytes": 34634187,
+      "sha256": "e3e7b1a15f967b042dcaa5141df3f8d8e6eab8f6f7f7a403355edb38451e2ef0",
+      "distribution": "optional-not-installed"
+    },
+    {
+      "group": "character",
+      "path": "Tables/conform/custom/curves.js",
+      "bytes": 7497,
+      "sha256": "e68d47eb32990c905022e118da063f284f6aef1e7c4b2f3ff738d7cb5872efb7",
+      "distribution": "companion"
+    },
+    {
+      "group": "character",
+      "path": "Tables/conform/custom/presets.js",
+      "bytes": 24551,
+      "sha256": "bd23c159c8af821c60ec279999f8bcb2e796653ab277dbac6035f96c6499243a",
+      "distribution": "companion",
+      "acceptedLegacy": {
+        "bytes": 24624,
+        "sha256": "9502a6d776b979f6b6d2e9c5dc4e14a0383b1ec14267c98affde0c730afa82c0"
+      },
+      "verifiedLocalSha256": "bd23c159c8af821c60ec279999f8bcb2e796653ab277dbac6035f96c6499243a"
+    },
+    {
+      "group": "character",
+      "path": "Tables/posing/solver-data.js",
+      "bytes": 407937,
+      "sha256": "434ade4953d38e5d71c5f7473497b2ce77d04b4dfb33354e77ae5f3f5a530d62",
+      "distribution": "companion",
+      "acceptedLegacy": {
+        "bytes": 408010,
+        "sha256": "3cb1fbb2a31331785c8fda82090a00599056dcc9dbb0c5b85109de6a5d84486d"
+      },
+      "verifiedLocalSha256": "434ade4953d38e5d71c5f7473497b2ce77d04b4dfb33354e77ae5f3f5a530d62"
+    },
+    {
+      "group": "character",
+      "path": "Tables/rig/mapping.json",
+      "bytes": 15146,
+      "sha256": "89a1de64ec560ae6a3d26634850b6a3ebc2468daeb81d21a5a00d6326ca8bcfa",
+      "distribution": "companion"
+    },
+    {
+      "group": "mediapipe",
+      "path": "MediaPipe/face.task",
+      "bytes": 3758596,
+      "sha256": "64184e229b263107bc2b804c6625db1341ff2bb731874b0bcc2fe6544e0bc9ff",
+      "distribution": "included"
+    },
+    {
+      "group": "mediapipe",
+      "path": "MediaPipe/pose.task",
+      "bytes": 9398198,
+      "sha256": "5134a3aad27a58b93da0088d431f366da362b44e3ccfbe3462b3827a839011b1",
+      "distribution": "included"
+    },
+    {
+      "group": "export",
+      "path": "output/Blender-audit/Lilia-BodyCheck.glb",
+      "bytes": 41106720,
+      "sha256": "83c29443453205a4a23e2bcc35903bdd8003a140b821f53045cd6fb2a26d6a50",
+      "distribution": "local-export"
+    },
+    {
+      "group": "export",
+      "path": "output/Blender-audit/Lilia-FullRig.blend",
+      "bytes": 122551393,
+      "sha256": "ed32005f300fa67691112f77068e0fd23997e0540a6db9d0d3db0df6e658c94a",
+      "distribution": "local-export"
+    },
+    {
+      "group": "export",
+      "path": "output/Blender-audit/Lilia-FullRig.glb",
+      "bytes": 130618568,
+      "sha256": "1f7ce9784bd57e34225476d53dec4e83eb35e3b89498e52a1aaaa31e76a5825f",
+      "distribution": "local-export"
+    },
+    {
+      "group": "export",
+      "path": "output/Blender-audit/Lilia-Posed.blend",
+      "bytes": 63301044,
+      "sha256": "5872fdae7545aa4c34fe48ec82b487d978c29a3726446308878770a83d872f90",
+      "distribution": "local-export"
+    },
+    {
+      "group": "export",
+      "path": "output/Blender-audit/Lilia-Posed.glb",
+      "bytes": 69284692,
+      "sha256": "d3279c63455e39f113bb6f0e7fcfef4a5cda156c00e3da1ff2a076931d06248b",
+      "distribution": "local-export"
+    }
+  ]
+}

@@ -1,0 +1,6 @@
+[submodule "humanoit"]
+	path = humanoit
+	url = https://github.com/azakhary/humanoit.git
+[submodule "vendor/ThreadFit"]
+	path = vendor/ThreadFit
+	url = https://github.com/ycwdjb599-hub/ThreadFit.git

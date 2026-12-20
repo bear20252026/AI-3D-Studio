@@ -1,0 +1,11 @@
+# Store checked source snapshots exactly as published, including command scripts.
+* -text
+*.png binary
+*.jpg binary
+*.humanoit binary
+*.bin binary
+*.f32 binary
+*.task binary
+*.mp4 binary
+*.zip binary
+

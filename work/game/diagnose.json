@@ -1,0 +1,395 @@
+[
+  {
+    "t": 2.01,
+    "msg": "garden 读取原版人体与表情资源…"
+  },
+  {
+    "t": 3.38,
+    "msg": "garden 载入原版材质与穿戴层…"
+  },
+  {
+    "t": 4.51,
+    "msg": "garden 准备完整精度着色器，首次启动可能需要几分钟…"
+  },
+  {
+    "t": 5.69,
+    "privateMB": 1263,
+    "rssMB": 1445,
+    "freeMB": 6829
+  },
+  {
+    "t": 10.13,
+    "privateMB": 1650,
+    "rssMB": 1766,
+    "freeMB": 6568
+  },
+  {
+    "t": 14.99,
+    "privateMB": 1647,
+    "rssMB": 1762,
+    "freeMB": 6324
+  },
+  {
+    "t": 19.32,
+    "privateMB": 1647,
+    "rssMB": 1762,
+    "freeMB": 6450
+  },
+  {
+    "t": 23.71,
+    "privateMB": 1647,
+    "rssMB": 1762,
+    "freeMB": 6508
+  },
+  {
+    "t": 28.2,
+    "privateMB": 1647,
+    "rssMB": 1762,
+    "freeMB": 6554
+  },
+  {
+    "t": 32.87,
+    "privateMB": 1644,
+    "rssMB": 1764,
+    "freeMB": 6412
+  },
+  {
+    "t": 37.22,
+    "privateMB": 1644,
+    "rssMB": 249,
+    "freeMB": 6626
+  },
+  {
+    "t": 41.73,
+    "privateMB": 1644,
+    "rssMB": 252,
+    "freeMB": 6881
+  },
+  {
+    "t": 46.22,
+    "privateMB": 1644,
+    "rssMB": 263,
+    "freeMB": 7045
+  },
+  {
+    "t": 50.73,
+    "privateMB": 1644,
+    "rssMB": 263,
+    "freeMB": 6953
+  },
+  {
+    "t": 55.2,
+    "privateMB": 1645,
+    "rssMB": 265,
+    "freeMB": 6842
+  },
+  {
+    "t": 59.7,
+    "privateMB": 1645,
+    "rssMB": 265,
+    "freeMB": 6923
+  },
+  {
+    "t": 64.22,
+    "privateMB": 1638,
+    "rssMB": 282,
+    "freeMB": 6978
+  },
+  {
+    "t": 68.74,
+    "privateMB": 1635,
+    "rssMB": 288,
+    "freeMB": 7016
+  },
+  {
+    "t": 73.26,
+    "privateMB": 1634,
+    "rssMB": 288,
+    "freeMB": 6995
+  },
+  {
+    "t": 77.79,
+    "privateMB": 1634,
+    "rssMB": 288,
+    "freeMB": 7041
+  },
+  {
+    "t": 82.27,
+    "privateMB": 1634,
+    "rssMB": 289,
+    "freeMB": 6949
+  },
+  {
+    "t": 86.73,
+    "privateMB": 1634,
+    "rssMB": 289,
+    "freeMB": 6910
+  },
+  {
+    "t": 91.25,
+    "privateMB": 1634,
+    "rssMB": 290,
+    "freeMB": 6989
+  },
+  {
+    "t": 95.73,
+    "privateMB": 1634,
+    "rssMB": 293,
+    "freeMB": 6916
+  },
+  {
+    "t": 100.22,
+    "privateMB": 1634,
+    "rssMB": 295,
+    "freeMB": 6949
+  },
+  {
+    "t": 103.43,
+    "msg": "READY ANGLE (Intel, Intel(R) Graphics (0x00007DD5) Direct3D11 vs_5_0 ps_5_0, D3D11) 霜翎 · Lilia 03 24 true"
+  },
+  {
+    "t": 103.48,
+    "msg": "garden 装配服装与动态骨骼…"
+  },
+  {
+    "t": 104.7,
+    "privateMB": 1626,
+    "rssMB": 660,
+    "freeMB": 6758
+  },
+  {
+    "t": 105.2,
+    "msg": "GARDEN READY 霜翎 · Lilia 03 1"
+  },
+  {
+    "t": 110.05,
+    "privateMB": 1947,
+    "rssMB": 1089,
+    "freeMB": 6357
+  },
+  {
+    "t": 114.32,
+    "privateMB": 1980,
+    "rssMB": 1124,
+    "freeMB": 6394
+  },
+  {
+    "t": 118.97,
+    "privateMB": 1956,
+    "rssMB": 1109,
+    "freeMB": 6392
+  },
+  {
+    "t": 124,
+    "privateMB": 1999,
+    "rssMB": 1170,
+    "freeMB": 6253
+  },
+  {
+    "t": 127.96,
+    "privateMB": 1901,
+    "rssMB": 1061,
+    "freeMB": 6402
+  },
+  {
+    "t": 129.24,
+    "name": "idle",
+    "canvas": [
+      2880,
+      1800
+    ],
+    "gpu": "ANGLE (Intel, Intel(R) Graphics (0x00007DD5) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "count": 43,
+    "ms": 3045,
+    "fps": 14.12,
+    "timings": {
+      "step": 5.28,
+      "tick": 31.41,
+      "render": 8
+    },
+    "cacheMB": 150,
+    "poses": 90,
+    "heapMB": 791,
+    "triangles": 724088,
+    "calls": 181,
+    "clothMs": 110.38909912109375,
+    "contactMs": 127.6000000089407,
+    "contextLost": false
+  },
+  {
+    "t": 132.15,
+    "privateMB": 1914,
+    "rssMB": 1075,
+    "freeMB": 6394
+  },
+  {
+    "t": 132.93,
+    "name": "run",
+    "canvas": [
+      2880,
+      1800
+    ],
+    "gpu": "ANGLE (Intel, Intel(R) Graphics (0x00007DD5) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "count": 38,
+    "ms": 2399,
+    "fps": 15.84,
+    "timings": {
+      "update": 15.8,
+      "step": 3.69,
+      "tick": 54.31,
+      "render": 7.37
+    },
+    "cacheMB": 150,
+    "poses": 90,
+    "heapMB": 794,
+    "triangles": 724088,
+    "calls": 181,
+    "clothMs": 138.2227020263672,
+    "contactMs": 93.5,
+    "contextLost": false
+  },
+  {
+    "t": 133.92,
+    "privateMB": 1921,
+    "rssMB": 1081,
+    "freeMB": 6400
+  },
+  {
+    "t": 136.78,
+    "privateMB": 2075,
+    "rssMB": 1253,
+    "freeMB": 6419
+  },
+  {
+    "t": 139.07,
+    "name": "idle",
+    "canvas": [
+      1340,
+      830
+    ],
+    "gpu": "ANGLE (Intel, Intel(R) Graphics (0x00007DD5) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "count": 92,
+    "ms": 3022,
+    "fps": 30.44,
+    "timings": {
+      "step": 4.01,
+      "tick": 27.48,
+      "render": 4.33
+    },
+    "cacheMB": 150,
+    "poses": 90,
+    "heapMB": 797,
+    "triangles": 724088,
+    "calls": 181,
+    "clothMs": 104.98090362548828,
+    "contactMs": 123.70000000298023,
+    "contextLost": false
+  },
+  {
+    "t": 140.95,
+    "privateMB": 1740,
+    "rssMB": 1129,
+    "freeMB": 6708
+  },
+  {
+    "t": 142.79,
+    "name": "run",
+    "canvas": [
+      1340,
+      830
+    ],
+    "gpu": "ANGLE (Intel, Intel(R) Graphics (0x00007DD5) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "count": 44,
+    "ms": 2430,
+    "fps": 18.11,
+    "timings": {
+      "update": 13.25,
+      "step": 3.46,
+      "tick": 46.04,
+      "render": 5.22
+    },
+    "cacheMB": 150,
+    "poses": 90,
+    "heapMB": 787,
+    "triangles": 724088,
+    "calls": 181,
+    "clothMs": 97.62310028076172,
+    "contactMs": 127,
+    "contextLost": false
+  },
+  {
+    "t": 143.62,
+    "privateMB": 1727,
+    "rssMB": 1117,
+    "freeMB": 6728
+  },
+  {
+    "t": 145.84,
+    "privateMB": 2099,
+    "rssMB": 1489,
+    "freeMB": 6347
+  },
+  {
+    "t": 148.56,
+    "name": "idle",
+    "canvas": [
+      2880,
+      1800
+    ],
+    "gpu": "ANGLE (Intel, Intel(R) Graphics (0x00007DD5) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "count": 43,
+    "ms": 3040,
+    "fps": 14.14,
+    "timings": {
+      "step": 6.93,
+      "tick": 45.4,
+      "render": 8.67
+    },
+    "cacheMB": 150,
+    "poses": 90,
+    "heapMB": 792,
+    "triangles": 724088,
+    "calls": 181,
+    "clothMs": 475.5946044921875,
+    "contactMs": 144.40000000596046,
+    "contextLost": false
+  },
+  {
+    "t": 150.09,
+    "privateMB": 2097,
+    "rssMB": 1488,
+    "freeMB": 6357
+  },
+  {
+    "t": 152.21,
+    "name": "run",
+    "canvas": [
+      2880,
+      1800
+    ],
+    "gpu": "ANGLE (Intel, Intel(R) Graphics (0x00007DD5) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "count": 31,
+    "ms": 2365,
+    "fps": 13.11,
+    "timings": {
+      "update": 15.35,
+      "step": 4.12,
+      "tick": 55.98,
+      "render": 7.13
+    },
+    "cacheMB": 150,
+    "poses": 90,
+    "heapMB": 801,
+    "triangles": 724088,
+    "calls": 181,
+    "clothMs": 155.10150146484375,
+    "contactMs": 117.20000000298023,
+    "contextLost": false
+  },
+  {
+    "t": 153.24,
+    "privateMB": 1950,
+    "rssMB": 1341,
+    "freeMB": 6487
+  }
+]
