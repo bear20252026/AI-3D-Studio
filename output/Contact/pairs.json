@@ -1,0 +1,44 @@
+[
+  {
+    "first": "Silk · Waterfall",
+    "second": "Dusk · Wing L",
+    "rotations": 18,
+    "minMovementMm": 2.0112882382244925,
+    "maxResidualMm": 5.215406422703905e-7
+  },
+  {
+    "first": "Silk · Waterfall",
+    "second": "Moonstone · Tail",
+    "rotations": 18,
+    "minMovementMm": 1.5892793742397773,
+    "maxResidualMm": 5.215406422703905e-7
+  },
+  {
+    "first": "Silk · Waterfall",
+    "second": "Bomber  /  Sleeve R",
+    "rotations": 18,
+    "minMovementMm": 0.44292718670552583,
+    "maxResidualMm": 5.215406422703905e-7
+  },
+  {
+    "first": "Dusk · Wing L",
+    "second": "Moonstone · Tail",
+    "rotations": 18,
+    "minMovementMm": 2.6576461668879134,
+    "maxResidualMm": 5.946981219105696e-7
+  },
+  {
+    "first": "Dusk · Wing L",
+    "second": "Bomber  /  Sleeve R",
+    "rotations": 18,
+    "minMovementMm": 1.2806174500731187,
+    "maxResidualMm": 5.215406422703905e-7
+  },
+  {
+    "first": "Moonstone · Tail",
+    "second": "Bomber  /  Sleeve R",
+    "rotations": 18,
+    "minMovementMm": 1.6401803398459895,
+    "maxResidualMm": 5.215406422703905e-7
+  }
+]

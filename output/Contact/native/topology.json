@@ -1,0 +1,107 @@
+{
+  "n": 220746,
+  "m": 1199958,
+  "layout": "uint8 stratum[n], then little endian uint32 triangleIndices[m]. Indices address the combined vertex buffer.",
+  "meshes": [
+    {
+      "name": "Knife-pleated skirt",
+      "first": 0,
+      "count": 6322
+    },
+    {
+      "name": "Amethyst  /  Pleat piping",
+      "first": 6322,
+      "count": 3024
+    },
+    {
+      "name": "Lilac high tops",
+      "first": 9346,
+      "count": 44792
+    },
+    {
+      "name": "Amethyst  /  Mock neck",
+      "first": 54138,
+      "count": 10657
+    },
+    {
+      "name": "Amethyst  /  Utility belt",
+      "first": 64795,
+      "count": 3380
+    },
+    {
+      "name": "Bomber  /  Glacier shell R",
+      "first": 68175,
+      "count": 18294
+    },
+    {
+      "name": "Bomber  /  Glacier shell L",
+      "first": 86469,
+      "count": 17484
+    },
+    {
+      "name": "Bomber  /  Rosette",
+      "first": 103953,
+      "count": 2176
+    },
+    {
+      "name": "Bomber  /  Sleeve R",
+      "first": 106129,
+      "count": 12791
+    },
+    {
+      "name": "Bomber  /  Sleeve & flight pocket",
+      "first": 118920,
+      "count": 15107
+    },
+    {
+      "name": "Dusk · Wing R",
+      "first": 134027,
+      "count": 9699
+    },
+    {
+      "name": "Dusk · Wing L",
+      "first": 143726,
+      "count": 9699
+    },
+    {
+      "name": "Moonstone · Tail",
+      "first": 153425,
+      "count": 21506
+    },
+    {
+      "name": "Silk · Crown",
+      "first": 174931,
+      "count": 4272
+    },
+    {
+      "name": "Silk · Fringe",
+      "first": 179203,
+      "count": 9375
+    },
+    {
+      "name": "Silk · Right curls",
+      "first": 188578,
+      "count": 7000
+    },
+    {
+      "name": "Silk · Left curls",
+      "first": 195578,
+      "count": 7000
+    },
+    {
+      "name": "Silk · Waterfall",
+      "first": 202578,
+      "count": 6732
+    },
+    {
+      "name": "Silk · Cascades",
+      "first": 209310,
+      "count": 8312
+    },
+    {
+      "name": "Halo · Woven camellia",
+      "first": 217622,
+      "count": 3124
+    }
+  ]
+}

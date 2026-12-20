@@ -1,0 +1,88 @@
+[
+  {
+    "first": 0,
+    "stats": {
+      "backend": "cpu",
+      "device": "CPU",
+      "seconds": 283.828,
+      "steps": 1620,
+      "vertices": 3290,
+      "triangles": 6164
+    },
+    "layers": [
+      {
+        "label": "skirt",
+        "particles": 1380,
+        "maxComponentMm": 80.04213124513626,
+        "pinMm": 0
+      },
+      {
+        "label": "shell",
+        "particles": 858,
+        "maxComponentMm": 177.642822265625,
+        "pinMm": 0
+      },
+      {
+        "label": "arm-1",
+        "particles": 320,
+        "maxComponentMm": 239.24386501312256,
+        "pinMm": 0
+      },
+      {
+        "label": "arm1",
+        "particles": 320,
+        "maxComponentMm": 318.4061646461487,
+        "pinMm": 0
+      },
+      {
+        "label": "knit",
+        "particles": 442,
+        "maxComponentMm": 92.9204672574997,
+        "pinMm": 0
+      }
+    ]
+  },
+  {
+    "first": 32,
+    "stats": {
+      "backend": "cpu",
+      "device": "CPU",
+      "seconds": 288.938,
+      "steps": 1620,
+      "vertices": 3290,
+      "triangles": 6164
+    },
+    "layers": [
+      {
+        "label": "skirt",
+        "particles": 1380,
+        "maxComponentMm": 123.24430048465729,
+        "pinMm": 0
+      },
+      {
+        "label": "shell",
+        "particles": 858,
+        "maxComponentMm": 106.88724368810654,
+        "pinMm": 0
+      },
+      {
+        "label": "arm-1",
+        "particles": 320,
+        "maxComponentMm": 45.984625816345215,
+        "pinMm": 0
+      },
+      {
+        "label": "arm1",
+        "particles": 320,
+        "maxComponentMm": 55.460184812545776,
+        "pinMm": 0
+      },
+      {
+        "label": "knit",
+        "particles": 442,
+        "maxComponentMm": 36.905840039253235,
+        "pinMm": 0
+      }
+    ]
+  }
+]

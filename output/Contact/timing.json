@@ -1,0 +1,23 @@
+[
+  {
+    "duration": 2.5,
+    "count": 61,
+    "fps": 24,
+    "samples": 26,
+    "shared": 0
+  },
+  {
+    "duration": 7,
+    "count": 211,
+    "fps": 30,
+    "samples": 71,
+    "shared": 7
+  },
+  {
+    "duration": 12.7,
+    "count": 763,
+    "fps": 60,
+    "samples": 128,
+    "shared": 21
+  }
+]

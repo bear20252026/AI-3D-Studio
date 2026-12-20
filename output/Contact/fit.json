@@ -1,0 +1,79 @@
+{
+  "after": {
+    "total": 0,
+    "pairs": {
+      "hair-wing": 0,
+      "hair-tail": 0,
+      "hair-cloth": 0,
+      "wing-tail": 0,
+      "wing-cloth": 0,
+      "tail-cloth": 0
+    },
+    "hits": {}
+  },
+  "report": {
+    "impulses": {
+      "hair-wing": {
+        "cells": 429,
+        "a": 0.024,
+        "b": 0.024
+      },
+      "hair-tail": {
+        "cells": 44,
+        "a": 0.013694541433962383,
+        "b": 0.024
+      },
+      "hair-cloth": {
+        "cells": 210,
+        "a": 0.024,
+        "b": 0.024
+      },
+      "wing-tail": {
+        "cells": 0,
+        "a": 0,
+        "b": 0
+      },
+      "wing-cloth": {
+        "cells": 14,
+        "a": 0.0005372757666731528,
+        "b": 0.003028281593975952
+      },
+      "tail-cloth": {
+        "cells": 44,
+        "a": 0.0012999648964195937,
+        "b": 0.005436216839572847
+      }
+    },
+    "moved": {
+      "Knife-pleated skirt": 1.2,
+      "Amethyst  /  Pleat piping": 1.2,
+      "Lilac high tops": 0,
+      "Amethyst  /  Mock neck": 3.5,
+      "Amethyst  /  Utility belt": 0,
+      "Bomber  /  Glacier shell R": 3.5,
+      "Bomber  /  Glacier shell L": 3.5,
+      "Bomber  /  Rosette": 0,
+      "Bomber  /  Sleeve R": 3.5,
+      "Bomber  /  Sleeve & flight pocket": 3.5,
+      "Dusk · Wing R": 99.7,
+      "Dusk · Wing L": 101.3,
+      "Moonstone · Tail": 13.5,
+      "Silk · Crown": 116.3,
+      "Silk · Fringe": 39.5,
+      "Silk · Right curls": 113.7,
+      "Silk · Left curls": 116.8,
+      "Silk · Waterfall": 153.6,
+      "Silk · Cascades": 150.8,
+      "Halo · Woven camellia": 0
+    },
+    "residualMm": 0.000007510185251469181
+  },
+  "layers": 24,
+  "slots": [
+    "referenceFront",
+    "referenceSide",
+    "referenceBack",
+    "faceReferenceFront",
+    "faceReferenceLeft"
+  ]
+}

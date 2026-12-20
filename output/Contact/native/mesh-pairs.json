@@ -1,0 +1,770 @@
+[
+  {
+    "meshes": [
+      "Silk · Waterfall",
+      "Dusk · Wing L"
+    ],
+    "offsetMm": [
+      0,
+      0,
+      80
+    ],
+    "before": 10581,
+    "afterJS": 0,
+    "afterCPP": 0,
+    "rows": [
+      {
+        "k": 0,
+        "before": 1324,
+        "afterJS": 0,
+        "jsPeakMm": [
+          -59.9063,
+          16.9199
+        ],
+        "afterCPP": 0,
+        "cppPeakMm": [
+          -59.9063,
+          16.9199
+        ]
+      },
+      {
+        "k": 1,
+        "before": 1364,
+        "afterJS": 0,
+        "jsPeakMm": [
+          -67.3129,
+          18.1935
+        ],
+        "afterCPP": 0,
+        "cppPeakMm": [
+          -67.313,
+          18.1935
+        ]
+      },
+      {
+        "k": 2,
+        "before": 1358,
+        "afterJS": 0,
+        "jsPeakMm": [
+          -68.8947,
+          18.2894
+        ],
+        "afterCPP": 0,
+        "cppPeakMm": [
+          -68.8948,
+          18.2894
+        ]
+      },
+      {
+        "k": 3,
+        "before": 1324,
+        "afterJS": 0,
+        "jsPeakMm": [
+          -66.5346,
+          17.1133
+        ],
+        "afterCPP": 0,
+        "cppPeakMm": [
+          -66.5345,
+          17.1133
+        ]
+      },
+      {
+        "k": 4,
+        "before": 1295,
+        "afterJS": 0,
+        "jsPeakMm": [
+          -61.811,
+          15.7407
+        ],
+        "afterCPP": 0,
+        "cppPeakMm": [
+          -61.811,
+          15.7407
+        ]
+      },
+      {
+        "k": 5,
+        "before": 1274,
+        "afterJS": 0,
+        "jsPeakMm": [
+          -61.0983,
+          15.4317
+        ],
+        "afterCPP": 0,
+        "cppPeakMm": [
+          -61.0983,
+          15.4317
+        ]
+      },
+      {
+        "k": 6,
+        "before": 1284,
+        "afterJS": 0,
+        "jsPeakMm": [
+          -65.4416,
+          16.4739
+        ],
+        "afterCPP": 0,
+        "cppPeakMm": [
+          -65.4416,
+          16.4739
+        ]
+      },
+      {
+        "k": 7,
+        "before": 1358,
+        "afterJS": 0,
+        "jsPeakMm": [
+          -72.179,
+          17.8874
+        ],
+        "afterCPP": 0,
+        "cppPeakMm": [
+          -72.179,
+          17.8874
+        ]
+      }
+    ]
+  },
+  {
+    "meshes": [
+      "Silk · Waterfall",
+      "Moonstone · Tail"
+    ],
+    "offsetMm": [
+      0,
+      -90,
+      140
+    ],
+    "before": 1285,
+    "afterJS": 0,
+    "afterCPP": 0,
+    "rows": [
+      {
+        "k": 0,
+        "before": 126,
+        "afterJS": 0,
+        "jsPeakMm": [
+          -253.5687,
+          24
+        ],
+        "afterCPP": 0,
+        "cppPeakMm": [
+          -253.5687,
+          24
+        ]
+      },
+      {
+        "k": 1,
+        "before": 61,
+        "afterJS": 0,
+        "jsPeakMm": [
+          -269.0516,
+          33.9046
+        ],
+        "afterCPP": 0,
+        "cppPeakMm": [
+          -269.0516,
+          33.9046
+        ]
+      },
+      {
+        "k": 2,
+        "before": 50,
+        "afterJS": 0,
+        "jsPeakMm": [
+          -268.2719,
+          36.5258
+        ],
+        "afterCPP": 0,
+        "cppPeakMm": [
+          -268.2719,
+          36.5258
+        ]
+      },
+      {
+        "k": 3,
+        "before": 112,
+        "afterJS": 0,
+        "jsPeakMm": [
+          -243.8386,
+          39.7123
+        ],
+        "afterCPP": 0,
+        "cppPeakMm": [
+          -243.8386,
+          39.7122
+        ]
+      },
+      {
+        "k": 4,
+        "before": 290,
+        "afterJS": 0,
+        "jsPeakMm": [
+          -233.3912,
+          39.2133
+        ],
+        "afterCPP": 0,
+        "cppPeakMm": [
+          -233.3911,
+          39.2133
+        ]
+      },
+      {
+        "k": 5,
+        "before": 367,
+        "afterJS": 0,
+        "jsPeakMm": [
+          -221.903,
+          39.019
+        ],
+        "afterCPP": 0,
+        "cppPeakMm": [
+          -221.903,
+          39.019
+        ]
+      },
+      {
+        "k": 6,
+        "before": 211,
+        "afterJS": 0,
+        "jsPeakMm": [
+          -237.8086,
+          46.0986
+        ],
+        "afterCPP": 0,
+        "cppPeakMm": [
+          -237.8086,
+          46.0986
+        ]
+      },
+      {
+        "k": 7,
+        "before": 68,
+        "afterJS": 0,
+        "jsPeakMm": [
+          -257.5735,
+          48.0001
+        ],
+        "afterCPP": 0,
+        "cppPeakMm": [
+          -257.5735,
+          48.0001
+        ]
+      }
+    ]
+  },
+  {
+    "meshes": [
+      "Silk · Waterfall",
+      "Bomber  /  Glacier shell L"
+    ],
+    "offsetMm": [
+      0,
+      0,
+      180
+    ],
+    "before": 12204,
+    "afterJS": 0,
+    "afterCPP": 0,
+    "rows": [
+      {
+        "k": 0,
+        "before": 1687,
+        "afterJS": 0,
+        "jsPeakMm": [
+          -121.1297,
+          3.5
+        ],
+        "afterCPP": 0,
+        "cppPeakMm": [
+          -121.1297,
+          3.5
+        ]
+      },
+      {
+        "k": 1,
+        "before": 1278,
+        "afterJS": 0,
+        "jsPeakMm": [
+          -132.1993,
+          4.6409
+        ],
+        "afterCPP": 0,
+        "cppPeakMm": [
+          -132.1993,
+          4.6409
+        ]
+      },
+      {
+        "k": 2,
+        "before": 1256,
+        "afterJS": 0,
+        "jsPeakMm": [
+          -132.9069,
+          4.9785
+        ],
+        "afterCPP": 0,
+        "cppPeakMm": [
+          -132.907,
+          4.9785
+        ]
+      },
+      {
+        "k": 3,
+        "before": 1634,
+        "afterJS": 0,
+        "jsPeakMm": [
+          -121.7775,
+          5.2165
+        ],
+        "afterCPP": 0,
+        "cppPeakMm": [
+          -121.7775,
+          5.2165
+        ]
+      },
+      {
+        "k": 4,
+        "before": 1615,
+        "afterJS": 0,
+        "jsPeakMm": [
+          -109.36,
+          4.7666
+        ],
+        "afterCPP": 0,
+        "cppPeakMm": [
+          -109.36,
+          4.7666
+        ]
+      },
+      {
+        "k": 5,
+        "before": 1690,
+        "afterJS": 0,
+        "jsPeakMm": [
+          -106.6312,
+          4.7381
+        ],
+        "afterCPP": 0,
+        "cppPeakMm": [
+          -106.6312,
+          4.7381
+        ]
+      },
+      {
+        "k": 6,
+        "before": 1680,
+        "afterJS": 0,
+        "jsPeakMm": [
+          -115.6977,
+          5.5
+        ],
+        "afterCPP": 0,
+        "cppPeakMm": [
+          -115.6977,
+          5.5
+        ]
+      },
+      {
+        "k": 7,
+        "before": 1364,
+        "afterJS": 0,
+        "jsPeakMm": [
+          -128.722,
+          5.4999
+        ],
+        "afterCPP": 0,
+        "cppPeakMm": [
+          -128.722,
+          5.4999
+        ]
+      }
+    ]
+  },
+  {
+    "meshes": [
+      "Moonstone · Tail",
+      "Dusk · Wing L"
+    ],
+    "offsetMm": [
+      105,
+      400,
+      -80
+    ],
+    "before": 2589,
+    "afterJS": 0,
+    "afterCPP": 0,
+    "rows": [
+      {
+        "k": 0,
+        "before": 293,
+        "afterJS": 0,
+        "jsPeakMm": [
+          -34.167,
+          24
+        ],
+        "afterCPP": 0,
+        "cppPeakMm": [
+          -34.167,
+          24
+        ]
+      },
+      {
+        "k": 1,
+        "before": 545,
+        "afterJS": 0,
+        "jsPeakMm": [
+          -31.57,
+          21.6981
+        ],
+        "afterCPP": 0,
+        "cppPeakMm": [
+          -31.57,
+          21.6981
+        ]
+      },
+      {
+        "k": 2,
+        "before": 528,
+        "afterJS": 0,
+        "jsPeakMm": [
+          -32.6927,
+          21.9455
+        ],
+        "afterCPP": 0,
+        "cppPeakMm": [
+          -32.6928,
+          21.9455
+        ]
+      },
+      {
+        "k": 3,
+        "before": 360,
+        "afterJS": 0,
+        "jsPeakMm": [
+          -34.2935,
+          26.023
+        ],
+        "afterCPP": 0,
+        "cppPeakMm": [
+          -34.2935,
+          26.023
+        ]
+      },
+      {
+        "k": 4,
+        "before": 123,
+        "afterJS": 0,
+        "jsPeakMm": [
+          -28.3148,
+          21.4862
+        ],
+        "afterCPP": 0,
+        "cppPeakMm": [
+          -28.3148,
+          21.4861
+        ]
+      },
+      {
+        "k": 5,
+        "before": 66,
+        "afterJS": 0,
+        "jsPeakMm": [
+          -24.9199,
+          19.0401
+        ],
+        "afterCPP": 0,
+        "cppPeakMm": [
+          -24.92,
+          19.0401
+        ]
+      },
+      {
+        "k": 6,
+        "before": 199,
+        "afterJS": 0,
+        "jsPeakMm": [
+          -31.1848,
+          23.3114
+        ],
+        "afterCPP": 0,
+        "cppPeakMm": [
+          -31.1848,
+          23.3114
+        ]
+      },
+      {
+        "k": 7,
+        "before": 475,
+        "afterJS": 0,
+        "jsPeakMm": [
+          -32.8195,
+          25.2179
+        ],
+        "afterCPP": 0,
+        "cppPeakMm": [
+          -32.8195,
+          25.2179
+        ]
+      }
+    ]
+  },
+  {
+    "meshes": [
+      "Dusk · Wing L",
+      "Bomber  /  Glacier shell L"
+    ],
+    "offsetMm": [
+      0,
+      0,
+      110
+    ],
+    "before": 1775,
+    "afterJS": 0,
+    "afterCPP": 0,
+    "rows": [
+      {
+        "k": 0,
+        "before": 221,
+        "afterJS": 0,
+        "jsPeakMm": [
+          -36.9629,
+          3.5
+        ],
+        "afterCPP": 0,
+        "cppPeakMm": [
+          -36.9629,
+          3.5
+        ]
+      },
+      {
+        "k": 1,
+        "before": 227,
+        "afterJS": 0,
+        "jsPeakMm": [
+          -45.0743,
+          4.9937
+        ],
+        "afterCPP": 0,
+        "cppPeakMm": [
+          -45.0744,
+          4.9937
+        ]
+      },
+      {
+        "k": 2,
+        "before": 227,
+        "afterJS": 0,
+        "jsPeakMm": [
+          -47.164,
+          5.2833
+        ],
+        "afterCPP": 0,
+        "cppPeakMm": [
+          -47.1641,
+          5.2833
+        ]
+      },
+      {
+        "k": 3,
+        "before": 221,
+        "afterJS": 0,
+        "jsPeakMm": [
+          -41.2367,
+          4.9634
+        ],
+        "afterCPP": 0,
+        "cppPeakMm": [
+          -41.2367,
+          4.9634
+        ]
+      },
+      {
+        "k": 4,
+        "before": 221,
+        "afterJS": 0,
+        "jsPeakMm": [
+          -34.0475,
+          4.0981
+        ],
+        "afterCPP": 0,
+        "cppPeakMm": [
+          -34.0476,
+          4.0981
+        ]
+      },
+      {
+        "k": 5,
+        "before": 216,
+        "afterJS": 0,
+        "jsPeakMm": [
+          -32.7902,
+          3.8061
+        ],
+        "afterCPP": 0,
+        "cppPeakMm": [
+          -32.7902,
+          3.8061
+        ]
+      },
+      {
+        "k": 6,
+        "before": 220,
+        "afterJS": 0,
+        "jsPeakMm": [
+          -37.8242,
+          5.0262
+        ],
+        "afterCPP": 0,
+        "cppPeakMm": [
+          -37.8242,
+          5.0262
+        ]
+      },
+      {
+        "k": 7,
+        "before": 222,
+        "afterJS": 0,
+        "jsPeakMm": [
+          -46.5225,
+          5.4999
+        ],
+        "afterCPP": 0,
+        "cppPeakMm": [
+          -46.5227,
+          5.4999
+        ]
+      }
+    ]
+  },
+  {
+    "meshes": [
+      "Moonstone · Tail",
+      "Bomber  /  Glacier shell L"
+    ],
+    "offsetMm": [
+      0,
+      0,
+      130
+    ],
+    "before": 4313,
+    "afterJS": 0,
+    "afterCPP": 0,
+    "rows": [
+      {
+        "k": 0,
+        "before": 514,
+        "afterJS": 0,
+        "jsPeakMm": [
+          -129.4516,
+          3.5
+        ],
+        "afterCPP": 0,
+        "cppPeakMm": [
+          -129.4516,
+          3.5
+        ]
+      },
+      {
+        "k": 1,
+        "before": 585,
+        "afterJS": 0,
+        "jsPeakMm": [
+          -136.2029,
+          5.5
+        ],
+        "afterCPP": 0,
+        "cppPeakMm": [
+          -136.2029,
+          5.5
+        ]
+      },
+      {
+        "k": 2,
+        "before": 602,
+        "afterJS": 0,
+        "jsPeakMm": [
+          -136.9083,
+          5.5
+        ],
+        "afterCPP": 0,
+        "cppPeakMm": [
+          -136.9083,
+          5.5
+        ]
+      },
+      {
+        "k": 3,
+        "before": 523,
+        "afterJS": 0,
+        "jsPeakMm": [
+          -128.9192,
+          5.5
+        ],
+        "afterCPP": 0,
+        "cppPeakMm": [
+          -128.9192,
+          5.5
+        ]
+      },
+      {
+        "k": 4,
+        "before": 521,
+        "afterJS": 0,
+        "jsPeakMm": [
+          -119.5809,
+          5.5
+        ],
+        "afterCPP": 0,
+        "cppPeakMm": [
+          -119.5808,
+          5.5
+        ]
+      },
+      {
+        "k": 5,
+        "before": 552,
+        "afterJS": 0,
+        "jsPeakMm": [
+          -117.4788,
+          5.5
+        ],
+        "afterCPP": 0,
+        "cppPeakMm": [
+          -117.4787,
+          5.5
+        ]
+      },
+      {
+        "k": 6,
+        "before": 477,
+        "afterJS": 0,
+        "jsPeakMm": [
+          -124.5458,
+          5.5
+        ],
+        "afterCPP": 0,
+        "cppPeakMm": [
+          -124.5458,
+          5.5
+        ]
+      },
+      {
+        "k": 7,
+        "before": 539,
+        "afterJS": 0,
+        "jsPeakMm": [
+          -134.2842,
+          5.4999
+        ],
+        "afterCPP": 0,
+        "cppPeakMm": [
+          -134.2842,
+          5.4999
+        ]
+      }
+    ]
+  }
+]

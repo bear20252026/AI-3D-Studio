@@ -1,0 +1,30 @@
+{
+  "total": 10104,
+  "pairs": {
+    "hair-wing": 6601,
+    "hair-tail": 56,
+    "hair-cloth": 882,
+    "wing-tail": 0,
+    "wing-cloth": 304,
+    "tail-cloth": 2261
+  },
+  "hits": {
+    "Dusk · Wing R <> Bomber  /  Glacier shell R": 153,
+    "Dusk · Wing L <> Bomber  /  Glacier shell L": 151,
+    "Moonstone · Tail <> Knife-pleated skirt": 714,
+    "Moonstone · Tail <> Amethyst  /  Pleat piping": 299,
+    "Moonstone · Tail <> Bomber  /  Glacier shell R": 681,
+    "Moonstone · Tail <> Bomber  /  Glacier shell L": 567,
+    "Silk · Right curls <> Bomber  /  Glacier shell R": 148,
+    "Silk · Right curls <> Bomber  /  Sleeve R": 291,
+    "Silk · Right curls <> Dusk · Wing R": 1956,
+    "Silk · Left curls <> Bomber  /  Glacier shell L": 154,
+    "Silk · Left curls <> Bomber  /  Sleeve & flight pocket": 289,
+    "Silk · Left curls <> Dusk · Wing L": 2040,
+    "Silk · Waterfall <> Dusk · Wing R": 1165,
+    "Silk · Waterfall <> Dusk · Wing L": 1241,
+    "Silk · Waterfall <> Moonstone · Tail": 56,
+    "Silk · Cascades <> Dusk · Wing R": 109,
+    "Silk · Cascades <> Dusk · Wing L": 90
+  }
+}
