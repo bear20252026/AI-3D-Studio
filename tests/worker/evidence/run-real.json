@@ -1,0 +1,56 @@
+{
+  "at": "2026-12-21T06:40:51.999Z",
+  "status": "blocked",
+  "project": "output/Lilia-Contact.humanoit",
+  "repoRoot": "repo (本机克隆根，提交前不记录绝对路径)",
+  "env": {
+    "platform": "linux",
+    "arch": "x64",
+    "node": "v22.24.0",
+    "python": "Python 3.12.11",
+    "HUMANOIT_PACKAGES_ROOT": null,
+    "HUMANOIT_EPIC_ROOT": null,
+    "HUMANOIT_BROWSER": null,
+    "checks": {
+      "humanoitSubmodule": false,
+      "nodeModulesDir": false,
+      "vite": false,
+      "ws": false,
+      "playwright-core": false,
+      "projectFile": true,
+      "weightsBin": true,
+      "bindingsJson": true,
+      "chromium": "/usr/local/bin/chromium"
+    }
+  },
+  "result": {
+    "ok": false,
+    "blockers": [
+      "vite（humanoit/node_modules/vite/dist/node/index.js 缺失）",
+      "ws（humanoit/node_modules/ws/wrapper.mjs 缺失）",
+      "playwright-core（humanoit/node_modules/playwright-core/index.mjs 缺失）"
+    ],
+    "openError": null,
+    "env": {
+      "platform": "linux",
+      "arch": "x64",
+      "node": "v22.24.0",
+      "python": "Python 3.12.11",
+      "HUMANOIT_PACKAGES_ROOT": null,
+      "HUMANOIT_EPIC_ROOT": null,
+      "HUMANOIT_BROWSER": null,
+      "checks": {
+        "humanoitSubmodule": false,
+        "nodeModulesDir": false,
+        "vite": false,
+        "ws": false,
+        "playwright-core": false,
+        "projectFile": true,
+        "weightsBin": true,
+        "bindingsJson": true,
+        "chromium": "/usr/local/bin/chromium"
+      }
+    }
+  },
+  "note": "本记录来自本机真实探测；blocked 项不得用模拟 / 预录画面或历史输出冒充。"
+}
