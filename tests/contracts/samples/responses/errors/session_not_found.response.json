@@ -1,0 +1,13 @@
+{
+  "protocol_version": 1,
+  "request_id": "req-01J7NFND001",
+  "ok": false,
+  "error": {
+    "code": "session_not_found",
+    "message": "会话 demo 不存在或已停止",
+    "retryable": false,
+    "details": {
+      "session_id": "demo"
+    }
+  }
+}
