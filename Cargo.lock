@@ -153,6 +153,12 @@ version = "0.1.0"
 [[package]]
 name = "studio-host"
 version = "0.1.0"
+dependencies = [
+ "serde",
+ "serde_json",
+ "sha2",
+ "studio-protocol",
+]
 
 [[package]]
 name = "studio-protocol"

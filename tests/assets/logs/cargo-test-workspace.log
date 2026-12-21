@@ -1,0 +1,96 @@
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.27s
+     Running unittests src/main.rs (target/debug/build/studio-cli/27922d6554d7690a/out/studio_cli-27922d6554d7690a)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/lib.rs (target/debug/build/studio-host/3cd490fcd05b414a/out/studio_host-3cd490fcd05b414a)
+
+running 2 tests
+test assets::time::tests::epoch_is_1970 ... ok
+test assets::time::tests::known_timestamp ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/bin/studio-asset-consent.rs (target/debug/build/studio-host/27b751a3566083b0/out/studio_asset_consent-27b751a3566083b0)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/main.rs (target/debug/build/studio-host/8b40691b67279583/out/studio_host-8b40691b67279583)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running ../../tests/assets/assets.rs (target/debug/build/studio-host/647047de432bcd25/out/assets-647047de432bcd25)
+
+running 13 tests
+test accepted_consents_in_request_do_not_forge_consent ... ok
+test all_skipped_records_are_not_confirmed ... ok
+test corrupted_companion_file_is_diagnosed ... ok
+test concurrent_prepare_requests_merge_to_one_run ... ok
+test first_run_status_view_is_serializable_and_redacted ... ok
+test interactive_outcome_type_is_defined ... ok
+test non_tty_interactive_entry_is_rejected ... ok
+test fresh_check_reports_consent_required_and_missing_required ... ok
+test offline_prepare_is_refused ... ok
+test prepare_provisions_only_after_valid_consent_and_reuses_cache ... ok
+test terms_change_invalidates_old_acceptance ... ok
+test valid_cache_is_reused_and_not_replaced_by_failing_provision ... ok
+test real_repo_bundled_assets_pass_readonly_check ... ok
+
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.08s
+
+     Running unittests src/lib.rs (target/debug/build/studio-protocol/7305ddea7b63ef21/out/studio_protocol-7305ddea7b63ef21)
+
+running 14 tests
+test enums::tests::unknown_variant_rejected ... ok
+test enums::tests::enum_strings_are_stable ... ok
+test fingerprint::tests::different_id_is_new ... ok
+test fingerprint::tests::same_id_different_method_is_conflict ... ok
+test fingerprint::tests::same_id_different_params_is_conflict ... ok
+test ids::tests::request_id_rules ... ok
+test fingerprint::tests::same_id_same_content_is_replay ... ok
+test ids::tests::session_id_rules ... ok
+test ids::tests::task_id_rules ... ok
+test util::tests::rfc3339_shape ... ok
+test util::tests::sha256_shape ... ok
+test validation::tests::missing_session_rejected ... ok
+test validation::tests::motion_requires_nonempty_sequence ... ok
+test validation::tests::version_mismatch_rejected ... ok
+
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/contracts.rs (target/debug/build/studio-protocol/e64474314f0f1df9/out/contracts-e64474314f0f1df9)
+
+running 12 tests
+test error_code_strings_are_stable_and_complete ... ok
+test invalid_argument_rejected ... ok
+test load_phase_strings_are_stable ... ok
+test request_samples_parse_and_validate ... ok
+test same_id_different_content_conflicts ... ok
+test same_id_same_content_is_replay ... ok
+test error_response_samples_parse_typed ... ok
+test state_samples_parse ... ok
+test subscription_event_samples_parse ... ok
+test unknown_version_rejected ... ok
+test success_response_samples_parse_typed ... ok
+test worker_command_samples_parse ... ok
+
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s
+
+   Doc-tests studio_host
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests studio_protocol
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
