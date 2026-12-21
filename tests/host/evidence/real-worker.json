@@ -1,0 +1,6 @@
+{
+  "final_phase": "Queued",
+  "note": "本环境无 Epic 资产 / GPU；该用例只验证故障 / 阻塞路径，非原版运行成功证据",
+  "open_error": null,
+  "open_ok": true
+}
