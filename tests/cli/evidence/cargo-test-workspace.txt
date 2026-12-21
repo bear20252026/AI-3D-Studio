@@ -1,0 +1,115 @@
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.83s
+     Running unittests src/main.rs (target/debug/build/studio-cli/f7e511404a5b498b/out/studio-f7e511404a5b498b)
+
+running 11 tests
+test endpoint::tests::default_unix_socket_path_uses_runtime_and_instance ... ok
+test endpoint::tests::explicit_endpoint_wins ... ok
+test endpoint::tests::parses_pipe_name ... ok
+test exit::tests::envelopes_are_json_objects ... ok
+test motion::tests::expands_sequence_with_defaults ... ok
+test exit::tests::exit_codes_are_stable ... ok
+test motion::tests::parses_explicit_step_with_blend ... ok
+test motion::tests::file_overrides_sequence ... ok
+test motion::tests::rejects_zero_duration_and_unknown_action ... ok
+test request_id::tests::generated_ids_match_format ... ok
+test request_id::tests::rejects_bad_spec ... ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/lib.rs (target/debug/build/studio-host/cb917bc59cfef6ee/out/studio_host-cb917bc59cfef6ee)
+
+running 2 tests
+test assets::time::tests::epoch_is_1970 ... ok
+test assets::time::tests::known_timestamp ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/bin/studio-asset-consent.rs (target/debug/build/studio-host/9e36931b79259eef/out/studio_asset_consent-9e36931b79259eef)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/main.rs (target/debug/build/studio-host/360cc8ed8d76a725/out/studio_host-360cc8ed8d76a725)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running ../../tests/assets/assets.rs (target/debug/build/studio-host/fc46590e3c6d0596/out/assets-fc46590e3c6d0596)
+
+running 13 tests
+test all_skipped_records_are_not_confirmed ... ok
+test accepted_consents_in_request_do_not_forge_consent ... ok
+test corrupted_companion_file_is_diagnosed ... ok
+test first_run_status_view_is_serializable_and_redacted ... ok
+test concurrent_prepare_requests_merge_to_one_run ... ok
+test interactive_outcome_type_is_defined ... ok
+test non_tty_interactive_entry_is_rejected ... ok
+test fresh_check_reports_consent_required_and_missing_required ... ok
+test prepare_provisions_only_after_valid_consent_and_reuses_cache ... ok
+test offline_prepare_is_refused ... ok
+test terms_change_invalidates_old_acceptance ... ok
+test valid_cache_is_reused_and_not_replaced_by_failing_provision ... ok
+test real_repo_bundled_assets_pass_readonly_check ... ok
+
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.88s
+
+     Running unittests src/lib.rs (target/debug/build/studio-protocol/ae9f1b57782a1a10/out/studio_protocol-ae9f1b57782a1a10)
+
+running 16 tests
+test enums::tests::enum_strings_are_stable ... ok
+test enums::tests::unknown_variant_rejected ... ok
+test fingerprint::tests::different_id_is_new ... ok
+test fingerprint::tests::same_id_different_params_is_conflict ... ok
+test fingerprint::tests::same_id_different_method_is_conflict ... ok
+test ids::tests::project_version_rules ... ok
+test fingerprint::tests::same_id_same_content_is_replay ... ok
+test ids::tests::request_id_rules ... ok
+test ids::tests::session_id_rules ... ok
+test ids::tests::task_id_rules ... ok
+test ids::tests::target_object_id_rules ... ok
+test util::tests::rfc3339_shape ... ok
+test util::tests::sha256_shape ... ok
+test validation::tests::missing_session_rejected ... ok
+test validation::tests::motion_requires_nonempty_sequence ... ok
+test validation::tests::version_mismatch_rejected ... ok
+
+test result: ok. 16 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/contracts.rs (target/debug/build/studio-protocol/39fefcbf64042039/out/contracts-39fefcbf64042039)
+
+running 18 tests
+test capture_targets_request_parses_typed ... ok
+test capture_response_carries_project_version ... ok
+test error_code_strings_are_stable_and_complete ... ok
+test hello_capabilities_declare_version_and_targets ... ok
+test invalid_argument_rejected ... ok
+test invalid_version_and_target_ids_rejected ... ok
+test legacy_samples_without_new_fields_still_parse ... ok
+test load_phase_strings_are_stable ... ok
+test project_version_and_targets_roundtrip ... ok
+test error_response_samples_parse_typed ... ok
+test same_id_different_content_conflicts ... ok
+test same_id_same_content_is_replay ... ok
+test request_samples_parse_and_validate ... ok
+test state_samples_parse ... ok
+test subscription_event_samples_parse ... ok
+test unknown_version_rejected ... ok
+test success_response_samples_parse_typed ... ok
+test worker_command_samples_parse ... ok
+
+test result: ok. 18 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+
+   Doc-tests studio_host
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests studio_protocol
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

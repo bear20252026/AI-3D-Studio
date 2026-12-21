@@ -4,7 +4,16 @@ version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
-description = "studio 命令行（M1-06 接管：命令解析、连接服务、输出 JSON）。当前仅为可构建骨架。"
+description = "studio 命令行（M1-06 / Issue #6）：通过 Studio 协议 v1 访问 studiod，机器可读 JSON 输出、超时控制与写操作安全重试。"
 
-# 业务依赖（clap / tokio / studio-protocol 等）由 M1-06 接入。
+[[bin]]
+name = "studio"
+path = "src/main.rs"
+
 [dependencies]
+serde.workspace = true
+serde_json.workspace = true
+studio-protocol = { path = "../studio-protocol" }
+
+clap = { version = "4.6", features = ["derive", "wrap_help", "env"] }
+tokio = { version = "1.55", features = ["rt-multi-thread", "macros", "net", "time", "io-util"] }

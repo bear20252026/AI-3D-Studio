@@ -1,0 +1,7 @@
+{
+  "name": "error-missing-assets",
+  "scenario": "missing-assets",
+  "expected_exit": 6,
+  "failures": [],
+  "request_count": 1
+}

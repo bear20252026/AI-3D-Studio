@@ -1,0 +1,22 @@
+[
+  {
+    "protocol_version": 1,
+    "request_id": "req-gepe4kwcee5e52o7",
+    "session_id": "demo",
+    "method": "motion",
+    "params": {
+      "sequence": [
+        {
+          "action": "walk",
+          "blend_ms": 200,
+          "duration_ms": 1000
+        },
+        {
+          "action": "jump",
+          "blend_ms": 150,
+          "duration_ms": 600
+        }
+      ]
+    }
+  }
+]

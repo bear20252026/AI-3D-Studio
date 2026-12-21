@@ -1,0 +1,7 @@
+{
+  "name": "open-chinese-path",
+  "scenario": "normal",
+  "expected_exit": 0,
+  "failures": [],
+  "request_count": 1
+}

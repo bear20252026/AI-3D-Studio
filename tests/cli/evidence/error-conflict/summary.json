@@ -1,0 +1,7 @@
+{
+  "name": "error-conflict",
+  "scenario": "conflict",
+  "expected_exit": 9,
+  "failures": [],
+  "request_count": 1
+}

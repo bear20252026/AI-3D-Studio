@@ -1,0 +1,7 @@
+{
+  "name": "usage-result-missing-id",
+  "scenario": "normal",
+  "expected_exit": 2,
+  "failures": [],
+  "request_count": 0
+}

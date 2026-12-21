@@ -1,0 +1,14 @@
+[
+  {
+    "protocol_version": 1,
+    "request_id": "req-wkzyimorbs7mqr1u",
+    "method": "hello",
+    "params": {
+      "client": {
+        "name": "studio-cli",
+        "version": "0.1.0"
+      },
+      "client_protocol_version": 1
+    }
+  }
+]

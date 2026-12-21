@@ -1,0 +1,1 @@
+{"ok":true,"protocol_version":1,"request_id":"req-hrub3yeez0zgerh0","result":{"capabilities":["capture-png","subscribe","worker-nodepipe","idempotent-replay","project-version","target-object-id"],"max_line_bytes":65536,"protocol_version":1,"server_version":"0.1.0-mock","session_count":0}}

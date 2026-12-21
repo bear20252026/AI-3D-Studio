@@ -1,0 +1,7 @@
+{
+  "name": "lost-write-unknown",
+  "scenario": "drop-after-write",
+  "expected_exit": 13,
+  "failures": [],
+  "request_count": 2
+}

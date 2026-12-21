@@ -1,0 +1,7 @@
+{
+  "name": "error-version-mismatch",
+  "scenario": "version-mismatch",
+  "expected_exit": 4,
+  "failures": [],
+  "request_count": 1
+}

@@ -1,0 +1,11 @@
+[
+  {
+    "protocol_version": 1,
+    "request_id": "req-oenaznfgbkma1ah5",
+    "session_id": "demo",
+    "method": "stop",
+    "params": {
+      "reason": "cli-test"
+    }
+  }
+]

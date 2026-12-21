@@ -1,0 +1,1 @@
+{"error":{"code":"consent_required","details":{"required_consents":[{"id":"epic-metahuman","notice":"我已阅读并同意本版本适用的 Epic 条款。","source":"Epic Games","title":"Epic Games · 角色基础数据"}],"session_id":"demo"},"message":"以下条款 / 授权尚未确认，确认前不会下载、挂载或应用预设","retryable":false},"ok":false,"protocol_version":1,"request_id":"req-ec25b9r4j9493o8j"}

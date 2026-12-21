@@ -1,0 +1,7 @@
+{
+  "name": "error-busy",
+  "scenario": "busy",
+  "expected_exit": 8,
+  "failures": [],
+  "request_count": 1
+}
