@@ -1,0 +1,7 @@
+{
+  "name": "daemon-unavailable",
+  "scenario": "normal",
+  "expected_exit": 3,
+  "failures": [],
+  "request_count": 0
+}

@@ -1,0 +1,12 @@
+[
+  {
+    "protocol_version": 1,
+    "request_id": "req-ec25b9r4j9493o8j",
+    "session_id": "demo",
+    "method": "open",
+    "params": {
+      "accepted_consents": [],
+      "project_path": "output/Lilia-Contact.humanoit"
+    }
+  }
+]

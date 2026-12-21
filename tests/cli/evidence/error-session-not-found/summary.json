@@ -1,0 +1,7 @@
+{
+  "name": "error-session-not-found",
+  "scenario": "session-not-found",
+  "expected_exit": 7,
+  "failures": [],
+  "request_count": 1
+}

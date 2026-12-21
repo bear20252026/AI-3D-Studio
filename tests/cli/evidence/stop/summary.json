@@ -1,0 +1,7 @@
+{
+  "name": "stop",
+  "scenario": "normal",
+  "expected_exit": 0,
+  "failures": [],
+  "request_count": 1
+}

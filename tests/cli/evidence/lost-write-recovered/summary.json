@@ -1,0 +1,7 @@
+{
+  "name": "lost-write-recovered",
+  "scenario": "drop-after-write",
+  "expected_exit": 0,
+  "failures": [],
+  "request_count": 2
+}

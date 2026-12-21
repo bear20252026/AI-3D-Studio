@@ -1,0 +1,14 @@
+[
+  {
+    "protocol_version": 1,
+    "request_id": "req-sli70a1cye8m0153",
+    "session_id": "demo",
+    "method": "subscribe",
+    "params": {
+      "topics": [
+        "state",
+        "frame"
+      ]
+    }
+  }
+]

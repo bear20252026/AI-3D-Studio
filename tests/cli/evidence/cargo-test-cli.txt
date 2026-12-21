@@ -1,0 +1,18 @@
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2.08s
+     Running unittests src/main.rs (target/debug/build/studio-cli/f7e511404a5b498b/out/studio-f7e511404a5b498b)
+
+running 11 tests
+test endpoint::tests::explicit_endpoint_wins ... ok
+test endpoint::tests::default_unix_socket_path_uses_runtime_and_instance ... ok
+test endpoint::tests::parses_pipe_name ... ok
+test exit::tests::exit_codes_are_stable ... ok
+test motion::tests::expands_sequence_with_defaults ... ok
+test exit::tests::envelopes_are_json_objects ... ok
+test motion::tests::file_overrides_sequence ... ok
+test motion::tests::rejects_zero_duration_and_unknown_action ... ok
+test motion::tests::parses_explicit_step_with_blend ... ok
+test request_id::tests::rejects_bad_spec ... ok
+test request_id::tests::generated_ids_match_format ... ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

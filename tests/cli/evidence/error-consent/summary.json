@@ -1,0 +1,7 @@
+{
+  "name": "error-consent",
+  "scenario": "consent",
+  "expected_exit": 5,
+  "failures": [],
+  "request_count": 1
+}

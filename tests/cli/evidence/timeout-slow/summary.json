@@ -1,0 +1,7 @@
+{
+  "name": "timeout-slow",
+  "scenario": "slow",
+  "expected_exit": 10,
+  "failures": [],
+  "request_count": 1
+}

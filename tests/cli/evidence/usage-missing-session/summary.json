@@ -1,0 +1,7 @@
+{
+  "name": "usage-missing-session",
+  "scenario": "normal",
+  "expected_exit": 2,
+  "failures": [],
+  "request_count": 0
+}

@@ -1,0 +1,7 @@
+{
+  "name": "result-by-task-id",
+  "scenario": "normal",
+  "expected_exit": 0,
+  "failures": [],
+  "request_count": 1
+}
