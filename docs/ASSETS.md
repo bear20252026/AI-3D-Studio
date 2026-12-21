@@ -11,6 +11,7 @@
 | [references](../references/) | 20 张原始 JPG，共 19 份不同内容 | 按项目提供者指定的文件名保存，保留生成标识。两份 1797491131200 图片相同。未额外授予原画再许可 |
 | [output](../output/) 与 [work](../work/) | 4 个输出工程、17 个历史草稿、引导线、附属骨骼、服装数据、检测报告、预览和制作包 | 主工程内含 5 张裁剪参考图。角色的基础人体、原版运行时和游戏动态数据分别装载 |
 | [Soft Porcelain](../resources/Addons/skin/porcelain/) | 3 张 2048 × 2048 PNG | Humanoit，随附 [MIT 许可](../notices/Humanoit.txt)。霜翎主工程原先选择程序化皮肤 |
+| [Sora 05](../resources/Addons/faces/sora-05.face) 和 [Shadow Blonde](../resources/Addons/hairstyles/shadow-blonde.hair) | 脸型、发型及[配套预览](../resources/Addons/hairstyles/shadow-blonde.jpg)共 3 份原件 | Humanoit Content Library v1。使用前请阅读并同意适用条款，见[来源与镜像范围](../notices/Humanoit-Content.md) |
 | [面部骨骼图谱](../resources/Addons/anatomy/) | 经 Humanoit 转换的 atlas.json | BodyParts3D，© The Database Center for Life Science，[CC BY 4.0 署名、来源及变更记录](../notices/BodyParts3D.txt) |
 | [MediaPipe](../resources/MediaPipe/) | 人脸与姿态模型各一个，保持原始文件字节 | [模型来源和 Apache 2.0 许可](../notices/MediaPipe.txt) |
 | [Humanoit](https://github.com/azakhary/humanoit/tree/29ef3b4d429ff6211194d36fe369158e784d0e1c) | Git 子模块，原版代码及文档 | [上游许可范围](https://github.com/azakhary/humanoit/blob/29ef3b4d429ff6211194d36fe369158e784d0e1c/LICENSES.md)及 [MIT 文本](../notices/Humanoit.txt) |
@@ -25,7 +26,7 @@
 1. 使用带子模块的完整克隆。在仓库根目录执行下列 PowerShell 命令。
 2. 在原版编辑器中打开 **Settings → Integrations → Packages → Set up editor files**。按官方流程安装或连接本机 Companion，核对来源、阅读适用条款。只在接受条款后下载。
 3. 因为角色资源存放在本机，其他电脑要重复安装步骤。保留 Companion 的私有目录，不要复制到仓库。安装完成后重新打开编辑器，另开终端校验。
-4. **Sora 05** 和 **Shadow Blonde · Layered Waves** 是独立可选项，在同一页面的 Humanoit Content Library 获取。霜翎原型无需这两项。若缺少角色必需文件，应先完成原版安装。
+4. **Sora 05** 和 **Shadow Blonde · Layered Waves** 已在本仓库镜像，霜翎原型无需这两项。仓库中的原件和 Companion 已安装资源分别管理。原版编辑器仍可从 Humanoit Content Library 获取。Studio 的随包识别和首次确认流程见[开发规划](RESOURCE-PLAN.md)。
 
 ```powershell
 git submodule update --init --recursive
@@ -48,7 +49,6 @@ python scripts/verify.py --packages "$HOME\Humanoit\PrivateAssets\Companion\Pack
 | 项目 | 数量 | 清单标记和处理方式 |
 | --- | ---: | --- |
 | Epic 角色必需资源 | 15 | `companion`，通过原版安装器下载并转换。详见[随版本提供的条款](../notices/Unreal-Engine.txt)、[OpenRigLogic](../notices/OpenRigLogic.txt) 和[上游授权说明](https://github.com/azakhary/humanoit/blob/29ef3b4d429ff6211194d36fe369158e784d0e1c/public/licenses/index.html) |
-| Sora 05、Shadow Blonde | 3 | `companion`，包含发型预览。没有额外公开再分发授权，按需下载 |
 | Skin Detail 2K、Athletic | 9 + 1 | `optional-not-installed`，本次原型未安装。仅在取得对应授权文件后按固定版本的资源指南导入 |
 | 含角色底模的 GLB 与 Blender 导出 | 3 + 2 | `local-export`，保留报告和本机历史摘要，按下面的说明自行生成 |
 
@@ -73,6 +73,6 @@ blender --background --factory-startup --python-exit-code 1 --python tools/trans
 
 - `python scripts/verify.py` 离线核对发布快照、随附资源和主工程结构，不安装软件或访问网络。需要 Python 3.10 以上。原型重渲染可能会改写快照中的输出文件，建议在全新克隆中验证。
 - [SHA256SUMS.txt](../SHA256SUMS.txt) 包含仓库发布文件，排除清单本身和两个由 Git 固定提交号的子模块。运行 `git submodule status` 查看实际检出版本。
-- [resources/manifest.json](../resources/manifest.json) 记录 39 个资源或本机导出文件的路径、字节数、SHA-256、来源分组及分发方式。`included` 对应随附的 6 个文件。清单中相对资源路径来自上游目录结构。
-- `acceptedLegacy` 是该版本上游明列的兼容摘要。原型实际使用的 `Runtime/epic/form-v1.bin` 符合兼容条目，见 `verifiedLocalSha256`。检查器只接受清单所列版本。未装可选发型或脸型会提示，缺少角色必需项会返回失败。
+- [resources/manifest.json](../resources/manifest.json) 记录 39 个资源或本机导出文件的路径、字节数、SHA-256、来源分组及分发方式。`included` 对应仓库随附的 9 个文件。另见 [Epic 官方来源清单](../resources/epic-sources.json)。
+- `acceptedLegacy` 是该版本上游明列的兼容摘要。原型实际使用的 `Runtime/epic/form-v1.bin` 符合兼容条目，见 `verifiedLocalSha256`。检查器核对仓库的三份镜像原件。使用 `--packages` 时还核对 15 个本机角色必需文件，缺少必需项会返回失败。
 

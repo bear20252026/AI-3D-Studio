@@ -19,21 +19,33 @@
       "path": "Addons/faces/sora-05.face",
       "bytes": 1306021,
       "sha256": "43ad0aec4daa8a5bb8655b1cc8e6df6561bc16a2746bcfce24f2e5e8861145e9",
-      "distribution": "companion"
+      "distribution": "included",
+      "publisher": "Humanoit",
+      "version": 1,
+      "source": "https://humanoit.dev/library/43ad0aec4daa8a5bb8655b1cc8e6df6561bc16a2746bcfce24f2e5e8861145e9",
+      "notice": "notices/Humanoit-Content.md"
     },
     {
       "group": "shadow-blonde",
       "path": "Addons/hairstyles/shadow-blonde.hair",
       "bytes": 5553027,
       "sha256": "75b6fc139b2ba68e9350be9cf3f634e2060e8794e64d955b5c3f4d6e162667cb",
-      "distribution": "companion"
+      "distribution": "included",
+      "publisher": "Humanoit",
+      "version": 1,
+      "source": "https://humanoit.dev/library/75b6fc139b2ba68e9350be9cf3f634e2060e8794e64d955b5c3f4d6e162667cb",
+      "notice": "notices/Humanoit-Content.md"
     },
     {
       "group": "shadow-blonde",
       "path": "Addons/hairstyles/shadow-blonde.jpg",
       "bytes": 12118,
       "sha256": "aeb2c7ec4e64f7e3839fb65baaf67c0c2af4b7292be24e8d0325f488c9035761",
-      "distribution": "companion"
+      "distribution": "included",
+      "publisher": "Humanoit",
+      "version": 1,
+      "source": "https://humanoit.dev/library/aeb2c7ec4e64f7e3839fb65baaf67c0c2af4b7292be24e8d0325f488c9035761",
+      "notice": "notices/Humanoit-Content.md"
     },
     {
       "group": "porcelain",

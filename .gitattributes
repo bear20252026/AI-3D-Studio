@@ -3,6 +3,8 @@
 *.png binary
 *.jpg binary
 *.humanoit binary
+*.face binary
+*.hair binary
 *.bin binary
 *.f32 binary
 *.task binary

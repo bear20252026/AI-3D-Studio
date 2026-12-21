@@ -1,0 +1,557 @@
+{
+  "schemaVersion": 1,
+  "status": "planning-only",
+  "publisher": "Epic Games",
+  "engineVersion": "5.9",
+  "humanoit": "29ef3b4d429ff6211194d36fe369158e784d0e1c",
+  "revision": "6f69c116a96f7664f770d8b5cb6e05ca9cc33a09",
+  "sourceManifest": "https://github.com/UnrealEngine/UnrealEngine/blob/6f69c116a96f7664f770d8b5cb6e05ca9cc33a09/Engine/Build/Commit.gitdeps.xml",
+  "manifestSha256": "0f805bf7657f34d6b6ef2eb4c1b118b03413420ae754968ce562464944f9117e",
+  "upstream": {
+    "pins": "humanoit/services/character-pins.json",
+    "catalog": "humanoit/services/character-catalog.mjs",
+    "download": "humanoit/services/character-download.mjs",
+    "install": "humanoit/services/character-install.mjs",
+    "outputs": "humanoit/services/pack-files.json"
+  },
+  "terms": {
+    "name": "Unreal Engine End User License Agreement",
+    "date": "2026-12-10",
+    "path": "notices/Unreal-Engine.txt",
+    "sha256": "472b28a4d80838a14012ca470d49988fb6e133df8c021296b4a0aabf634f9d58",
+    "url": "https://www.unrealengine.com/eula/unrealengine"
+  },
+  "policy": {
+    "explicitUserConsentRequired": true,
+    "allowNetworkBeforeConsent": false,
+    "allowRedirects": false,
+    "allowArbitraryUrls": false,
+    "bundleRawFiles": false,
+    "reuseVerifiedFiles": true,
+    "preferredInstaller": "Humanoit Companion",
+    "notice": "本清单仅用于规划。用户明确同意适用条款并主动选择下载前，禁止请求资源、预取或探测下载链接。条款变更后重新确认。"
+  },
+  "totals": {
+    "archives": 21,
+    "compressedBytes": 145746981,
+    "inputs": 23,
+    "inputBytes": 209186309,
+    "standardOutputs": 15,
+    "standardOutputBytes": 104871011
+  },
+  "groups": {
+    "body": {
+      "inputs": [
+        "body_model.dna"
+      ],
+      "outputs": [
+        "Runtime/epic/form-v1.bin"
+      ],
+      "digest": "4d22cf6da0fc9d750d3442f17faeabfcc224112e637f4aa19dbc765aadc86acc"
+    },
+    "head": {
+      "inputs": [
+        "body_model.dna",
+        "SKM_Face.dna",
+        "asset_generation.binary",
+        "bounds_config.json",
+        "eyelashes_variants.binary",
+        "face_landmarks.json",
+        "hf_variants.binary",
+        "landmarks_config.json",
+        "masks_face.json",
+        "geo_and_bindpose.pca",
+        "symmetry.json"
+      ],
+      "outputs": [
+        "Runtime/head/model-v1.bin"
+      ],
+      "digest": "6395bc29752faf17d07647008e53eb4f16dc635bf6afeb3cf454fb03409b1788"
+    },
+    "rig": {
+      "inputs": [
+        "body_model.dna",
+        "skin_model.binary",
+        "bodies_mask.json",
+        "region_landmarks.json",
+        "pipeline_presets.json",
+        "pipeline_presets.masks.bin",
+        "masks_face.json",
+        "face_landmarks.json",
+        "geo_and_bindpose.pca",
+        "SKM_Face.dna",
+        "PA_MetaHuman_ARKit_Mapping.uasset"
+      ],
+      "outputs": [
+        "Runtime/posing/skin-v1.bin",
+        "Runtime/head/conform-v1.bin",
+        "Runtime/epic/custom-masks.bin",
+        "Runtime/presets/regions-v1.bin",
+        "Tables/conform/custom/presets.js",
+        "Tables/conform/custom/curves.js",
+        "Tables/rig/mapping.json"
+      ],
+      "digest": "202ebf02bd5caf728fb9c764e3c3bc8cdbc29f4f52009cdefba0adada7b7e7af"
+    },
+    "dna": {
+      "inputs": [
+        "bodies_mask.json",
+        "body_joint_mapping.json",
+        "body_model.dna",
+        "combined_lod_generation.binary",
+        "rbf_model.binary",
+        "asset_generation.binary",
+        "face_lod_generation.binary",
+        "SKM_Body.dna",
+        "SKM_Face.dna",
+        "body_head_combined.dna"
+      ],
+      "outputs": [
+        "Runtime/dna/assembly-v1.bin",
+        "Runtime/dna/face-v1.bin",
+        "Runtime/epic/state-lods.bin",
+        "Tables/posing/solver-data.js"
+      ],
+      "digest": "cb7c35340029cfcf4fe42cdb8105bbed3b468a2282bcba96751f3c8005d17269"
+    },
+    "maps": {
+      "inputs": [],
+      "outputs": [
+        "Runtime/studio/epic.ao",
+        "Runtime/studio/epic.skin"
+      ],
+      "digest": "a21eda1d2c67dc640713b6241f929d2d77b84dc5de1b66fdd1e6bb96a28e0671"
+    }
+  },
+  "archives": [
+    {
+      "pack": "a84d72e4d8316775c1ee851d8e0263ccff66f1a3",
+      "remote": "UnrealEngine-53723814",
+      "url": "https://cdn.unrealengine.com/dependencies/UnrealEngine-53723814/a84d72e4d8316775c1ee851d8e0263ccff66f1a3",
+      "compressedBytes": 40782164,
+      "expandedBytes": 65123079,
+      "inputs": [
+        {
+          "name": "body_model.dna",
+          "path": "Engine/Plugins/MetaHuman/MetaHumanCharacter/Content/Body/IdentityTemplate/body_model.dna",
+          "offset": 8,
+          "bytes": 65123071,
+          "sha256": "a3e2041d6b3f283de63a81a0473788213cdf1074090c51e88dd7ba56c33e4803",
+          "groups": [
+            "body",
+            "head",
+            "rig",
+            "dna"
+          ]
+        }
+      ]
+    },
+    {
+      "pack": "e489ecea513642fc59c00204abbbec162e06e737",
+      "remote": "UnrealEngine-41865666",
+      "url": "https://cdn.unrealengine.com/dependencies/UnrealEngine-41865666/e489ecea513642fc59c00204abbbec162e06e737",
+      "compressedBytes": 6603777,
+      "expandedBytes": 11200331,
+      "inputs": [
+        {
+          "name": "SKM_Face.dna",
+          "path": "Engine/Plugins/MetaHuman/MetaHumanCoreTechLib/Content/ArchetypeDNA/SKM_Face.dna",
+          "offset": 8,
+          "bytes": 11200323,
+          "sha256": "9c4f1ded0eeb836e10d4735cab106a4be78117c408e0905de132a633d4d8d773",
+          "groups": [
+            "head",
+            "rig",
+            "dna"
+          ]
+        }
+      ]
+    },
+    {
+      "pack": "50c8f90dcd1592c3fb65c3da3e327b8875aaeed8",
+      "remote": "UnrealEngine-44036682",
+      "url": "https://cdn.unrealengine.com/dependencies/UnrealEngine-44036682/50c8f90dcd1592c3fb65c3da3e327b8875aaeed8",
+      "compressedBytes": 1355079,
+      "expandedBytes": 2901675,
+      "inputs": [
+        {
+          "name": "asset_generation.binary",
+          "path": "Engine/Plugins/MetaHuman/MetaHumanCharacter/Content/Face/IdentityTemplate/asset_generation.binary",
+          "offset": 8,
+          "bytes": 2901667,
+          "sha256": "ff07f781d489d876ec850ed6cd6c81eb12eaac94d1af54f23fb48fed112d21a5",
+          "groups": [
+            "head",
+            "dna"
+          ]
+        }
+      ]
+    },
+    {
+      "pack": "94dac28245cf032d74a4b18361e4d39132fbd47f",
+      "remote": "UnrealEngine-41952026",
+      "url": "https://cdn.unrealengine.com/dependencies/UnrealEngine-41952026/94dac28245cf032d74a4b18361e4d39132fbd47f",
+      "compressedBytes": 2639,
+      "expandedBytes": 5357,
+      "inputs": [
+        {
+          "name": "bounds_config.json",
+          "path": "Engine/Plugins/MetaHuman/MetaHumanCharacter/Content/Face/IdentityTemplate/bounds_config.json",
+          "offset": 8,
+          "bytes": 5349,
+          "sha256": "bd300b0f459500c0afc1f13b417b1d505258d727b411e025c99d860811f5e5ba",
+          "groups": [
+            "head"
+          ]
+        }
+      ]
+    },
+    {
+      "pack": "ab90110000642956ab66d5f225d04b3db5d322cd",
+      "remote": "UnrealEngine-40785305",
+      "url": "https://cdn.unrealengine.com/dependencies/UnrealEngine-40785305/ab90110000642956ab66d5f225d04b3db5d322cd",
+      "compressedBytes": 346739,
+      "expandedBytes": 2097107,
+      "inputs": [
+        {
+          "name": "eyelashes_variants.binary",
+          "path": "Engine/Plugins/MetaHuman/MetaHumanCharacter/Content/Face/IdentityTemplate/eyelashes_variants.binary",
+          "offset": 8,
+          "bytes": 1214936,
+          "sha256": "06ec968ccc8f7f9abdf9f97054b67c2ae7737d19dbd01af48066b3084f993102",
+          "groups": [
+            "head"
+          ]
+        }
+      ]
+    },
+    {
+      "pack": "96b06dd3febeedec7d594e908cd1f31b28c5f804",
+      "remote": "UnrealEngine-51622370",
+      "url": "https://cdn.unrealengine.com/dependencies/UnrealEngine-51622370/96b06dd3febeedec7d594e908cd1f31b28c5f804",
+      "compressedBytes": 10819,
+      "expandedBytes": 46689,
+      "inputs": [
+        {
+          "name": "face_landmarks.json",
+          "path": "Engine/Plugins/MetaHuman/MetaHumanCharacter/Content/Face/IdentityTemplate/face_landmarks.json",
+          "offset": 3434,
+          "bytes": 43255,
+          "sha256": "48c96a8a507c579f82c86d980ed40d41a825f2bbcb2f4ff455aa842cc3931f8a",
+          "groups": [
+            "head",
+            "rig"
+          ]
+        }
+      ]
+    },
+    {
+      "pack": "4ef67909d6c4f896fdebe61089df2b19fdf70acd",
+      "remote": "UnrealEngine-41450668",
+      "url": "https://cdn.unrealengine.com/dependencies/UnrealEngine-41450668/4ef67909d6c4f896fdebe61089df2b19fdf70acd",
+      "compressedBytes": 23503710,
+      "expandedBytes": 31829085,
+      "inputs": [
+        {
+          "name": "hf_variants.binary",
+          "path": "Engine/Plugins/MetaHuman/MetaHumanCharacter/Content/Face/IdentityTemplate/hf_variants.binary",
+          "offset": 8,
+          "bytes": 31829077,
+          "sha256": "e09f60096a84dbaa20409aa78e73e4f55859829b6d3d3c02c1f8e2f9119a17c0",
+          "groups": [
+            "head"
+          ]
+        }
+      ]
+    },
+    {
+      "pack": "9353113fbf11c15b63afb4856a6bf6c3934dba22",
+      "remote": "UnrealEngine-40785305",
+      "url": "https://cdn.unrealengine.com/dependencies/UnrealEngine-40785305/9353113fbf11c15b63afb4856a6bf6c3934dba22",
+      "compressedBytes": 994671,
+      "expandedBytes": 2097123,
+      "inputs": [
+        {
+          "name": "landmarks_config.json",
+          "path": "Engine/Plugins/MetaHuman/MetaHumanCharacter/Content/Face/IdentityTemplate/landmarks_config.json",
+          "offset": 1785873,
+          "bytes": 7874,
+          "sha256": "3eea61e5b0b01aa38c41b83e323ccb43d729628fd7611f9d138bc01e25a9de47",
+          "groups": [
+            "head"
+          ]
+        },
+        {
+          "name": "symmetry.json",
+          "path": "Engine/Plugins/MetaHuman/MetaHumanCharacter/Content/Face/IdentityTemplate/symmetry.json",
+          "offset": 1880599,
+          "bytes": 185376,
+          "sha256": "58b76d67ed68187f00adced417e7ca449cee665b1c8977b3bd49e9bbbcde5883",
+          "groups": [
+            "head"
+          ]
+        }
+      ]
+    },
+    {
+      "pack": "cfd8914a58c9a8def75f3d13fe927e51c0fbd3ae",
+      "remote": "UnrealEngine-40785305",
+      "url": "https://cdn.unrealengine.com/dependencies/UnrealEngine-40785305/cfd8914a58c9a8def75f3d13fe927e51c0fbd3ae",
+      "compressedBytes": 790003,
+      "expandedBytes": 2097127,
+      "inputs": [
+        {
+          "name": "masks_face.json",
+          "path": "Engine/Plugins/MetaHuman/MetaHumanCharacter/Content/Face/IdentityTemplate/masks_face.json",
+          "offset": 8,
+          "bytes": 1326546,
+          "sha256": "e378f4e958715f38229211b30beaae9f340d7699de2a7d7ae0cafc2ba2c2eaae",
+          "groups": [
+            "head",
+            "rig"
+          ]
+        }
+      ]
+    },
+    {
+      "pack": "a856a1ac6195f2bb746130b163c49066a28ab535",
+      "remote": "UnrealEngine-41450668",
+      "url": "https://cdn.unrealengine.com/dependencies/UnrealEngine-41450668/a856a1ac6195f2bb746130b163c49066a28ab535",
+      "compressedBytes": 37708183,
+      "expandedBytes": 40811865,
+      "inputs": [
+        {
+          "name": "geo_and_bindpose.pca",
+          "path": "Engine/Plugins/MetaHuman/MetaHumanCharacter/Content/Face/IdentityTemplate/rig_calibration_models/geo_and_bindpose.pca",
+          "offset": 8,
+          "bytes": 40811857,
+          "sha256": "e6ab11ccd00be644d51b5234bebcb6fa62cdb34e5b6b91925c66a63db3c3ed2e",
+          "groups": [
+            "head",
+            "rig"
+          ]
+        }
+      ]
+    },
+    {
+      "pack": "6ec77b7896c58ffea0aecc0bdb7bf498d1e91811",
+      "remote": "UnrealEngine-45527033",
+      "url": "https://cdn.unrealengine.com/dependencies/UnrealEngine-45527033/6ec77b7896c58ffea0aecc0bdb7bf498d1e91811",
+      "compressedBytes": 20672144,
+      "expandedBytes": 27795905,
+      "inputs": [
+        {
+          "name": "skin_model.binary",
+          "path": "Engine/Plugins/MetaHuman/MetaHumanCharacter/Content/Body/IdentityTemplate/skin_model.binary",
+          "offset": 8,
+          "bytes": 27795897,
+          "sha256": "ac071f4799ecdcb2ee940ba62ba258af7d5c86f7f62d471cecbe525daa91d459",
+          "groups": [
+            "rig"
+          ]
+        }
+      ]
+    },
+    {
+      "pack": "189c76e0d128603dcb59ed0fb9fd7f4ef703599d",
+      "remote": "UnrealEngine-41573660",
+      "url": "https://cdn.unrealengine.com/dependencies/UnrealEngine-41573660/189c76e0d128603dcb59ed0fb9fd7f4ef703599d",
+      "compressedBytes": 77148,
+      "expandedBytes": 297799,
+      "inputs": [
+        {
+          "name": "bodies_mask.json",
+          "path": "Engine/Plugins/MetaHuman/MetaHumanCharacter/Content/Body/IdentityTemplate/bodies_mask.json",
+          "offset": 8,
+          "bytes": 297791,
+          "sha256": "9c48b61d4284ad112a8db6fbe0072aff4772144de2c57c19594fc60b2b55b3ee",
+          "groups": [
+            "rig",
+            "dna"
+          ]
+        }
+      ]
+    },
+    {
+      "pack": "2802a2e3000821ae6f9401f3431301430c91a249",
+      "remote": "UnrealEngine-52252276",
+      "url": "https://cdn.unrealengine.com/dependencies/UnrealEngine-52252276/2802a2e3000821ae6f9401f3431301430c91a249",
+      "compressedBytes": 351,
+      "expandedBytes": 2054,
+      "inputs": [
+        {
+          "name": "region_landmarks.json",
+          "path": "Engine/Plugins/MetaHuman/MetaHumanCharacter/Content/Body/IdentityTemplate/region_landmarks.json",
+          "offset": 8,
+          "bytes": 2046,
+          "sha256": "1dcbb0a4e0a69179331a8bed088052a2b0fbfd122c6c90d9bdb3593aec24ac69",
+          "groups": [
+            "rig"
+          ]
+        }
+      ]
+    },
+    {
+      "pack": "2fe053676444fb1fed2c0279c57833b964950bcc",
+      "remote": "UnrealEngine-53918186",
+      "url": "https://cdn.unrealengine.com/dependencies/UnrealEngine-53918186/2fe053676444fb1fed2c0279c57833b964950bcc",
+      "compressedBytes": 29405,
+      "expandedBytes": 1345178,
+      "inputs": [
+        {
+          "name": "pipeline_presets.json",
+          "path": "Engine/Plugins/MetaHuman/MetaHumanCharacter/Content/Body/IdentityTemplate/pipeline_presets.json",
+          "offset": 8,
+          "bytes": 39133,
+          "sha256": "fd8525a65dca06b88e3a410487c99c317c1584af7ab476f13611622e1e5cc066",
+          "groups": [
+            "rig"
+          ]
+        },
+        {
+          "name": "pipeline_presets.masks.bin",
+          "path": "Engine/Plugins/MetaHuman/MetaHumanCharacter/Content/Body/IdentityTemplate/pipeline_presets.masks.bin",
+          "offset": 39141,
+          "bytes": 1306037,
+          "sha256": "ada7d16302092011ba98426fee5a5f412e7d51b0423af68a8511a62481962fbf",
+          "groups": [
+            "rig"
+          ]
+        }
+      ]
+    },
+    {
+      "pack": "fb2bae698346043b9f2163d1b48177a9b7a9d773",
+      "remote": "UnrealEngine-42424245",
+      "url": "https://cdn.unrealengine.com/dependencies/UnrealEngine-42424245/fb2bae698346043b9f2163d1b48177a9b7a9d773",
+      "compressedBytes": 217697,
+      "expandedBytes": 2096909,
+      "inputs": [
+        {
+          "name": "PA_MetaHuman_ARKit_Mapping.uasset",
+          "path": "Engine/Plugins/MetaHuman/MetaHumanCharacter/Content/Face/ARKit/PA_MetaHuman_ARKit_Mapping.uasset",
+          "offset": 1167456,
+          "bytes": 929453,
+          "sha256": "5840268bfce514298624c360669f6fc3f2fa0513162a86b9b0b9718ec59c6835",
+          "groups": [
+            "rig"
+          ]
+        }
+      ]
+    },
+    {
+      "pack": "3a204bf55f4c5e88e3f44c233db44742ad57c8da",
+      "remote": "UnrealEngine-40785305",
+      "url": "https://cdn.unrealengine.com/dependencies/UnrealEngine-40785305/3a204bf55f4c5e88e3f44c233db44742ad57c8da",
+      "compressedBytes": 357940,
+      "expandedBytes": 2097148,
+      "inputs": [
+        {
+          "name": "body_joint_mapping.json",
+          "path": "Engine/Plugins/MetaHuman/MetaHumanCharacter/Content/Body/IdentityTemplate/body_joint_mapping.json",
+          "offset": 1446429,
+          "bytes": 57690,
+          "sha256": "af6e8b8a7c60aaad810ad198afb6b1857d966b68e829cd59a37b3ce2990b67d7",
+          "groups": [
+            "dna"
+          ]
+        }
+      ]
+    },
+    {
+      "pack": "443edeee1f6d3cfb0ffba144187dd6540dfe2446",
+      "remote": "UnrealEngine-40785305",
+      "url": "https://cdn.unrealengine.com/dependencies/UnrealEngine-40785305/443edeee1f6d3cfb0ffba144187dd6540dfe2446",
+      "compressedBytes": 1833697,
+      "expandedBytes": 4211144,
+      "inputs": [
+        {
+          "name": "combined_lod_generation.binary",
+          "path": "Engine/Plugins/MetaHuman/MetaHumanCharacter/Content/Body/IdentityTemplate/combined_lod_generation.binary",
+          "offset": 8,
+          "bytes": 4211136,
+          "sha256": "c60984c6fdc500894137fa44b0a0c48ed1ae90228e2d37f4e672a4a3ca5cbe0a",
+          "groups": [
+            "dna"
+          ]
+        }
+      ]
+    },
+    {
+      "pack": "2c7013bce17f20cc624072d93358294956faf20d",
+      "remote": "UnrealEngine-45527033",
+      "url": "https://cdn.unrealengine.com/dependencies/UnrealEngine-45527033/2c7013bce17f20cc624072d93358294956faf20d",
+      "compressedBytes": 557945,
+      "expandedBytes": 676813,
+      "inputs": [
+        {
+          "name": "rbf_model.binary",
+          "path": "Engine/Plugins/MetaHuman/MetaHumanCharacter/Content/Body/IdentityTemplate/rbf_model.binary",
+          "offset": 8,
+          "bytes": 676805,
+          "sha256": "05ecc729e6c3f32084180fa44c8788314df113e73a814fe4d1504fa3846babf3",
+          "groups": [
+            "dna"
+          ]
+        }
+      ]
+    },
+    {
+      "pack": "2af9835af2c3c02acc1ac5daeffa7d46031b66fb",
+      "remote": "UnrealEngine-40785305",
+      "url": "https://cdn.unrealengine.com/dependencies/UnrealEngine-40785305/2af9835af2c3c02acc1ac5daeffa7d46031b66fb",
+      "compressedBytes": 3565867,
+      "expandedBytes": 8305770,
+      "inputs": [
+        {
+          "name": "face_lod_generation.binary",
+          "path": "Engine/Plugins/MetaHuman/MetaHumanCharacter/Content/Face/IdentityTemplate/face_lod_generation.binary",
+          "offset": 8,
+          "bytes": 8305762,
+          "sha256": "30f22e9037474345030c60f58a4b9dac9bb26f8b4d7e4f019349b0258a30ee58",
+          "groups": [
+            "dna"
+          ]
+        }
+      ]
+    },
+    {
+      "pack": "ebd7857a9505f76f81c728e1f0bc5b73b5766032",
+      "remote": "UnrealEngine-42428440",
+      "url": "https://cdn.unrealengine.com/dependencies/UnrealEngine-42428440/ebd7857a9505f76f81c728e1f0bc5b73b5766032",
+      "compressedBytes": 2499278,
+      "expandedBytes": 4192488,
+      "inputs": [
+        {
+          "name": "SKM_Body.dna",
+          "path": "Engine/Plugins/MetaHuman/MetaHumanCoreTechLib/Content/ArchetypeDNA/SKM_Body.dna",
+          "offset": 8,
+          "bytes": 4192480,
+          "sha256": "3aa0a207939d214f463ceb5de08dc6134fe34925dcf5b8fdf0d0e703da235bff",
+          "groups": [
+            "dna"
+          ]
+        }
+      ]
+    },
+    {
+      "pack": "2dd2626deed201dbda9bb0498cbc9ee0f93b941a",
+      "remote": "UnrealEngine-42428440",
+      "url": "https://cdn.unrealengine.com/dependencies/UnrealEngine-42428440/2dd2626deed201dbda9bb0498cbc9ee0f93b941a",
+      "compressedBytes": 3837725,
+      "expandedBytes": 6722756,
+      "inputs": [
+        {
+          "name": "body_head_combined.dna",
+          "path": "Engine/Plugins/MetaHuman/MetaHumanCoreTechLib/Content/ArchetypeDNA/body_head_combined.dna",
+          "offset": 8,
+          "bytes": 6722748,
+          "sha256": "5949f3e9b0891462d911a9d0ef71e96ff70af57c2562b5bbd8a7625c3a02b157",
+          "groups": [
+            "dna"
+          ]
+        }
+      ]
+    }
+  ]
+}

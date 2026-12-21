@@ -4,6 +4,10 @@
 
 [技术方案与里程碑](docs/PLAN.md) · [制作教程](制作教程.md) · [资源获取和校验](docs/ASSETS.md) · [游戏操作](云上花庭-使用与开发.md) · [主工程](output/Lilia-Contact.humanoit)
 
+> **可选资源镜像 · 原始发布方 Humanoit**　[Sora 05 脸型](resources/Addons/faces/sora-05.face) · [Shadow Blonde 发型](resources/Addons/hairstyles/shadow-blonde.hair) · [发型预览](resources/Addons/hairstyles/shadow-blonde.jpg)
+>
+> 这三份原始文件由 Humanoit 发布，适用独立内容条款。请在使用前阅读并同意[来源与许可说明](notices/Humanoit-Content.md)中的适用条款。Epic 人体资源需单独获取。[首次启动与用户确认方案](docs/RESOURCE-PLAN.md)处于规划阶段。
+
 ![霜翎在云上花庭中的原版动漫面部和翅膀](output/Garden-check/portrait.png)
 
 | 正面与服装 | 翅膀和龙尾 | 游戏动作 |
@@ -70,7 +74,7 @@ python -m pip install -r vendor/ThreadFit/ThreadFit/requirements.txt
 
 ## 资源与许可
 
-按文件来源分别管理许可，详见[资源与授权](docs/ASSETS.md)、[声明原文](notices/)和[资源清单](resources/manifest.json)。可随附资源包括 Soft Porcelain 三张皮肤图、BodyParts3D 面部图谱和 MediaPipe 两个模型。Epic 角色底包、Sora 05、Shadow Blonde 与含完整底模的 GLB、Blender 导出文件需按说明在本机获取或生成。
+按文件来源分别管理许可，详见[资源与授权](docs/ASSETS.md)、[声明原文](notices/)和[资源清单](resources/manifest.json)。除上述三份镜像外，仓库还含 Soft Porcelain 三张皮肤图、BodyParts3D 面部图谱和 MediaPipe 两个模型。[Epic 官方资源地址清单](resources/epic-sources.json)只含来源及核验信息，人体底包和包含底模的 GLB、Blender 导出文件保留在本机。
 
 [发布文件 SHA-256](SHA256SUMS.txt) · [上游 Humanoit](https://github.com/azakhary/humanoit/tree/29ef3b4d429ff6211194d36fe369158e784d0e1c) · [上游 ThreadFit](https://github.com/ycwdjb599-hub/ThreadFit/tree/86bfe66fdc68c14f5b1c242f3240ece11d40c523)
 
