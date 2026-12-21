@@ -4,9 +4,9 @@
 
 [技术方案与里程碑](docs/PLAN.md) · [制作教程](制作教程.md) · [资源获取和校验](docs/ASSETS.md) · [游戏操作](云上花庭-使用与开发.md) · [主工程](output/Lilia-Contact.humanoit)
 
-**参与 Rust 开发**　[多 AI 任务表与分支分工](docs/TASKS.md) · [M1 常驻会话与验收](docs/M1-RUST.md) · [9 个开源项目的源码索引](docs/RESEARCH.md) · [GitHub Issues](https://github.com/bear20252026/AI-3D-Studio/issues)
+**参与 Rust 开发**　[多 AI 任务表与分支分工](docs/TASKS.md) · [M1 常驻会话与验收](docs/M1-RUST.md) · [OP Studio 与 Jian 评估](docs/OP-STUDIO.md) · [11 个开源项目的源码索引](docs/RESEARCH.md) · [GitHub Issues](https://github.com/bear20252026/AI-3D-Studio/issues)
 
-首轮可并行认领 [01 协议](https://github.com/bear20252026/AI-3D-Studio/issues/1)、[02 原型基线](https://github.com/bear20252026/AI-3D-Studio/issues/2)、[03 本机资源](https://github.com/bear20252026/AI-3D-Studio/issues/3) 和 [04 无头运行](https://github.com/bear20252026/AI-3D-Studio/issues/4)。第一轮集成要证明两个独立终端能操作同一个持续运动的霜翎场景，工程只加载一次。
+首轮有 6 项可并行。主线包括 [01 协议](https://github.com/bear20252026/AI-3D-Studio/issues/1)、[02 原型基线](https://github.com/bear20252026/AI-3D-Studio/issues/2)、[03 本机资源](https://github.com/bear20252026/AI-3D-Studio/issues/3) 和 [04 无头运行](https://github.com/bear20252026/AI-3D-Studio/issues/4)。另有两项独立实验，[10 OP Studio 模块解耦](https://github.com/bear20252026/AI-3D-Studio/issues/10) 和 [11 Jian 与 egui 对比](https://github.com/bear20252026/AI-3D-Studio/issues/11)。实验期间沿用原版 Humanoit 和 ThreadFit。第一轮集成要证明两个独立终端能操作同一个持续运动的霜翎场景，工程只加载一次。
 
 > **可选资源镜像 · 原始发布方 Humanoit**　[Sora 05 脸型](resources/Addons/faces/sora-05.face) · [Shadow Blonde 发型](resources/Addons/hairstyles/shadow-blonde.hair) · [发型预览](resources/Addons/hairstyles/shadow-blonde.jpg)
 >
