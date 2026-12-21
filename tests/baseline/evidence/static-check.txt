@@ -1,0 +1,29 @@
+M1-02 baseline static check
+============================================================
+platform : Linux-6.6.95.bck.4-rc6-amd64-x86_64-with-glibc2.35 (x86_64)
+python   : 3.12.11
+node     : 22.24.0 (/opt/nodejs/22/bin/node)
+packages : {'numpy': '1.26.4', 'PIL': '10.4.0'}
+local ~/Humanoit exists: False
+
+project  : output/Lilia-Contact.humanoit
+bytes    : 8000605
+sha256   : 4cd3e96b4fb3d62b1fb594d780a054740aa6598be720d965a37fbcd5d6e0a39a
+zip entries: 7  references: 5
+preset/renderStyle/animeFace/shade: anime/anime/True/studio
+wardrobe items: 24 (visible 24, hidden 0)
+
+A4 expectations (static check):
+  - render_style: expected=anime status=match observed=anime
+  - anime_face: expected=True status=match observed=True
+  - layers: expected=24 status=match observed=24
+  - extra_bones: expected=71 status=runtime_only
+  - body_vertices: expected=54412 status=runtime_only
+  - display_attachment_vertices: expected=225638 status=runtime_only
+  - cloth_control_points: expected=3290 status=runtime_only
+
+qa.json (historical release): 11 cases, pass=True
+  fps range: 3.8..25.1  all_finite=True
+  body=[54412] display=[160088, 219263, 225638] bones=[71] cloth=[0, 1080, 3290]
+
+published images checked: 20, mismatches=0

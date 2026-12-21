@@ -1,0 +1,202 @@
+{
+  "meta": {
+    "task": "M1-02 原型基线 — 记录霜翎原版画质、运动和性能基线",
+    "issue": "https://github.com/bear20252026/AI-3D-Studio/issues/2",
+    "branch": "m1/02-baseline",
+    "base_commit": "b68b447",
+    "base_commit_subject": "docs: 发布 Rust M1 策略、九项开源调研与多 AI 并行任务表",
+    "written_scope": "tests/baseline/** 仅此目录可写；game/ tools/ output/ resources/ 与子模块只读",
+    "provenance_legend": {
+      "this_run_static": "本次运行在仓库内只读核对得到的实测值",
+      "historical_release": "提交物中保存的历史发布记录（qa.json / summary.json / diagnose.json），本次未复跑，不得冒充本次实测",
+      "runtime_only": "只能在真实原版运行时从运行时读取，无法从提交的工程归档静态核对"
+    }
+  },
+
+  "submodules": {
+    "humanoit": {
+      "path": "humanoit",
+      "commit": "29ef3b4d429ff6211194d36fe369158e784d0e1c",
+      "url": "https://github.com/azakhary/humanoit.git",
+      "upstream_tree": "https://github.com/azakhary/humanoit/tree/29ef3b4d429ff6211194d36fe369158e784d0e1c",
+      "record_source": "git ls-tree HEAD humanoit；README.md 末尾上游链接",
+      "checked_out": false,
+      "note": "本环境子模块未初始化，humanoit/node_modules 不存在"
+    },
+    "threadfit": {
+      "path": "vendor/ThreadFit",
+      "commit": "86bfe66fdc68c14f5b1c242f3240ece11d40c523",
+      "url": "https://github.com/ycwdjb599-hub/ThreadFit.git",
+      "upstream_tree": "https://github.com/ycwdjb599-hub/ThreadFit/tree/86bfe66fdc68c14f5b1c242f3240ece11d40c523",
+      "record_source": "git ls-tree HEAD vendor/ThreadFit；README.md 末尾上游链接",
+      "checked_out": false
+    }
+  },
+
+  "input_project": {
+    "path": "output/Lilia-Contact.humanoit",
+    "provenance": "this_run_static",
+    "bytes": 8000605,
+    "sha256": "4cd3e96b4fb3d62b1fb594d780a054740aa6598be720d965a37fbcd5d6e0a39a",
+    "archive_format": "Zip (deflate)",
+    "zip_entries": 7,
+    "embedded_reference_images": 5,
+    "project_json": {
+      "version": 3,
+      "engine": "epic",
+      "preset": "anime",
+      "name": "霜翎 · Lilia 03",
+      "renderStyle": "anime",
+      "animeFace": true,
+      "shade": "studio",
+      "light": "nocturne"
+    },
+    "wardrobe": {
+      "items": 24,
+      "visible": 24,
+      "hidden": 0,
+      "note": "归档内为原始网格 positions/indices；运行时细分/蒙皮后的显示顶点数以真实运行时为准"
+    }
+  },
+
+  "a4_expectations": {
+    "description": "docs/M1-RUST.md A4：霜翎原装专用基准",
+    "fields": {
+      "anime_enabled": {
+        "expected": true,
+        "observed": true,
+        "status": "match",
+        "check": "project.json look.animeFace=true 且 look.renderStyle=anime、preset=anime、shade=studio",
+        "provenance": "this_run_static"
+      },
+      "layers": {
+        "expected": 24,
+        "observed": 24,
+        "status": "match",
+        "check": "wardrobe.json items 计数",
+        "provenance": "this_run_static"
+      },
+      "extra_bones": {
+        "expected": 71,
+        "status": "runtime_only",
+        "check": "运行时 a.chains 骨骼计数；历史 qa.json 记录 bones=71（chains 33/12/13/13）",
+        "provenance": "runtime_only"
+      },
+      "body_vertices": {
+        "expected": 54412,
+        "status": "runtime_only",
+        "check": "运行时人体几何体 position.count；依赖本机 Epic 授权底模，归档内不含",
+        "provenance": "runtime_only"
+      },
+      "display_attachment_vertices": {
+        "expected": 225638,
+        "status": "runtime_only",
+        "check": "运行时激活附件网格显示顶点合计；历史 qa.json 原装配装 display=225638（换装样例为 160088/219263）",
+        "provenance": "runtime_only"
+      },
+      "cloth_control_points": {
+        "expected": 3290,
+        "status": "runtime_only",
+        "check": "运行时布料控制点 count；历史 qa.json 原装配装 physics.count=3290（换装样例为 0/1080）",
+        "provenance": "runtime_only"
+      }
+    }
+  },
+
+  "runtime_requirements": {
+    "provenance": "来源为仓库文档，非本次实测环境",
+    "operating_system": "Windows x64（目标平台）；需要支持 AVX2 的 CPU、64 位 Python",
+    "node": {
+      "historical_record": "历史原型使用 Node.js 24（README.md §获取与运行）",
+      "local_probe": "本环境探测到 node v22.24.0（仅探测版本，未在此运行原版）",
+      "source": "README.md「2. 安装原版资源」"
+    },
+    "browser": {
+      "required": "硬件加速的 Chrome 或 Edge；软件 WebGL（SwiftShader/llvmpipe）被原版渲染器拒绝（game/load.mjs、tools/render.mjs 中的渲染器检测）",
+      "channel_env": "HUMANOIT_BROWSER=chrome|msedge，默认 chrome（tools/render.mjs）",
+      "source": "README.md「2. 安装原版资源」"
+    },
+    "python": {
+      "required": "Python 3.10 以上、NumPy；ThreadFit 原生库需 Visual Studio C++ x64 工具与 Windows SDK",
+      "requirements": "vendor/ThreadFit/ThreadFit/requirements.txt（子模块未初始化，本地缺失）",
+      "local_probe": "Python 3.12.11，numpy 1.26.4，Pillow 10.4.0（仅分析脚本依赖，不用于启动原版）",
+      "source": "README.md「3. 运行云上花庭」、docs/ASSETS.md"
+    },
+    "authorized_assets": {
+      "required": "Epic 人体底包与 Companion 资源需在用户本机按 docs/ASSETS.md / docs/RESOURCE-PLAN.md 安装并接受条款；仓库不含底模",
+      "env_vars": ["HUMANOIT_PACKAGES_ROOT", "HUMANOIT_EPIC_ROOT"],
+      "source": "docs/ASSETS.md §2、docs/RESOURCE-PLAN.md"
+    }
+  },
+
+  "historical_baseline": {
+    "provenance": "historical_release",
+    "warning": "以下数字来自提交的历史发布记录，本次 Linux 环境未复跑原版，不能作为本次实测结果引用。",
+    "cold_start": {
+      "source": "work/game/diagnose.json（历史单机采样，集成显卡）",
+      "milestones_seconds": [
+        {"t": 2.01, "msg": "读取原版人体与表情资源"},
+        {"t": 3.38, "msg": "载入原版材质与穿戴层"},
+        {"t": 4.51, "msg": "准备完整精度着色器"},
+        {"t": 103.43, "msg": "READY（ANGLE Intel D3D11）"},
+        {"t": 105.20, "msg": "GARDEN READY"}
+      ],
+      "note": "4.51s 着色器准备提示到 103.43s 渲染就绪相隔 98.92s；该间隔不能全部归因于着色器编译（docs/M1-RUST.md）。"
+    },
+    "motion_samples": {
+      "source": "output/Garden-check/qa.json（历史 Windows 发布运行）",
+      "cases": 11,
+      "pass": true,
+      "fps_range": [3.8, 25.1],
+      "body_vertices": [54412],
+      "display_vertices_by_outfit": {"original": 225638, "sport": 219263, "garden": 160088},
+      "extra_bones": [71],
+      "cloth_control_points_by_outfit": {"original": 3290, "garden": 1080, "sport": 0},
+      "all_mesh_finite": true,
+      "samples": [
+        {"tag": "idle", "fps": 23.2, "speed": 0, "y": 0, "z": 0, "ticks": 77, "contactSteps": 8, "cloth": 3290},
+        {"tag": "walk", "fps": 9.3, "speed": 1.30, "z": -1.555, "ticks": 154, "contactSteps": 18, "cloth": 3290},
+        {"tag": "run", "fps": 11.6, "speed": 3.388, "z": -7.204, "ticks": 238, "contactSteps": 25, "cloth": 3290},
+        {"tag": "jump", "fps": 12.4, "speed": 3.388, "y": 0.782, "z": -11.154, "ticks": 286, "contactSteps": 29, "cloth": 3290},
+        {"tag": "land", "fps": 24.2, "speed": 0, "y": 0, "z": -13.625, "ticks": 422, "contactSteps": 43, "cloth": 3290}
+      ]
+    },
+    "render_stats": {
+      "source": "work/game/diagnose.json",
+      "canvas_samples": [[2880, 1800], [1340, 830]],
+      "triangles": 724088,
+      "draw_calls": 181,
+      "fps_samples": [14.12, 15.84, 30.44, 18.11, 14.14, 13.11],
+      "note": "2880×1800 运动样本约 13 FPS（docs/PLAN.md §6）；集成显卡历史数据不能推导 Rust 版本必然达到 30 FPS。"
+    },
+    "contact_summary": {
+      "source": "output/Contact/summary.json",
+      "vertices": 225638,
+      "chains": [33, 12, 13, 13],
+      "frames": 211,
+      "fps": 30,
+      "median_ms": 96.035,
+      "max_step_ms": 39.196,
+      "worst_frame": 133,
+      "max_residual": 2.384185793236071e-06
+    }
+  },
+
+  "evidence_files": [
+    "tests/baseline/evidence/env-probe.json",
+    "tests/baseline/evidence/static-check.json",
+    "tests/baseline/evidence/static-check.txt",
+    "tests/baseline/evidence/run-blocked/blocked.json",
+    "tests/baseline/evidence/run-blocked/env.json",
+    "tests/baseline/evidence/run-blocked/collect.log",
+    "tests/baseline/evidence/run-blocked/baseline-summary.json",
+    "tests/baseline/evidence/run-blocked/baseline-summary.txt"
+  ],
+
+  "untested_this_run": [
+    "未在本机启动原版 Humanoit 游戏（缺 Epic 授权资产、缺 node_modules、无 Chrome/Edge 硬件浏览器）",
+    "未采集本次实测的同相机原版 PNG、冷启动阶段时间点、走跑跳位移/布料 ticks/接触 steps/腾空落地事件",
+    "未做同相机重复出图的像素波动范围测量",
+    "54,412 人体顶点、225,638 显示附件顶点、3,290 布料控制点、71 根附加骨骼未在本次运行时复核，仅与历史发布记录交叉核对"
+  ]
+}
