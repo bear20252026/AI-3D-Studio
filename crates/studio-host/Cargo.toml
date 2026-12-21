@@ -1,0 +1,10 @@
+[package]
+name = "studio-host"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+description = "studiod 常驻服务（M1-05 接管：进程管理、资源检查、任务队列、结果与日志）。当前仅为可构建骨架。"
+
+# 业务依赖（tokio / tracing / studio-protocol 等）由 M1-05 接入。
+[dependencies]
