@@ -4,16 +4,34 @@ version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
-description = "studiod 常驻服务（M1-05 接管：进程管理、资源检查、任务队列、结果与日志）。M1-03 交付只读资源检查、条款确认记录与可注入准备流程。"
+description = "studiod 常驻服务（M1-05：进程管理、资源检查、任务队列、结果与日志、观察订阅）。M1-03 交付只读资源检查、条款确认记录与可注入准备流程。"
 
 [dependencies]
 serde.workspace = true
 serde_json.workspace = true
 sha2.workspace = true
 studio-protocol = { path = "../studio-protocol" }
+tokio = { version = "1", features = [
+    "rt-multi-thread",
+    "net",
+    "process",
+    "io-util",
+    "sync",
+    "macros",
+    "time",
+    "signal",
+] }
+clap = { version = "4", features = ["derive"] }
+thiserror = "2"
+libc = "0.2"
 
 # M1-03 资源集成测试：测试源文件位于仓库 tests/assets/ 子目录，
 # Cargo 默认只发现包顶层 tests/ 目录，这里显式声明测试目标。
 [[test]]
 name = "assets"
 path = "../../tests/assets/assets.rs"
+
+# M1-05 host 集成测试（fixture worker 测试桩 + 真实 worker 阻塞证据）。
+[[test]]
+name = "host"
+path = "../../tests/host/host.rs"
