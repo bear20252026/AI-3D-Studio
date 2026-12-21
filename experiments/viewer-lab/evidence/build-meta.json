@@ -1,0 +1,88 @@
+{
+  "workspace_members": [
+    "eframe-viewer",
+    "jian-viewer"
+  ],
+  "resolved_package_count": 493,
+  "license_breakdown": {
+    "(MIT OR Apache-2.0) AND OFL-1.1 AND Ubuntu-font-1.0": 1,
+    "(MIT OR Apache-2.0) AND Unicode-3.0": 2,
+    "0BSD OR MIT OR Apache-2.0": 1,
+    "Apache-2.0": 15,
+    "Apache-2.0 AND MIT": 1,
+    "Apache-2.0 OR GPL-2.0-only": 1,
+    "Apache-2.0 OR MIT": 53,
+    "Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT": 4,
+    "Apache-2.0/MIT": 2,
+    "BSD-2-Clause": 1,
+    "BSD-2-Clause OR Apache-2.0 OR MIT": 2,
+    "BSD-3-Clause": 4,
+    "BSD-3-Clause OR Apache-2.0": 2,
+    "BSD-3-Clause OR MIT OR Apache-2.0": 2,
+    "BSL-1.0": 2,
+    "CC0-1.0": 1,
+    "ISC": 1,
+    "MIT": 108,
+    "MIT / Apache-2.0": 1,
+    "MIT OR Apache-2.0": 225,
+    "MIT OR Apache-2.0 OR LGPL-2.1-or-later": 1,
+    "MIT OR Apache-2.0 OR Zlib": 6,
+    "MIT OR Zlib OR Apache-2.0": 2,
+    "MIT/Apache-2.0": 13,
+    "Unicode-3.0": 22,
+    "Unlicense OR MIT": 5,
+    "Zlib": 4,
+    "Zlib OR Apache-2.0 OR MIT": 11
+  },
+  "target_dir_size_bytes": 8827881135,
+  "build_dev_elapsed": {
+    "eframe": "4m 23s (exit line present)",
+    "jian": "1m 14s (exit line present)"
+  },
+  "build_release_elapsed": {
+    "eframe": "3m 02s",
+    "jian": null
+  },
+  "note": "Dev (unoptimized + debuginfo) build elapsed. Release timing here is incremental (deps were cached from a prior interrupted run); a clean release wall-clock was not measured. Only the eframe release binary was built; jian release was not built in this environment. Offline window overhead experiment; not runtime framerate evidence.",
+  "bins": {
+    "eframe-viewer": {
+      "direct_dependencies": [
+        "eframe",
+        "egui",
+        "serde",
+        "serde_json"
+      ],
+      "direct_dependency_count": 4,
+      "debug_binary": {
+        "path": "target/debug/eframe-viewer",
+        "exists": true,
+        "size_bytes": 475377176
+      },
+      "release_binary": {
+        "path": "target/release/eframe-viewer",
+        "exists": true,
+        "size_bytes": 18973264
+      }
+    },
+    "jian-viewer": {
+      "direct_dependencies": [
+        "base64",
+        "jian-core",
+        "jian-host-desktop",
+        "jian-ops-schema",
+        "serde_json"
+      ],
+      "direct_dependency_count": 5,
+      "debug_binary": {
+        "path": "target/debug/jian-viewer",
+        "exists": true,
+        "size_bytes": 434926408
+      },
+      "release_binary": {
+        "path": "target/release/jian-viewer",
+        "exists": false,
+        "size_bytes": null
+      }
+    }
+  }
+}

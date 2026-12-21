@@ -1,0 +1,26 @@
+# M1-11 viewer-lab · 独立 Cargo 工作区（Issue #11）
+#
+# 本工作区与主仓库根 Cargo.toml / Cargo.lock 完全隔离：
+#   - 成员仅为 viewers/eframe-viewer、viewers/jian-viewer
+#   - 独立锁文件：本目录 Cargo.lock
+#   - 独立 target：本目录 target/（不写主工作区）
+# 上游 Jian / casement 源码不复制进仓库；jian-viewer 以 path 依赖本机
+# refs/op-studio 下固定提交的 vendor/jian、vendor/casement（见报告）。
+
+[workspace]
+resolver = "2"
+members = [
+    "viewers/eframe-viewer",
+    "viewers/jian-viewer",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+strip = true
+codegen-units = 1

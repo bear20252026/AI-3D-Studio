@@ -1,0 +1,51 @@
+# jian-viewer 首次 dev 构建的真实编译器错误（已修正，保留备查）
+
+环境：rustc 1.100.1，CARGO_BUILD_JOBS=1，`cargo build -p jian-viewer`。
+两处均为本实验胶水代码（viewers/jian-viewer/src/main.rs）的所有权/移动错误，
+不是上游 Jian 缺 API、缺 OP 工作区或缺系统库。修正方式：在把 Arc / Option<PathBuf>
+移入闭包前先 clone，分别交给 frame hook 与 shutdown hook。
+
+## 错误 1 · E0382 `Arc` 未实现 Copy
+
+```
+error[E0382]: the type `Arc` does not implement `Copy`
+  --> viewers/jian-viewer/src/main.rs:205:24
+    |
+174 |         let metrics = metrics.clone();
+    |             ------- this move could be avoided by cloning the original `Arc`, which is inexpensive
+...
+189 |         .with_frame_hook(Box::new(move |_rt: &mut Runtime| {
+    |                                   ------------------------ value moved into closure here
+190 |             let now = Instant::now();
+191 |             let mut m = metrics.lock().unwrap();
+    |                         ------- variable moved due to use in closure
+...
+205 |         let metrics2 = metrics.clone();
+    |                        ^^^^^^^ value borrowed here after move
+    |
+    = note: consider using `Arc::clone`
+help: consider cloning the value before moving it into the closure
+```
+
+## 错误 2 · E0382 借用已移动的 `metrics_path`
+
+```
+error[E0382]: borrow of moved value: `metrics_path`
+  --> viewers/jian-viewer/src/main.rs:216:31
+    |
+154 |     let metrics_path = parse_flag(&args, "--metrics").map(PathBuf::from);
+    |         ------------ move occurs because `metrics_path` has type `Option<PathBuf>`, which does not implement the `Copy` trait
+...
+206 |         host = host.with_shutdown_hook(Box::new(move |_rt: &mut Runtime| {
+    |                                                 ------------------------ value moved into closure here
+207 |             let m = metrics2.lock().unwrap();
+208 |             dump_metrics(&m, started, &metrics_path, "jian");
+    |                                        ------------ variable moved due to use in closure
+...
+216 |     dump_metrics(&m, started, &metrics_path, "jian");
+    |                               ^^^^^^^^^^^^^ value borrowed here after move
+    |
+help: consider cloning the value before moving it into the closure
+```
+
+修正后：`Finished dev profile ... in 1m 14s`（依赖已缓存后的增量），EXIT=0。

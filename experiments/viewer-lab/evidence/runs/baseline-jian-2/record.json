@@ -1,0 +1,352 @@
+{
+  "viewer": "jian",
+  "tag": "baseline",
+  "run": 2,
+  "profile": "debug",
+  "cmd": [
+    "/home/user/Doubao/chats/38413064163954213/studio-11/experiments/viewer-lab/target/debug/jian-viewer",
+    "--shared",
+    "/home/user/Doubao/chats/38413064163954213/studio-11/experiments/viewer-lab/shared",
+    "--metrics",
+    "/home/user/Doubao/chats/38413064163954213/studio-11/experiments/viewer-lab/evidence/runs/baseline-jian-2/metrics.json",
+    "--duration",
+    "5.0",
+    "--slow",
+    "0"
+  ],
+  "exit_code": -15,
+  "wall_s": 7.041,
+  "window_found_ms": 202.67639799931203,
+  "clicked": false,
+  "peak_rss_kib": 270012,
+  "peak_cpu_pct_one_core": 89.9,
+  "samples": [
+    {
+      "t": 0.418,
+      "cpu_pct": 83.5,
+      "rss_kib": 147596
+    },
+    {
+      "t": 0.619,
+      "cpu_pct": 89.9,
+      "rss_kib": 171476
+    },
+    {
+      "t": 0.819,
+      "cpu_pct": 54.9,
+      "rss_kib": 228080
+    },
+    {
+      "t": 1.019,
+      "cpu_pct": 44.9,
+      "rss_kib": 237040
+    },
+    {
+      "t": 1.219,
+      "cpu_pct": 54.9,
+      "rss_kib": 248920
+    },
+    {
+      "t": 1.42,
+      "cpu_pct": 59.9,
+      "rss_kib": 226140
+    },
+    {
+      "t": 1.62,
+      "cpu_pct": 44.9,
+      "rss_kib": 241884
+    },
+    {
+      "t": 1.82,
+      "cpu_pct": 49.9,
+      "rss_kib": 248260
+    },
+    {
+      "t": 2.021,
+      "cpu_pct": 30.0,
+      "rss_kib": 264644
+    },
+    {
+      "t": 2.405,
+      "cpu_pct": 23.4,
+      "rss_kib": 264596
+    },
+    {
+      "t": 2.605,
+      "cpu_pct": 30.0,
+      "rss_kib": 234628
+    },
+    {
+      "t": 2.805,
+      "cpu_pct": 30.0,
+      "rss_kib": 246660
+    },
+    {
+      "t": 3.006,
+      "cpu_pct": 30.0,
+      "rss_kib": 246660
+    },
+    {
+      "t": 3.206,
+      "cpu_pct": 44.9,
+      "rss_kib": 253768
+    },
+    {
+      "t": 3.409,
+      "cpu_pct": 44.4,
+      "rss_kib": 187808
+    },
+    {
+      "t": 3.609,
+      "cpu_pct": 44.9,
+      "rss_kib": 236832
+    },
+    {
+      "t": 3.809,
+      "cpu_pct": 49.9,
+      "rss_kib": 253216
+    },
+    {
+      "t": 4.01,
+      "cpu_pct": 20.0,
+      "rss_kib": 237084
+    },
+    {
+      "t": 4.21,
+      "cpu_pct": 19.9,
+      "rss_kib": 204448
+    },
+    {
+      "t": 4.411,
+      "cpu_pct": 25.0,
+      "rss_kib": 237072
+    },
+    {
+      "t": 4.611,
+      "cpu_pct": 20.0,
+      "rss_kib": 220688
+    },
+    {
+      "t": 4.811,
+      "cpu_pct": 25.0,
+      "rss_kib": 237072
+    },
+    {
+      "t": 5.011,
+      "cpu_pct": 20.0,
+      "rss_kib": 253456
+    },
+    {
+      "t": 5.212,
+      "cpu_pct": 15.0,
+      "rss_kib": 257680
+    },
+    {
+      "t": 5.412,
+      "cpu_pct": 15.0,
+      "rss_kib": 257724
+    },
+    {
+      "t": 5.612,
+      "cpu_pct": 10.0,
+      "rss_kib": 257724
+    },
+    {
+      "t": 5.812,
+      "cpu_pct": 20.0,
+      "rss_kib": 257724
+    },
+    {
+      "t": 6.013,
+      "cpu_pct": 10.0,
+      "rss_kib": 257724
+    },
+    {
+      "t": 6.213,
+      "cpu_pct": 15.0,
+      "rss_kib": 257724
+    },
+    {
+      "t": 6.413,
+      "cpu_pct": 20.0,
+      "rss_kib": 270012
+    },
+    {
+      "t": 6.614,
+      "cpu_pct": 15.0,
+      "rss_kib": 270012
+    },
+    {
+      "t": 6.814,
+      "cpu_pct": 10.0,
+      "rss_kib": 270012
+    }
+  ],
+  "screenshot": "evidence/shots/baseline-jian-2.png",
+  "app_metrics": {
+    "viewer": "jian",
+    "first_interactive_ms": 75.868281,
+    "first_frame_ms": 451.775853,
+    "first_input_ms": null,
+    "frame_count": 149,
+    "frame_time_ms": {
+      "median": 35.485166,
+      "p95": 79.923318,
+      "samples": [
+        66.409447,
+        60.442755,
+        56.01413,
+        29.651403,
+        43.546757,
+        20.370546,
+        35.485166,
+        18.820193,
+        18.173583,
+        25.007906,
+        18.291040000000002,
+        20.478938,
+        28.456573,
+        18.534744999999997,
+        21.789222,
+        17.958572,
+        17.762628,
+        18.269938,
+        17.352563,
+        22.644163,
+        28.880719,
+        18.381716,
+        21.40117,
+        34.680561,
+        39.295796,
+        36.046907000000004,
+        21.471256,
+        18.960503,
+        20.571217,
+        56.213588,
+        21.171716,
+        20.917967,
+        34.837464999999995,
+        19.142736,
+        23.366085,
+        18.613112,
+        18.26415,
+        19.458249000000002,
+        18.223719,
+        24.176349,
+        18.082698,
+        24.682347,
+        35.315471,
+        19.321775,
+        22.566837,
+        22.252086000000002,
+        20.856593999999998,
+        20.333981,
+        43.368139,
+        40.124168000000004,
+        20.627441,
+        26.013452,
+        52.042808,
+        19.905479,
+        32.780983,
+        34.013751,
+        40.977336,
+        46.166081999999996,
+        38.195187,
+        37.754495999999996,
+        33.22524000000001,
+        34.644706,
+        33.919669999999996,
+        34.251076999999995,
+        36.169471,
+        35.585195999999996,
+        32.07132,
+        34.532757999999994,
+        40.270858,
+        29.891724,
+        36.684582999999996,
+        30.546255000000002,
+        35.219487,
+        33.041935,
+        36.288009,
+        33.667882000000006,
+        47.998488,
+        20.450916,
+        34.057076,
+        35.7745,
+        34.326879999999996,
+        34.481961999999996,
+        33.090237,
+        33.469586,
+        62.063614,
+        37.936089,
+        21.604235,
+        19.053352,
+        33.736645,
+        33.991057,
+        36.204865000000005,
+        32.717688,
+        49.935300000000005,
+        37.435979,
+        23.821648,
+        30.481698,
+        47.826009,
+        37.762278,
+        20.603906000000002,
+        46.460653,
+        20.255984,
+        31.715828000000002,
+        63.692385,
+        36.806696,
+        29.458946,
+        24.334726,
+        50.154839,
+        78.393125,
+        68.10596,
+        65.89377400000001,
+        99.15357499999999,
+        79.760394,
+        112.944592,
+        65.548627,
+        79.923318,
+        84.387748,
+        90.727779,
+        70.360468,
+        72.036649,
+        93.87522600000001,
+        73.710888,
+        72.250511,
+        68.60719999999999,
+        74.989695,
+        74.62641,
+        70.759176,
+        70.39806399999999,
+        62.511134999999996,
+        65.35650899999999,
+        77.69108299999999,
+        71.561157,
+        70.83352699999999,
+        65.380756,
+        66.781104,
+        64.806985,
+        57.471133,
+        63.936771,
+        69.616554,
+        65.88218599999999,
+        83.245627,
+        62.701680999999994,
+        69.829342,
+        65.660795,
+        63.38873,
+        71.79614,
+        76.368581,
+        67.685699,
+        44.100156,
+        65.726834
+      ]
+    },
+    "frames_written": 150,
+    "note": "offline comparison frames only; not motion, runtime framerate, or A1-A6 evidence"
+  },
+  "stderr_tail": "ed); recovering\njian-host-desktop: wgpu resize/attach failed: wgpu GPU error: unsupported or forbidden texture format: surface capabilities expose no compatible 8-bit format: []\njian-host-desktop: wgpu present failed (no swapchain surface is attached); recovering\njian-host-desktop: wgpu resize/attach failed: wgpu GPU error: unsupported or forbidden texture format: surface capabilities expose no compatible 8-bit format: []\njian-host-desktop: wgpu present failed (no swapchain surface is attached); recovering\njian-host-desktop: wgpu resize/attach failed: wgpu GPU error: unsupported or forbidden texture format: surface capabilities expose no compatible 8-bit format: []\njian-host-desktop: wgpu present failed (no swapchain surface is attached); recovering\njian-host-desktop: wgpu resize/attach failed: wgpu GPU error: unsupported or forbidden texture format: surface capabilities expose no compatible 8-bit format: []\njian-host-desktop: wgpu present failed (no swapchain surface is attached); recovering\njian-host-desktop: wgpu resize/attach failed: wgpu GPU error: unsupported or forbidden texture format: surface capabilities expose no compatible 8-bit format: []\njian-host-desktop: wgpu present failed (no swapchain surface is attached); recovering\njian-host-desktop: wgpu resize/attach failed: wgpu GPU error: unsupported or forbidden texture format: surface capabilities expose no compatible 8-bit format: []\njian-host-desktop: wgpu present failed (no swapchain surface is attached); recovering\njian-host-desktop: wgpu resize/attach failed: wgpu GPU error: unsupported or forbidden texture format: surface capabilities expose no compatible 8-bit format: []\njian-host-desktop: wgpu present failed (no swapchain surface is attached); recovering\njian-host-desktop: wgpu resize/attach failed: wgpu GPU error: unsupported or forbidden texture format: surface capabilities expose no compatible 8-bit format: []\njian-host-desktop: wgpu present failed (no swapchain surface is attached); recovering\n",
+  "present_blocked": true
+}

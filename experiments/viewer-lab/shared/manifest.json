@@ -1,0 +1,74 @@
+{
+  "protocolVersion": "1.0",
+  "pixelFormat": "RGBA8",
+  "colorSpace": "sRGB",
+  "channelOrder": "R,G,B,A",
+  "alpha": 255,
+  "note": "Offline comparison frames converted from previously published release images. Window-display overhead experiment only; not character motion, original runtime framerate, or A1-A6 evidence.",
+  "sourceBranch": "m1/11-viewer-lab",
+  "frames": [
+    {
+      "id": "frame-001",
+      "index": 0,
+      "timestamp": "2026-12-21T10:00:00.000Z",
+      "stage": "running",
+      "action": "idle",
+      "frameCounter": 1,
+      "dropped": false,
+      "width": 1340,
+      "height": 830,
+      "rgbaFile": "frames/frame-001.rgba",
+      "pngFile": "frames/frame-001.png",
+      "rgbaSha256": "2d12dbdb739de809e2d1654a4cc41f7f3f14acb997f2f15a2055872b6292f09a",
+      "pngSha256": "4f3d9be502128825770400a652e98dccf4ede2d3650e45f3a43a21bea55bc703",
+      "source": {
+        "path": "output/Garden-check/portrait.png",
+        "sha256": "f3d87a684e04cd191ee3bea1b7698fc8cfe6ad50cf7086601f521121857fe5bf",
+        "bytes": 584198,
+        "kind": "historical_release_image"
+      }
+    },
+    {
+      "id": "frame-002",
+      "index": 1,
+      "timestamp": "2026-12-21T10:00:00.167Z",
+      "stage": "running",
+      "action": "idle",
+      "frameCounter": 2,
+      "dropped": false,
+      "width": 1340,
+      "height": 830,
+      "rgbaFile": "frames/frame-002.rgba",
+      "pngFile": "frames/frame-002.png",
+      "rgbaSha256": "7dc92aa0c581df0d12aa8bdec86b37a3ee3fee06a631543ba5ddf2e581629a30",
+      "pngSha256": "790914457ae3aa0c374e730ec3158cd22fc6ecb5384928430eea3b8238a088c5",
+      "source": {
+        "path": "output/Garden-check/start.png",
+        "sha256": "0576d21f29849a58089b071398321e6c2401c32f82ee10cd53b6ebee9e416193",
+        "bytes": 415401,
+        "kind": "historical_release_image"
+      }
+    },
+    {
+      "id": "frame-003",
+      "index": 2,
+      "timestamp": "2026-12-21T10:00:00.333Z",
+      "stage": "running",
+      "action": "idle",
+      "frameCounter": 3,
+      "dropped": false,
+      "width": 1340,
+      "height": 830,
+      "rgbaFile": "frames/frame-003.rgba",
+      "pngFile": "frames/frame-003.png",
+      "rgbaSha256": "98dee0eb1d3e8689eee440fc684c884306d542078ffd3463c361505e3b7c4d3f",
+      "pngSha256": "8bfb6a3f095944f58b5e5bec49b307f600e4649212c86893acfb41e4a214611c",
+      "source": {
+        "path": "output/Garden-check/rear.png",
+        "sha256": "8114eb46b6ca066127f036c08fe6bb4828d4c87b939f79fc4531fed32249dd73",
+        "bytes": 411715,
+        "kind": "historical_release_image"
+      }
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "id": "frame-002",
+  "index": 1,
+  "timestamp": "2026-12-21T10:00:00.167Z",
+  "stage": "running",
+  "action": "idle",
+  "frameCounter": 2,
+  "dropped": false,
+  "width": 1340,
+  "height": 830,
+  "rgbaFile": "frames/frame-002.rgba",
+  "pngFile": "frames/frame-002.png",
+  "rgbaSha256": "7dc92aa0c581df0d12aa8bdec86b37a3ee3fee06a631543ba5ddf2e581629a30",
+  "pngSha256": "790914457ae3aa0c374e730ec3158cd22fc6ecb5384928430eea3b8238a088c5",
+  "source": {
+    "path": "output/Garden-check/start.png",
+    "sha256": "0576d21f29849a58089b071398321e6c2401c32f82ee10cd53b6ebee9e416193",
+    "bytes": 415401,
+    "kind": "historical_release_image"
+  }
+}

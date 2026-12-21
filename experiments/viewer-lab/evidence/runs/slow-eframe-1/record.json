@@ -1,0 +1,219 @@
+{
+  "viewer": "eframe",
+  "tag": "slow",
+  "run": 1,
+  "profile": "debug",
+  "cmd": [
+    "/home/user/Doubao/chats/38413064163954213/studio-11/experiments/viewer-lab/target/debug/eframe-viewer",
+    "--shared",
+    "/home/user/Doubao/chats/38413064163954213/studio-11/experiments/viewer-lab/shared",
+    "--metrics",
+    "/home/user/Doubao/chats/38413064163954213/studio-11/experiments/viewer-lab/evidence/runs/slow-eframe-1/metrics.json",
+    "--duration",
+    "6.0",
+    "--slow",
+    "40"
+  ],
+  "exit_code": 0,
+  "wall_s": 6.433,
+  "window_found_ms": 204.06126399984714,
+  "clicked": true,
+  "peak_rss_kib": 173720,
+  "peak_cpu_pct_one_core": 159.8,
+  "samples": [
+    {
+      "t": 0.435,
+      "cpu_pct": 103.8,
+      "rss_kib": 141200
+    },
+    {
+      "t": 0.637,
+      "cpu_pct": 79.3,
+      "rss_kib": 173720
+    },
+    {
+      "t": 0.837,
+      "cpu_pct": 84.9,
+      "rss_kib": 168208
+    },
+    {
+      "t": 1.038,
+      "cpu_pct": 69.9,
+      "rss_kib": 168456
+    },
+    {
+      "t": 1.238,
+      "cpu_pct": 99.9,
+      "rss_kib": 168456
+    },
+    {
+      "t": 1.438,
+      "cpu_pct": 74.9,
+      "rss_kib": 168584
+    },
+    {
+      "t": 1.641,
+      "cpu_pct": 103.6,
+      "rss_kib": 168584
+    },
+    {
+      "t": 1.841,
+      "cpu_pct": 159.8,
+      "rss_kib": 168584
+    },
+    {
+      "t": 2.156,
+      "cpu_pct": 50.9,
+      "rss_kib": 168584
+    },
+    {
+      "t": 2.356,
+      "cpu_pct": 114.8,
+      "rss_kib": 168584
+    },
+    {
+      "t": 2.556,
+      "cpu_pct": 64.9,
+      "rss_kib": 168584
+    },
+    {
+      "t": 3.626,
+      "cpu_pct": 75.7,
+      "rss_kib": 168584
+    },
+    {
+      "t": 3.826,
+      "cpu_pct": 109.8,
+      "rss_kib": 168584
+    },
+    {
+      "t": 4.028,
+      "cpu_pct": 79.3,
+      "rss_kib": 168584
+    },
+    {
+      "t": 4.228,
+      "cpu_pct": 94.9,
+      "rss_kib": 168584
+    },
+    {
+      "t": 4.429,
+      "cpu_pct": 79.9,
+      "rss_kib": 168584
+    },
+    {
+      "t": 4.629,
+      "cpu_pct": 84.9,
+      "rss_kib": 168584
+    },
+    {
+      "t": 4.829,
+      "cpu_pct": 114.8,
+      "rss_kib": 168584
+    },
+    {
+      "t": 5.029,
+      "cpu_pct": 84.9,
+      "rss_kib": 168584
+    },
+    {
+      "t": 5.23,
+      "cpu_pct": 109.8,
+      "rss_kib": 168584
+    },
+    {
+      "t": 5.43,
+      "cpu_pct": 84.7,
+      "rss_kib": 168584
+    },
+    {
+      "t": 5.631,
+      "cpu_pct": 114.8,
+      "rss_kib": 168584
+    },
+    {
+      "t": 5.831,
+      "cpu_pct": 84.7,
+      "rss_kib": 168584
+    },
+    {
+      "t": 6.032,
+      "cpu_pct": 109.8,
+      "rss_kib": 168584
+    },
+    {
+      "t": 6.232,
+      "cpu_pct": 84.8,
+      "rss_kib": 168584
+    },
+    {
+      "t": 6.432,
+      "cpu_pct": 54.9,
+      "rss_kib": 0
+    }
+  ],
+  "screenshot": "evidence/shots/slow-eframe-1.png",
+  "app_metrics": {
+    "first_frame_ms": 453.18256099999996,
+    "first_input_ms": 1982.495885,
+    "first_interactive_ms": 450.268144,
+    "font_cjk": "/usr/share/fonts/truetype/droid/DroidSansFallbackFull.ttf",
+    "frame_count": 38,
+    "frame_ids": [
+      "frame-001",
+      "frame-002",
+      "frame-003"
+    ],
+    "frame_index": 0,
+    "frame_time_ms": {
+      "median": 135.273913,
+      "p95": 292.909376,
+      "samples": [
+        292.909376,
+        191.534421,
+        172.331876,
+        158.753178,
+        132.21264499999998,
+        133.945533,
+        135.15236099999998,
+        136.249234,
+        135.788144,
+        135.273913,
+        134.582858,
+        133.733304,
+        169.053964,
+        212.969803,
+        146.303091,
+        160.152405,
+        171.910033,
+        170.735053,
+        171.301031,
+        133.44997999999998,
+        132.84252999999998,
+        136.610316,
+        163.927291,
+        135.84612099999998,
+        169.96094300000001,
+        133.119354,
+        134.08994900000002,
+        131.20720899999998,
+        132.69150299999998,
+        134.211161,
+        133.29505699999999,
+        133.34352099999998,
+        133.393054,
+        133.067867,
+        136.807141,
+        133.255088,
+        132.692635,
+        133.023591
+      ]
+    },
+    "note": "offline comparison frames only; not motion, runtime framerate, or A1-A6 evidence",
+    "paused": true,
+    "slow_ms": 40,
+    "started_unix": 1797839645.6244514,
+    "viewer": "eframe"
+  },
+  "stderr_tail": ""
+}

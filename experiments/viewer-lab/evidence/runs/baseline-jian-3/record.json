@@ -1,0 +1,287 @@
+{
+  "viewer": "jian",
+  "tag": "baseline",
+  "run": 3,
+  "profile": "debug",
+  "cmd": [
+    "/home/user/Doubao/chats/38413064163954213/studio-11/experiments/viewer-lab/target/debug/jian-viewer",
+    "--shared",
+    "/home/user/Doubao/chats/38413064163954213/studio-11/experiments/viewer-lab/shared",
+    "--metrics",
+    "/home/user/Doubao/chats/38413064163954213/studio-11/experiments/viewer-lab/evidence/runs/baseline-jian-3/metrics.json",
+    "--duration",
+    "5.0",
+    "--slow",
+    "0"
+  ],
+  "exit_code": -15,
+  "wall_s": 7.103,
+  "window_found_ms": 202.3999940001886,
+  "clicked": false,
+  "peak_rss_kib": 277164,
+  "peak_cpu_pct_one_core": 74.9,
+  "samples": [
+    {
+      "t": 0.423,
+      "cpu_pct": 72.5,
+      "rss_kib": 146268
+    },
+    {
+      "t": 0.624,
+      "cpu_pct": 74.9,
+      "rss_kib": 184996
+    },
+    {
+      "t": 0.824,
+      "cpu_pct": 54.9,
+      "rss_kib": 193820
+    },
+    {
+      "t": 1.024,
+      "cpu_pct": 30.0,
+      "rss_kib": 227764
+    },
+    {
+      "t": 1.224,
+      "cpu_pct": 35.0,
+      "rss_kib": 260660
+    },
+    {
+      "t": 1.425,
+      "cpu_pct": 15.0,
+      "rss_kib": 268924
+    },
+    {
+      "t": 1.626,
+      "cpu_pct": 19.9,
+      "rss_kib": 268668
+    },
+    {
+      "t": 1.826,
+      "cpu_pct": 15.0,
+      "rss_kib": 268924
+    },
+    {
+      "t": 2.026,
+      "cpu_pct": 10.0,
+      "rss_kib": 232500
+    },
+    {
+      "t": 2.472,
+      "cpu_pct": 15.7,
+      "rss_kib": 244404
+    },
+    {
+      "t": 2.672,
+      "cpu_pct": 15.0,
+      "rss_kib": 244404
+    },
+    {
+      "t": 2.873,
+      "cpu_pct": 10.0,
+      "rss_kib": 244404
+    },
+    {
+      "t": 3.073,
+      "cpu_pct": 15.0,
+      "rss_kib": 244404
+    },
+    {
+      "t": 3.273,
+      "cpu_pct": 10.0,
+      "rss_kib": 244404
+    },
+    {
+      "t": 3.474,
+      "cpu_pct": 19.9,
+      "rss_kib": 256692
+    },
+    {
+      "t": 3.675,
+      "cpu_pct": 20.0,
+      "rss_kib": 228140
+    },
+    {
+      "t": 3.875,
+      "cpu_pct": 15.0,
+      "rss_kib": 228140
+    },
+    {
+      "t": 4.075,
+      "cpu_pct": 20.0,
+      "rss_kib": 244396
+    },
+    {
+      "t": 4.276,
+      "cpu_pct": 25.0,
+      "rss_kib": 277164
+    },
+    {
+      "t": 4.476,
+      "cpu_pct": 20.0,
+      "rss_kib": 228140
+    },
+    {
+      "t": 4.676,
+      "cpu_pct": 15.0,
+      "rss_kib": 244140
+    },
+    {
+      "t": 4.877,
+      "cpu_pct": 10.0,
+      "rss_kib": 244396
+    },
+    {
+      "t": 5.077,
+      "cpu_pct": 20.0,
+      "rss_kib": 244396
+    },
+    {
+      "t": 5.277,
+      "cpu_pct": 10.0,
+      "rss_kib": 244396
+    },
+    {
+      "t": 5.477,
+      "cpu_pct": 30.0,
+      "rss_kib": 244524
+    },
+    {
+      "t": 5.678,
+      "cpu_pct": 15.0,
+      "rss_kib": 244268
+    },
+    {
+      "t": 5.878,
+      "cpu_pct": 10.0,
+      "rss_kib": 244524
+    },
+    {
+      "t": 6.078,
+      "cpu_pct": 10.0,
+      "rss_kib": 244524
+    },
+    {
+      "t": 6.279,
+      "cpu_pct": 15.0,
+      "rss_kib": 244524
+    },
+    {
+      "t": 6.479,
+      "cpu_pct": 10.0,
+      "rss_kib": 244540
+    },
+    {
+      "t": 6.679,
+      "cpu_pct": 15.0,
+      "rss_kib": 244696
+    },
+    {
+      "t": 6.879,
+      "cpu_pct": 5.0,
+      "rss_kib": 244696
+    }
+  ],
+  "screenshot": "evidence/shots/baseline-jian-3.png",
+  "app_metrics": {
+    "viewer": "jian",
+    "first_interactive_ms": 94.097869,
+    "first_frame_ms": 506.178828,
+    "first_input_ms": null,
+    "frame_count": 84,
+    "frame_time_ms": {
+      "median": 73.25459500000001,
+      "p95": 103.912426,
+      "samples": [
+        106.30906800000001,
+        92.318222,
+        92.984501,
+        85.610771,
+        83.163563,
+        87.485881,
+        76.660229,
+        56.432075,
+        62.790053,
+        62.34713,
+        72.452913,
+        38.402758,
+        39.82529,
+        69.93020299999999,
+        74.2655,
+        65.605722,
+        58.717881,
+        68.459419,
+        69.129754,
+        77.83277500000001,
+        67.01589600000001,
+        91.485845,
+        74.852409,
+        85.477591,
+        70.202141,
+        70.98295999999999,
+        71.444382,
+        79.2568,
+        64.732314,
+        73.123498,
+        64.866835,
+        70.42958200000001,
+        81.667141,
+        89.351687,
+        82.603965,
+        68.806699,
+        68.23357100000001,
+        66.663477,
+        70.756311,
+        106.66363,
+        64.52108700000001,
+        68.00825300000001,
+        69.249062,
+        63.72883,
+        74.06048299999999,
+        70.94755699999999,
+        71.33465799999999,
+        88.558138,
+        103.912426,
+        79.720815,
+        71.927326,
+        69.782071,
+        70.171074,
+        86.866502,
+        74.12561,
+        68.85284899999999,
+        72.465502,
+        68.399359,
+        68.664827,
+        74.288885,
+        69.683273,
+        70.013988,
+        65.02812700000001,
+        65.331802,
+        107.554705,
+        44.50996,
+        60.885249,
+        74.888583,
+        74.28564999999999,
+        85.030361,
+        74.827582,
+        74.278449,
+        73.25459500000001,
+        74.11359200000001,
+        88.050747,
+        73.306162,
+        75.015043,
+        74.55275,
+        75.73472100000001,
+        80.49266200000001,
+        75.26404600000001,
+        74.82430599999999,
+        75.703094,
+        75.465979
+      ]
+    },
+    "frames_written": 85,
+    "note": "offline comparison frames only; not motion, runtime framerate, or A1-A6 evidence"
+  },
+  "stderr_tail": "ed); recovering\njian-host-desktop: wgpu resize/attach failed: wgpu GPU error: unsupported or forbidden texture format: surface capabilities expose no compatible 8-bit format: []\njian-host-desktop: wgpu present failed (no swapchain surface is attached); recovering\njian-host-desktop: wgpu resize/attach failed: wgpu GPU error: unsupported or forbidden texture format: surface capabilities expose no compatible 8-bit format: []\njian-host-desktop: wgpu present failed (no swapchain surface is attached); recovering\njian-host-desktop: wgpu resize/attach failed: wgpu GPU error: unsupported or forbidden texture format: surface capabilities expose no compatible 8-bit format: []\njian-host-desktop: wgpu present failed (no swapchain surface is attached); recovering\njian-host-desktop: wgpu resize/attach failed: wgpu GPU error: unsupported or forbidden texture format: surface capabilities expose no compatible 8-bit format: []\njian-host-desktop: wgpu present failed (no swapchain surface is attached); recovering\njian-host-desktop: wgpu resize/attach failed: wgpu GPU error: unsupported or forbidden texture format: surface capabilities expose no compatible 8-bit format: []\njian-host-desktop: wgpu present failed (no swapchain surface is attached); recovering\njian-host-desktop: wgpu resize/attach failed: wgpu GPU error: unsupported or forbidden texture format: surface capabilities expose no compatible 8-bit format: []\njian-host-desktop: wgpu present failed (no swapchain surface is attached); recovering\njian-host-desktop: wgpu resize/attach failed: wgpu GPU error: unsupported or forbidden texture format: surface capabilities expose no compatible 8-bit format: []\njian-host-desktop: wgpu present failed (no swapchain surface is attached); recovering\njian-host-desktop: wgpu resize/attach failed: wgpu GPU error: unsupported or forbidden texture format: surface capabilities expose no compatible 8-bit format: []\njian-host-desktop: wgpu present failed (no swapchain surface is attached); recovering\n",
+  "present_blocked": true
+}
