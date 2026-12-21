@@ -53,7 +53,7 @@ node workers/humanoit/worker.mjs \
 | --- | --- |
 | `open` | `{ project_path: string, accepted_consents?: string[] }` |
 | `motion` | `{ sequence: MotionStep[], seed?: u64 }`，`MotionStep = { action, duration_ms, blend_ms? }` |
-| `capture` | `{ view?, width?, height? }` |
+| `capture` | `{ view?, width?, height?, target_object_ids?: obj:<ns>:<id>[] }` |
 | `status` | `{}` |
 | `stop` | `{ reason? }` |
 | `shutdown` | `{}` |
@@ -70,10 +70,15 @@ node workers/humanoit/worker.mjs \
 | --- | --- |
 | `ready` | `{ pid, browser_id, page_id, webgl_context_id, load_count, phase }` |
 | `progress` | `{ phase, message?, percent? }` |
-| `state` | `{ snapshot: SessionSnapshot }` |
-| `capture_done` | `{ png_path, metadata: CaptureMetadata }` |
+| `state` | `{ snapshot: SessionSnapshot }`；`snapshot.project` 摘要含 `path/name/bytes/sha256/project_version` |
+| `capture_done` | `{ png_path, metadata: CaptureMetadata }`；元数据同批携带 `project_version`、`action_frame`、`camera`、`physics_sample_time`、`target_object_ids` |
 | `motion_done` | `{ status, ticks, contact_steps, all_finite, finished_at }` |
 | `fault` | `{ code, message, diagnostic_path?, fatal }` |
+
+标识格式（与 `studio-protocol` `ids.rs` 对齐）：
+
+- `project_version`：`pv1:<64 位小写十六进制 SHA-256>`，由工程字节内容摘要生成，与 `ProjectDigest.sha256` 同源；同一内容取值稳定，内容变化必然变化。
+- `target_object_ids`：`obj:<namespace>:<id>` 数组，M1 仅透传记录，不实现对象级过滤 / 写入；缺省为空数组。
 
 ### 3.3 失败与拒绝语义
 
@@ -136,8 +141,10 @@ node workers/humanoit/worker.mjs --session-id demo --generation 1
 ### 已实测（协议层，不依赖原版运行时）
 
 - 全部 `.mjs` 通过 `node --check` 语法检查。
-- `tests/worker/protocol.test.mjs` 9 项协议桩测试通过：NDJSON 双流、信封与样例对齐、
-  错误命令、顺序与异步完成、motion 期间 status 响应、stop/shutdown 语义、EOF 不退出。
+- `tests/worker/protocol.test.mjs` 11 项协议桩测试通过：NDJSON 双流、信封与样例对齐、
+  错误命令、顺序与异步完成、motion 期间 status 响应、stop/shutdown 语义、EOF 不退出、
+  工程版本 `project_version` 回填与 `pv1:` 格式、`target_object_ids` 透传与缺省空数组、
+  抓帧元数据同批携带动作帧 / 相机 / 物理采样时间。
 
 ### 未测（真实原版运行，待 Windows 真机）
 

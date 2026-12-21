@@ -21,6 +21,7 @@ import { fileURLToPath } from 'node:url'
 
 import { PAGE_EXTRACTOR } from './state.mjs'
 import { MotionDriver } from './actions.mjs'
+import { formatProjectVersion } from './protocol.mjs'
 
 export const REPO_ROOT = path.resolve(fileURLToPath(new URL('../../', import.meta.url)))
 
@@ -137,6 +138,7 @@ export class BrowserRuntime {
       name: path.basename(absProject),
       bytes: projectBytes.length,
       sha256,
+      project_version: formatProjectVersion(sha256),
     }
 
     // 原 server.mjs 环境变量约定。
@@ -333,8 +335,11 @@ export class BrowserRuntime {
     return driver.run(sequence)
   }
 
-  async capture({ view, width, height, actionFrame }) {
+  async capture({ view, width, height, actionFrame, targetObjectIds, projectVersion }) {
     if (!this.page) throw new Error('页面尚未打开')
+    // 物理采样时间与动作帧 / 相机在同一抓帧批次记录：evaluate 返回页面内当前帧号，
+    // 采样时间在批次返回后立即落定，供 M4 按同一时刻复核。
+    const sampleTime = new Date().toISOString().replace(/\.\d{3}Z$/, 'Z')
     const result = await this.page.evaluate(async (view) => {
       const { game } = window
       const before = { ...game.view }
@@ -355,6 +360,7 @@ export class BrowserRuntime {
         fov: cam.fov,
         position: cam.position.toArray(),
         target,
+        frame: Number.isFinite(game.g?.frames) ? game.g.frames : null,
         triangles: Number(renderer.info?.render?.triangles ?? 0),
       }
     }, view)
@@ -373,13 +379,15 @@ export class BrowserRuntime {
     const metadata = {
       session_id: this.sessionId,
       generation: this.generation,
-      action_frame: actionFrame ?? null,
+      action_frame: result.frame ?? actionFrame ?? null,
       camera,
       width: width ?? result.width,
       height: height ?? result.height,
       format: 'png',
       render_backend: this.lastGpu ?? this.lastBackend ?? 'unknown',
-      physics_sample_time: new Date().toISOString().replace(/\.\d{3}Z$/, 'Z'),
+      physics_sample_time: sampleTime,
+      project_version: projectVersion ?? this.projectDigest?.project_version ?? null,
+      target_object_ids: Array.isArray(targetObjectIds) ? targetObjectIds : [],
       file_sha256: sha256,
       bytes: pngBytes.length,
     }

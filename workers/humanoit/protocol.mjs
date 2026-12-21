@@ -43,6 +43,25 @@ export const ACTION_NAMES = Object.freeze([
   'turn_right',
 ])
 
+/// 工程版本标识：`pv1:<64 位小写十六进制 SHA-256>`（ids.rs ProjectVersion）。
+export const PROJECT_VERSION_RE = /^pv1:[0-9a-f]{64}$/
+
+/// 目标对象 ID：`obj:<namespace>:<id>`（ids.rs TargetObjectId）。
+export const TARGET_OBJECT_ID_RE = /^obj:[a-z][a-z0-9-]{0,31}:[a-z][a-z0-9._-]{0,63}$/
+
+/// 由工程内容 SHA-256 小写十六进制构造 `pv1:` 版本标识。
+export function formatProjectVersion(sha256Hex) {
+  return `pv1:${sha256Hex}`
+}
+
+export function isValidProjectVersion(value) {
+  return typeof value === 'string' && PROJECT_VERSION_RE.test(value)
+}
+
+export function isValidTargetObjectId(value) {
+  return typeof value === 'string' && TARGET_OBJECT_ID_RE.test(value)
+}
+
 const COMMAND_NAMES = Object.freeze(['open', 'motion', 'capture', 'status', 'stop', 'shutdown'])
 
 function isObject(v) {
@@ -110,6 +129,16 @@ export function validateCommand(envelope) {
       for (const dim of ['width', 'height']) {
         if (p[dim] !== undefined && (typeof p[dim] !== 'number' || !Number.isInteger(p[dim]) || p[dim] <= 0)) {
           return { ok: false, code: 'invalid_argument', message: `capture.payload.${dim} 必须是正整数` }
+        }
+      }
+      if (p.target_object_ids !== undefined) {
+        if (!Array.isArray(p.target_object_ids)) {
+          return { ok: false, code: 'invalid_argument', message: 'capture.payload.target_object_ids 必须是字符串数组' }
+        }
+        for (const id of p.target_object_ids) {
+          if (!isValidTargetObjectId(id)) {
+            return { ok: false, code: 'invalid_argument', message: `非法目标对象 ID（应为 obj:<namespace>:<id>）: ${String(id)}` }
+          }
         }
       }
       return { ok: true }

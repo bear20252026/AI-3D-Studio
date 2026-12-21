@@ -63,21 +63,25 @@ export class StubEngine {
     }
   }
 
-  async capture({ view, width, height } = {}) {
-    this.captures.push({ view, width, height })
+  async capture({ view, width, height, actionFrame, targetObjectIds, projectVersion } = {}) {
+    this.captures.push({ view, width, height, targetObjectIds })
     const pngBytes = Buffer.from('stub-png-bytes')
+    const sampleTime = ISO()
+    const stubVersion = projectVersion ?? `pv1:${'a'.repeat(64)}`
     return {
       pngBytes,
       metadata: {
         session_id: 'demo',
         generation: 1,
-        action_frame: 412,
+        action_frame: actionFrame ?? 412,
         camera: { view: view ?? 'current' },
         width: width ?? 1770,
         height: height ?? 1340,
         format: 'png',
         render_backend: 'webgl',
-        physics_sample_time: ISO(),
+        physics_sample_time: sampleTime,
+        project_version: stubVersion,
+        target_object_ids: Array.isArray(targetObjectIds) ? targetObjectIds : [],
         file_sha256: crypto.createHash('sha256').update(pngBytes).digest('hex'),
         bytes: pngBytes.length,
       },

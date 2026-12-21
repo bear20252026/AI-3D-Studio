@@ -93,6 +93,9 @@ test('open 后发出 ready 与 state，身份可核查且 load_count=1', async (
   assert.equal(snapshot.worker.load_count, 1)
   assert.deepEqual(snapshot.worker.cloth_process_ids, ['cloth-91'])
   assert.equal(snapshot.worker.active_cloth_connections, 1)
+  assert.ok(snapshot.project, '快照必须携带工程摘要')
+  assert.match(snapshot.project.project_version, /^pv1:[0-9a-f]{64}$/)
+  assert.equal(snapshot.project.project_version, `pv1:${snapshot.project.sha256}`)
   assert.equal(engine.opened, true)
 })
 
@@ -207,4 +210,42 @@ test('stdout 每行均为合法 JSON；诊断走 stderr 不混入协议流', asy
   const stdoutText = lines.join('\n')
   assert.ok(!/pageerror|\[\d{4}-\d{2}-\d{2}T/.test(stdoutText), '协议 stdout 不得混入诊断日志')
   assert.ok(Array.isArray(errChunks))
+})
+
+test('capture_done 元数据同批携带工程版本、动作帧、相机与物理采样时间', async () => {
+  const { lines, stdin } = makeWorker()
+  send(stdin, 'open', { project_path: 'output/Lilia-Contact.humanoit' })
+  await waitForLines(lines, (e) => e.event === 'ready')
+
+  send(stdin, 'capture', {
+    view: 'front',
+    target_object_ids: ['obj:bone:hair-tail-01', 'obj:cloth:skirt-layer-03'],
+  })
+  const first = await waitForLines(lines, (e) => e.event === 'capture_done')
+  const meta = first.find((e) => e.event === 'capture_done').payload.metadata
+
+  assert.match(meta.project_version, /^pv1:[0-9a-f]{64}$/)
+  assert.deepEqual(meta.target_object_ids, ['obj:bone:hair-tail-01', 'obj:cloth:skirt-layer-03'])
+  assert.ok(Number.isFinite(meta.action_frame), 'action_frame 必须是真实动作帧号')
+  assert.equal(meta.camera.view, 'front')
+  assert.ok(typeof meta.physics_sample_time === 'string' && /Z$/.test(meta.physics_sample_time))
+  assert.ok(meta.file_sha256 && /^[0-9a-f]{64}$/.test(meta.file_sha256))
+  assert.ok(meta.bytes > 0)
+
+  // 缺省 target_object_ids 必须为空数组，不残留上一帧目标。
+  const before = parseLines(lines).filter((e) => e.event === 'capture_done').length
+  send(stdin, 'capture', { view: 'back' })
+  await waitForLines(lines, (e) => e.event === 'capture_done' && parseLines(lines).filter((x) => x.event === 'capture_done').length > before)
+  const allCaptures = parseLines(lines).filter((e) => e.event === 'capture_done')
+  const meta2 = allCaptures[allCaptures.length - 1].payload.metadata
+  assert.deepEqual(meta2.target_object_ids, [])
+  assert.match(meta2.project_version, /^pv1:[0-9a-f]{64}$/)
+})
+
+test('非法 target_object_id 格式返回 invalid_argument fault', async () => {
+  const { lines, stdin } = makeWorker()
+  send(stdin, 'capture', { target_object_ids: ['not-an-id'] })
+  const faults = await waitForLines(lines, (e) => e.event === 'fault' && e.payload.code === 'invalid_argument')
+  assert.ok(faults.length >= 1)
+  assert.match(faults[0].payload.message, /目标对象 ID/)
 })
