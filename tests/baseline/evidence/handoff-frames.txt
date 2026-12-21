@@ -1,0 +1,7 @@
+M1-11 handoff frames
+========================================
+frame 0001  1840x2392 RGBA8  17605120 bytes  sha256=d34a1e969a25bc70…  src=output/Lilia-Contact-views/front.png
+frame 0002  1840x2392 RGBA8  17605120 bytes  sha256=d34a1e969a25bc70…  src=output/Lilia-Contact-views/front.png
+frame 0003  1340x830 RGBA8  4448800 bytes  sha256=2d12dbdb739de809…  src=output/Garden-check/portrait.png
+raw frames dir (not committed): work/studio-runs/handoff-frames
+manifest: tests/baseline/handoff/manifest.json

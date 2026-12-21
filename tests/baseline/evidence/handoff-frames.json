@@ -1,0 +1,74 @@
+{
+  "schema": "studio-handoff-frame/v1",
+  "generatedAt": "deterministic fixed timeline (see frame timestamps)",
+  "frames": [
+    {
+      "frameNumber": 1,
+      "timestampUtc": "2026-12-21T06:00:00.000Z",
+      "monotonicSeconds": 0.0,
+      "stage": "physics_ready",
+      "action": "idle",
+      "size": {
+        "width": 1840,
+        "height": 2392
+      },
+      "frameFile": "work/studio-runs/handoff-frames/frame-0001.rgba8",
+      "frameBytes": 17605120,
+      "frameSha256": "d34a1e969a25bc708615ee21840d3d2789db5d5df4f592825c6503d31ddac577",
+      "committedToRepo": false,
+      "source": {
+        "path": "output/Lilia-Contact-views/front.png",
+        "bytes": 1741554,
+        "sha256": "6271f056ff2cc34547be73d005b4dc3653ee05b02b9cb58a31ba783e833185d1",
+        "provenance": "historical_release",
+        "note": "Historical release image committed to the repository; offline display-cost reference only. Not a this-run live capture, not motion evidence, and not real-machine FPS evidence."
+      }
+    },
+    {
+      "frameNumber": 2,
+      "timestampUtc": "2026-12-21T06:00:01.000Z",
+      "monotonicSeconds": 1.0,
+      "stage": "running",
+      "action": "idle",
+      "size": {
+        "width": 1840,
+        "height": 2392
+      },
+      "frameFile": "work/studio-runs/handoff-frames/frame-0002.rgba8",
+      "frameBytes": 17605120,
+      "frameSha256": "d34a1e969a25bc708615ee21840d3d2789db5d5df4f592825c6503d31ddac577",
+      "committedToRepo": false,
+      "source": {
+        "path": "output/Lilia-Contact-views/front.png",
+        "bytes": 1741554,
+        "sha256": "6271f056ff2cc34547be73d005b4dc3653ee05b02b9cb58a31ba783e833185d1",
+        "provenance": "historical_release",
+        "note": "Historical release image committed to the repository; offline display-cost reference only. Not a this-run live capture, not motion evidence, and not real-machine FPS evidence."
+      }
+    },
+    {
+      "frameNumber": 3,
+      "timestampUtc": "2026-12-21T06:00:02.000Z",
+      "monotonicSeconds": 2.0,
+      "stage": "running",
+      "action": "idle",
+      "size": {
+        "width": 1340,
+        "height": 830
+      },
+      "frameFile": "work/studio-runs/handoff-frames/frame-0003.rgba8",
+      "frameBytes": 4448800,
+      "frameSha256": "2d12dbdb739de809e2d1654a4cc41f7f3f14acb997f2f15a2055872b6292f09a",
+      "committedToRepo": false,
+      "source": {
+        "path": "output/Garden-check/portrait.png",
+        "bytes": 584198,
+        "sha256": "f3d87a684e04cd191ee3bea1b7698fc8cfe6ad50cf7086601f521121857fe5bf",
+        "provenance": "historical_release",
+        "note": "Historical release image committed to the repository; offline display-cost reference only. Not a this-run live capture, not motion evidence, and not real-machine FPS evidence."
+      }
+    }
+  ],
+  "manifest": "tests/baseline/handoff/manifest.json",
+  "framesDir": "work/studio-runs/handoff-frames"
+}
