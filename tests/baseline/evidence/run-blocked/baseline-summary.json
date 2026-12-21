@@ -1,0 +1,58 @@
+{
+  "task": "M1-02 original baseline summary",
+  "status": "blocked",
+  "collectedAt": null,
+  "environment": {
+    "platform": "linux",
+    "arch": "x64",
+    "node": "v22.24.0",
+    "python": "Python 3.12.11",
+    "browser": null,
+    "gpu": null
+  },
+  "project": {
+    "path": "",
+    "bytes": null,
+    "sha256": null
+  },
+  "viewport": null,
+  "milestones": null,
+  "cases": [],
+  "events": null,
+  "repeats": [],
+  "imageComparison": {},
+  "motionCheck": {
+    "pass": null,
+    "checks": [],
+    "note": "not run: original run blocked in this environment"
+  },
+  "checks": null,
+  "blockers": [
+    {
+      "code": "MISSING_NODE_MODULES",
+      "detail": "humanoit/node_modules is absent; playwright-core/vite/ws cannot be imported.",
+      "evidence": "/home/user/Doubao/chats/38413064163954213/studio-02/humanoit/node_modules"
+    },
+    {
+      "code": "MISSING_EPIC_ASSETS",
+      "detail": "Local Humanoit authorized asset cache (~/Humanoit) is absent; Epic base body cannot load.",
+      "evidence": "/home/user/Humanoit"
+    },
+    {
+      "code": "MISSING_COMPANION_PACKAGES",
+      "detail": "HUMANOIT_PACKAGES_ROOT directory does not exist.",
+      "evidence": "/home/user/Humanoit/PrivateAssets/Companion/Packages"
+    },
+    {
+      "code": "MISSING_EPIC_RUNTIME_CACHE",
+      "detail": "HUMANOIT_EPIC_ROOT directory does not exist.",
+      "evidence": "/home/user/Humanoit/Caches/QA-29ef3b4d"
+    },
+    {
+      "code": "NO_GPU_BROWSER",
+      "detail": "Neither Google Chrome nor Microsoft Edge was found on PATH/common paths.",
+      "evidence": "{\"chrome\":null,\"msedge\":null}"
+    }
+  ],
+  "provenance": "Live fields above were captured by this run. Committed output/ images and qa.json are historical release data and are not this-run measurements."
+}

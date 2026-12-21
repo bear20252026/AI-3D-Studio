@@ -1,0 +1,515 @@
+{
+  "task": "M1-02 baseline static check",
+  "provenance_legend": {
+    "this_run_static": "measured by this script in the current run",
+    "historical_release": "committed release artifact; not re-measured this run"
+  },
+  "environment": {
+    "platform": "Linux-6.6.95.bck.4-rc6-amd64-x86_64-with-glibc2.35",
+    "machine": "x86_64",
+    "python": "3.12.11",
+    "node": "22.24.0",
+    "node_path": "/opt/nodejs/22/bin/node",
+    "browser_binaries": {
+      "chromium": "/usr/local/bin/chromium",
+      "google_chrome": null,
+      "msedge": null
+    },
+    "packages": {
+      "numpy": "1.26.4",
+      "PIL": "10.4.0"
+    },
+    "gpu": {
+      "lspci": null,
+      "glxinfo": null
+    },
+    "local_humanoit_dir": "/home/user/Humanoit",
+    "local_humanoit_exists": false,
+    "env_vars": {
+      "HUMANOIT_PACKAGES_ROOT": null,
+      "HUMANOIT_EPIC_ROOT": null
+    }
+  },
+  "project": {
+    "path": "output/Lilia-Contact.humanoit",
+    "exists": true,
+    "provenance": "this_run_static",
+    "bytes": 8000605,
+    "sha256": "4cd3e96b4fb3d62b1fb594d780a054740aa6598be720d965a37fbcd5d6e0a39a",
+    "zip_entries": 7,
+    "assets": [
+      "assets/1185d5d424c6dbc49ab16e5447eaf4c91a16a26f8da0b90e1a7e177255a254ef",
+      "assets/0aa9131e852eb04ac675eeeb8615606370c6a0c446c7ac2e64869b668cb0a4da",
+      "assets/4c493d0224f52562e9802edda7d2658dbb69eeb3a1070a82f1c396c14775fc69",
+      "assets/b8306468e584dd26d4ba0ec7b43da7c156a4b0d178337c639f8febaca7b49acd",
+      "assets/10c5ea51b715c38a72512411ffde2cb81c95388dfc2b0c066168ee42adce2800"
+    ],
+    "project_json": {
+      "version": 3,
+      "engine": "epic",
+      "preset": "anime",
+      "name": "霜翎 · Lilia 03",
+      "renderStyle": "anime",
+      "animeFace": true,
+      "shade": "studio",
+      "light": "nocturne"
+    },
+    "wardrobe": {
+      "items": 24,
+      "visible": 24,
+      "hidden": 0,
+      "parts_total": 156,
+      "raw_archive_positions": 196920,
+      "raw_archive_indices": 1075194,
+      "items_detail": [
+        {
+          "type": "projectProp",
+          "name": "Halo · Woven camellia",
+          "visible": true,
+          "parts": 12,
+          "raw_vertices": 3124
+        },
+        {
+          "type": "projectProp",
+          "name": "Silk · Cascades",
+          "visible": true,
+          "parts": 3,
+          "raw_vertices": 8312
+        },
+        {
+          "type": "projectProp",
+          "name": "Silk · Waterfall",
+          "visible": true,
+          "parts": 2,
+          "raw_vertices": 6732
+        },
+        {
+          "type": "projectProp",
+          "name": "Silk · Left curls",
+          "visible": true,
+          "parts": 4,
+          "raw_vertices": 7000
+        },
+        {
+          "type": "projectProp",
+          "name": "Silk · Right curls",
+          "visible": true,
+          "parts": 4,
+          "raw_vertices": 7000
+        },
+        {
+          "type": "projectProp",
+          "name": "Silk · Fringe",
+          "visible": true,
+          "parts": 4,
+          "raw_vertices": 9375
+        },
+        {
+          "type": "projectProp",
+          "name": "Silk · Crown",
+          "visible": true,
+          "parts": 3,
+          "raw_vertices": 4272
+        },
+        {
+          "type": "projectProp",
+          "name": "Moonstone · Tail",
+          "visible": true,
+          "parts": 8,
+          "raw_vertices": 21506
+        },
+        {
+          "type": "projectProp",
+          "name": "Dusk · Wing L",
+          "visible": true,
+          "parts": 10,
+          "raw_vertices": 9699
+        },
+        {
+          "type": "projectProp",
+          "name": "Elfin ear · L",
+          "visible": true,
+          "parts": 6,
+          "raw_vertices": 262
+        },
+        {
+          "type": "projectProp",
+          "name": "Ivory horn · L",
+          "visible": true,
+          "parts": 3,
+          "raw_vertices": 2184
+        },
+        {
+          "type": "projectProp",
+          "name": "Dusk · Wing R",
+          "visible": true,
+          "parts": 10,
+          "raw_vertices": 9699
+        },
+        {
+          "type": "projectProp",
+          "name": "Elfin ear · R",
+          "visible": true,
+          "parts": 6,
+          "raw_vertices": 262
+        },
+        {
+          "type": "projectProp",
+          "name": "Ivory horn · R",
+          "visible": true,
+          "parts": 3,
+          "raw_vertices": 2184
+        },
+        {
+          "type": "projectProp",
+          "name": "Bomber  /  Sleeve & flight pocket",
+          "visible": true,
+          "parts": 12,
+          "raw_vertices": 15107
+        },
+        {
+          "type": "projectProp",
+          "name": "Bomber  /  Sleeve R",
+          "visible": true,
+          "parts": 9,
+          "raw_vertices": 12791
+        },
+        {
+          "type": "projectProp",
+          "name": "Bomber  /  Rosette",
+          "visible": true,
+          "parts": 2,
+          "raw_vertices": 2176
+        },
+        {
+          "type": "projectProp",
+          "name": "Bomber  /  Glacier shell L",
+          "visible": true,
+          "parts": 14,
+          "raw_vertices": 17484
+        },
+        {
+          "type": "projectProp",
+          "name": "Bomber  /  Glacier shell R",
+          "visible": true,
+          "parts": 12,
+          "raw_vertices": 18294
+        },
+        {
+          "type": "projectProp",
+          "name": "Amethyst  /  Utility belt",
+          "visible": true,
+          "parts": 7,
+          "raw_vertices": 3380
+        },
+        {
+          "type": "projectProp",
+          "name": "Amethyst  /  Mock neck",
+          "visible": true,
+          "parts": 7,
+          "raw_vertices": 10657
+        },
+        {
+          "type": "projectShoes",
+          "name": "Lilac high tops",
+          "visible": true,
+          "parts": 12,
+          "raw_vertices": 22396
+        },
+        {
+          "type": "projectProp",
+          "name": "Amethyst  /  Pleat piping",
+          "visible": true,
+          "parts": 3,
+          "raw_vertices": 3024
+        },
+        {
+          "type": "skirt",
+          "name": "Knife-pleated skirt",
+          "visible": true,
+          "parts": 0,
+          "raw_vertices": 0,
+          "note": "no geometry in archive"
+        }
+      ]
+    },
+    "reference_images": 5,
+    "a4_expectations": {
+      "render_style": {
+        "expected": "anime",
+        "observed": "anime",
+        "status": "match"
+      },
+      "anime_face": {
+        "expected": true,
+        "observed": true,
+        "status": "match"
+      },
+      "layers": {
+        "expected": 24,
+        "observed": 24,
+        "status": "match"
+      },
+      "extra_bones": {
+        "expected": 71,
+        "status": "runtime_only",
+        "note": "cannot be read from the committed archive; confirm on a live original run"
+      },
+      "body_vertices": {
+        "expected": 54412,
+        "status": "runtime_only",
+        "note": "cannot be read from the committed archive; confirm on a live original run"
+      },
+      "display_attachment_vertices": {
+        "expected": 225638,
+        "status": "runtime_only",
+        "note": "cannot be read from the committed archive; confirm on a live original run"
+      },
+      "cloth_control_points": {
+        "expected": 3290,
+        "status": "runtime_only",
+        "note": "cannot be read from the committed archive; confirm on a live original run"
+      }
+    }
+  },
+  "qa_json": {
+    "path": "output/Garden-check/qa.json",
+    "exists": true,
+    "provenance": "historical_release",
+    "case_count": 11,
+    "tags": [
+      "idle",
+      "walk",
+      "run",
+      "jump",
+      "land",
+      "camera",
+      "sport",
+      "garden",
+      "original",
+      "pause",
+      "resume"
+    ],
+    "pass": true,
+    "errors": [],
+    "summary": {
+      "fps_min": 3.8,
+      "fps_max": 25.1,
+      "body_vertices": [
+        54412
+      ],
+      "display_vertices": [
+        160088,
+        219263,
+        225638
+      ],
+      "extra_bones": [
+        71
+      ],
+      "cloth_control_points": [
+        0,
+        1080,
+        3290
+      ],
+      "all_finite": true,
+      "all_face": true,
+      "items_per_case": [
+        24
+      ]
+    },
+    "a4_crosscheck": {
+      "extra_bones_match": true,
+      "body_vertices_match": true,
+      "display_vertices_match": true,
+      "cloth_control_points_match": true
+    },
+    "note": "These qa.json numbers were captured on the historical Windows release run; this run did not re-run the original game."
+  },
+  "published_images": {
+    "provenance": "this_run_static",
+    "images": [
+      {
+        "path": "output/Garden-check/jump.png",
+        "exists": true,
+        "bytes": 402981,
+        "sha256": "3c4814b19299f9f9ac35625fbfffad2ed979bb4edc284adad4f1f7eecb36d8f6",
+        "sha_match": true,
+        "width": 1340,
+        "height": 830
+      },
+      {
+        "path": "output/Garden-check/no-jacket.png",
+        "exists": true,
+        "bytes": 489141,
+        "sha256": "7987fa237c431481b87bf14d7fb20aa7c4c478a98af87fa2fb36085c621ae87a",
+        "sha_match": true,
+        "width": 1340,
+        "height": 830
+      },
+      {
+        "path": "output/Garden-check/petite.png",
+        "exists": true,
+        "bytes": 333894,
+        "sha256": "d1947b679d608b2c21b22851af7f8b46fbeb31cb3e0bb8f99ff866295e2a50b7",
+        "sha_match": true,
+        "width": 1340,
+        "height": 830
+      },
+      {
+        "path": "output/Garden-check/portrait.png",
+        "exists": true,
+        "bytes": 584198,
+        "sha256": "f3d87a684e04cd191ee3bea1b7698fc8cfe6ad50cf7086601f521121857fe5bf",
+        "sha_match": true,
+        "width": 1340,
+        "height": 830
+      },
+      {
+        "path": "output/Garden-check/rear.png",
+        "exists": true,
+        "bytes": 411715,
+        "sha256": "8114eb46b6ca066127f036c08fe6bb4828d4c87b939f79fc4531fed32249dd73",
+        "sha_match": true,
+        "width": 1340,
+        "height": 830
+      },
+      {
+        "path": "output/Garden-check/sprint.png",
+        "exists": true,
+        "bytes": 389410,
+        "sha256": "3bc18926a74b5238e86301e3d8ff9127f44b6becf37bb1471ace745384025ed6",
+        "sha_match": true,
+        "width": 1340,
+        "height": 830
+      },
+      {
+        "path": "output/Garden-check/start.png",
+        "exists": true,
+        "bytes": 415401,
+        "sha256": "0576d21f29849a58089b071398321e6c2401c32f82ee10cd53b6ebee9e416193",
+        "sha_match": true,
+        "width": 1340,
+        "height": 830
+      },
+      {
+        "path": "output/Garden-check/style-garden.png",
+        "exists": true,
+        "bytes": 479304,
+        "sha256": "dd3607181bbfb6f8d80592402c8b042ca373944fc8e342d70c973f2fe76b25f8",
+        "sha_match": true,
+        "width": 1340,
+        "height": 830
+      },
+      {
+        "path": "output/Garden-check/style-sport.png",
+        "exists": true,
+        "bytes": 503084,
+        "sha256": "f60284019a8a8acbe6efdb1f225a56743e74346b9e812eaaba864e7afe94838e",
+        "sha_match": true,
+        "width": 1340,
+        "height": 830
+      },
+      {
+        "path": "output/Garden-check/wardrobe.png",
+        "exists": true,
+        "bytes": 505186,
+        "sha256": "3132f65bd26696843fbdceb59b14bc3022579ea0776720f8ec4e23e6448af3d4",
+        "sha_match": true,
+        "width": 1340,
+        "height": 830
+      },
+      {
+        "path": "output/Garden-check/wind.png",
+        "exists": true,
+        "bytes": 476821,
+        "sha256": "7509b8fb9d543679ba6881ef665eb617d9d16b2b5c566296e1b9ba6b547afc9e",
+        "sha_match": true,
+        "width": 1340,
+        "height": 830
+      },
+      {
+        "path": "output/Lilia-Contact-views/back.png",
+        "exists": true,
+        "bytes": 1819395,
+        "sha256": "f28dac053626fe7e7e15a6f897f56db40b38dec8ff394c61f40927ff15a51760",
+        "sha_match": true,
+        "width": 1840,
+        "height": 2392
+      },
+      {
+        "path": "output/Lilia-Contact-views/coat.png",
+        "exists": true,
+        "bytes": 2191361,
+        "sha256": "fd7d38768feea71b88e4259b1c4ebc0c54deee233cbfc1674931fc6bb606f01c",
+        "sha_match": true,
+        "width": 1840,
+        "height": 2392
+      },
+      {
+        "path": "output/Lilia-Contact-views/face.png",
+        "exists": true,
+        "bytes": 1670317,
+        "sha256": "d738f95fb564f6aeb818c78a35c59a7fa0c7bc6b9f7cca450997f063ba51e873",
+        "sha_match": true,
+        "width": 1840,
+        "height": 2392
+      },
+      {
+        "path": "output/Lilia-Contact-views/front.png",
+        "exists": true,
+        "bytes": 1741554,
+        "sha256": "6271f056ff2cc34547be73d005b4dc3653ee05b02b9cb58a31ba783e833185d1",
+        "sha_match": true,
+        "width": 1840,
+        "height": 2392
+      },
+      {
+        "path": "output/Lilia-Contact-views/hero.png",
+        "exists": true,
+        "bytes": 1768431,
+        "sha256": "d37504c2d2f2ab6632d87b655ddf051f7d2a8357afddd3d90ae07292edf33ecf",
+        "sha_match": true,
+        "width": 1840,
+        "height": 2392
+      },
+      {
+        "path": "output/Lilia-Contact-views/profile.png",
+        "exists": true,
+        "bytes": 1733233,
+        "sha256": "3f5461fca1d29dd02be994afdf817443bbfb6a04f076876176939918699ffa57",
+        "sha_match": true,
+        "width": 1840,
+        "height": 2392
+      },
+      {
+        "path": "output/Lilia-Contact-views/quarter.png",
+        "exists": true,
+        "bytes": 1796987,
+        "sha256": "b8df48119bf19e04ce1f3cc545ae034b3705d6c8c0242fbe72922b35a677603d",
+        "sha_match": true,
+        "width": 1840,
+        "height": 2392
+      },
+      {
+        "path": "output/Lilia-Contact-views/rear.png",
+        "exists": true,
+        "bytes": 1689051,
+        "sha256": "592c1b46851cb12fd1f2242c0dbdfdd2a046dddd9e809455ad3f171f477ebb4e",
+        "sha_match": true,
+        "width": 1840,
+        "height": 2392
+      },
+      {
+        "path": "output/Lilia-Contact-views/right.png",
+        "exists": true,
+        "bytes": 1639866,
+        "sha256": "f5572dad29986101223836dc7dccd9db3a24790cd5d29b35b09ef9d4de1c9dd3",
+        "sha_match": true,
+        "width": 1840,
+        "height": 2392
+      }
+    ],
+    "mismatches": [],
+    "count": 20
+  }
+}

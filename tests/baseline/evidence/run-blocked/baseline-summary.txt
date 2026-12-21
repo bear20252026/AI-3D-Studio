@@ -1,0 +1,17 @@
+M1-02 baseline summary
+============================================================
+status: blocked
+environment: linux/x64 node=v22.24.0 python=Python 3.12.11 browser=None
+gpu: None
+project:  bytes=None sha256=None
+
+motion check: NOT RUN (not run: original run blocked in this environment)
+
+blockers:
+  - [MISSING_NODE_MODULES] humanoit/node_modules is absent; playwright-core/vite/ws cannot be imported.
+  - [MISSING_EPIC_ASSETS] Local Humanoit authorized asset cache (~/Humanoit) is absent; Epic base body cannot load.
+  - [MISSING_COMPANION_PACKAGES] HUMANOIT_PACKAGES_ROOT directory does not exist.
+  - [MISSING_EPIC_RUNTIME_CACHE] HUMANOIT_EPIC_ROOT directory does not exist.
+  - [NO_GPU_BROWSER] Neither Google Chrome nor Microsoft Edge was found on PATH/common paths.
+
+Live fields above were captured by this run. Committed output/ images and qa.json are historical release data and are not this-run measurements.
