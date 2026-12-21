@@ -6,7 +6,7 @@
     "protocol_version": 1,
     "server_version": "0.1.0",
     "max_line_bytes": 65536,
-    "capabilities": ["capture-png", "subscribe", "worker-nodepipe", "idempotent-replay"],
+    "capabilities": ["capture-png", "subscribe", "worker-nodepipe", "idempotent-replay", "project-version", "target-object-id"],
     "session_count": 1
   }
 }

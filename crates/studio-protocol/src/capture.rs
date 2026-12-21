@@ -6,6 +6,7 @@
 use serde::{Deserialize, Serialize};
 
 use crate::enums::RenderBackend;
+use crate::ids::{ProjectVersion, TargetObjectId};
 
 /// 三维点位（米，不含角色离地高度）。
 #[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize)]
@@ -48,6 +49,12 @@ pub struct CaptureMetadata {
     pub render_backend: RenderBackend,
     /// 物理采样时间（UTC RFC3339）。
     pub physics_sample_time: String,
+    /// 抓图时的工程版本；抓图结果通过它 + 文件摘要定位到确定工程版本。
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub project_version: Option<ProjectVersion>,
+    /// 本帧关联的目标对象 ID（M1 仅记录，不实现对象级过滤 / 写入）。
+    #[serde(default)]
+    pub target_object_ids: Vec<TargetObjectId>,
     /// PNG 文件字节的 SHA-256（小写十六进制）。
     pub file_sha256: String,
     /// PNG 字节数。

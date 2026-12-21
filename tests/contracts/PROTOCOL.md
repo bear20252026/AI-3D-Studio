@@ -36,6 +36,8 @@
 | `session_id` | 1–64 字符；小写字母数字与 `-` / `_` | 调用方在 `open` 指定的会话名称，后续请求凭它访问同一常驻会话 |
 | `task_id` | `task-<1–16 位数字>`，如 `task-17` | 服务端分配，标识一个异步任务；`result` 按它查询留存结果 |
 | `generation`（代次） | `u32`，从 1 起；未绑定工程为 0 | 同一工程每重新载入一次（崩溃重开、停止后再开、上下文丢失重建）加一。旧代次结果不得混入新代次 |
+| `project_version`（工程版本） | `pv1:<64 位小写十六进制 SHA-256>`，如 `pv1:9f86d0…0a08` | 由后台按工程**字节内容摘要**生成：同一内容取值稳定，内容变化必然变化。M1 只读写原版 `.humanoit`，摘要取工程包字节（与工程摘要 `sha256` 同源）。抓图结果通过它 + 文件摘要定位到确定工程版本 |
+| `target_object_id`（目标对象 ID） | `obj:<namespace>:<id>`；命名空间 1–32 小写字母数字 `-`，ID 1–64 小写字母数字 `.` / `_` / `-`，如 `obj:bone:hair-tail-01`、`obj:cloth:skirt-layer-03` | Studio 自身对象标识。M1 只预留字段，不实现对象级过滤 / 写入语义；M3 多 AI 编辑与对象级冲突检查时启用。协议层**禁止**出现 `.op` 文档、Jian、编辑器 UI / GUI 线程类型 |
 
 ## 4. 请求信封
 
@@ -69,8 +71,8 @@
 | `client` | object? | `{ name, version }` 客户端信息 |
 
 结果 `ServerInfo`：`protocol_version`、`server_version`、`max_line_bytes`、
-`capabilities`（数组，如 `capture-png`、`subscribe`、`worker-nodepipe`、`idempotent-replay`）、
-`session_count`。
+`capabilities`（数组，如 `capture-png`、`subscribe`、`worker-nodepipe`、`idempotent-replay`、
+`project-version`、`target-object-id`）、`session_count`。
 
 ### 5.2 `open`（打开 / 复用工程，立即返回任务号）
 
@@ -84,7 +86,7 @@
 | `options.view` | string? | 初始视角 |
 
 结果 `OpenResult`：`task_id`、`session_id`、`generation`、`status`（初始 `queued`）、
-`project`（摘要：`path`、`name`、`bytes`、`sha256`）。
+`project`（摘要：`path`、`name`、`bytes`、`sha256`、`project_version`）。
 
 行为约定：缺少用户确认 → `consent_required`（details.`required_consents`）；
 缺少依赖 / 资源 → `missing_assets`（details.`missing_assets`）；工程内容与已载入版本
@@ -115,7 +117,13 @@
 
 ### 5.5 `capture`（抓无损 PNG，返回文件位置）
 
-参数：`view`?、`width`?、`height`?（为 0 拒绝；缺省原尺寸）。
+参数：
+
+| 字段 | 类型 | 含义 |
+| --- | --- | --- |
+| `view` | string? | 视角 / 命名机位；缺省当前相机 |
+| `width` / `height` | u32? | 输出像素尺寸；为 0 拒绝，缺省原尺寸 |
+| `target_object_ids` | `obj:*`[] | 目标对象 ID 列表。M1 缺省为空（表示当前场景全部对象），仅预留，不实现对象级过滤 / 写入；M3 启用 |
 
 结果 `CaptureResult`：`task_id`、`status`、`image`（`CaptureImage`，§8）。
 相机临时切换后由工作进程恢复原位。**不在命令通道传 Base64 或帧字节。**
@@ -222,7 +230,7 @@
 | `session_id` | string | 会话 ID |
 | `generation` | u32 | 会话代次 |
 | `worker` | WorkerIdentity | 进程 / 浏览器 / 页面 / 上下文身份（见 §9） |
-| `project` | ProjectDigest? | `path`、`name`、`bytes`、`sha256` |
+| `project` | ProjectDigest? | `path`、`name`、`bytes`、`sha256`、`project_version` |
 | `phase` | LoadPhase | 加载 / 运行阶段，见 §7.1 |
 | `collected_at` | string | 本快照采集时间（UTC RFC3339） |
 | `latest_valid_frame_at` | string? | 最近有效画面时间；尚无则 null |
@@ -267,6 +275,8 @@
 | `format` | string | M1 固定 `"png"` |
 | `render_backend` | enum | `webgl` / `webgpu` / `unknown` |
 | `physics_sample_time` | string | 物理采样时间（UTC RFC3339） |
+| `project_version` | `pv1:*`? | 抓帧时的工程版本；抓图结果通过它 + `file_sha256` 定位到确定工程版本 |
+| `target_object_ids` | `obj:*`[] | 本帧关联的目标对象 ID（M1 仅记录，不做对象级过滤 / 写入） |
 | `file_sha256` | string | PNG 字节 SHA-256 |
 | `bytes` | u64 | PNG 字节数 |
 
@@ -314,7 +324,7 @@
 | --- | --- | --- |
 | `open` | `WorkerOpen`：`project_path`、`accepted_consents`[] | 显式传入请求工程；禁止静默改用内置角色 |
 | `motion` | `WorkerMotion`：`sequence`[]、`seed`? | 提交动作时序 |
-| `capture` | `WorkerCapture`：`view`?、`width`?、`height`? | 抓帧 |
+| `capture` | `WorkerCapture`：`view`?、`width`?、`height`?、`target_object_ids`[] | 抓帧 |
 | `status` | `WorkerStatus`：`{}` | 索取最近状态 |
 | `stop` | `WorkerStop`：`reason`? | 停止会话页面 |
 | `shutdown` | `WorkerShutdown`：`{}` | 请求工作进程退出 |
@@ -325,8 +335,8 @@
 | --- | --- | --- |
 | `ready` | `ReadyEvent`：`pid`、`browser_id`、`page_id`、`webgl_context_id`、`load_count`、`phase` | 进程 / 页面 / 上下文就绪，身份可核查 |
 | `progress` | `ProgressEvent`：`phase`、`message`?、`percent`?（0–100） | 加载进度 |
-| `state` | `StateEvent`：`snapshot` | 最近状态快照 |
-| `capture_done` | `CaptureDoneEvent`：`png_path`、`metadata` | 图片与元数据落盘完成 |
+| `state` | `StateEvent`：`snapshot` | 最近状态快照；`snapshot.project.project_version` 回填当前工程版本 |
+| `capture_done` | `CaptureDoneEvent`：`png_path`、`metadata` | 图片与元数据落盘完成；`metadata.project_version` 与 `target_object_ids` 随帧记录 |
 | `motion_done` | `MotionDoneEvent`：`status`、`ticks`、`contact_steps`、`all_finite`、`finished_at` | 运动任务完成与物理统计 |
 | `fault` | `FaultEvent`：`code`、`message`、`diagnostic_path`?、`fatal` | 故障；`fatal` 时代次将在重开后递增，旧结果不得混入 |
 
@@ -352,11 +362,37 @@
 - 枚举新增取值只能追加，不能改写字面量；删除或改写字面量属于不兼容变更。
 - 工作进程协议与控制通道协议同受 `PROTOCOL_VERSION` 约束；版本协商以 `hello` 为准。
 
+### 13.1 本轮新增字段的兼容约定（v1）
+
+- `project_version`（工程摘要、抓帧元数据）与 `target_object_ids`（capture 参数、
+  抓帧元数据）为**可选新增字段**：旧 peer 省略时，新类型解析为 `None` / 空列表，
+  不得报错；新 peer 输出缺省字段时按 `#[serde(default)]` 处理。
+- M1 起后端在工程摘要与抓帧元数据中**必须回填** `project_version`；字段缺失仅用于
+  兼容旧客户端 / 旧样例。
+- 取值格式受校验：`pv1:<64 位小写十六进制>`、`obj:<namespace>:<id>`；非法格式在
+  反序列化阶段拒绝。
+
+### 13.2 协议类型边界
+
+- 协议层**禁止**出现 `.op` 文档、Jian 类型、编辑器 UI / GUI 线程或界面控件类型；
+  OP Studio / Jian 的文件格式、UI 类型与命令只允许出现在评估适配器内部，不进入
+  本协议信封与 Rust 共享类型。
+- `target_object_id` 仅是 Studio 自身不透明对象句柄；对象级读写、冲突检查属于
+  M3 多 AI 编辑范畴，M1 不实现。
+
+### 13.3 任务 #10 回放复用
+
+Issue #10（OP Studio 模块独立使用实验）直接复用本批样例验证三类行为：
+状态查询（`status` / `result` 样例）、重复请求去重（同 ID 同内容回放、
+同 ID 不同内容 `request_conflict`）、断线后按原 `request_id` 查结果（`result`
+按 `request_id` 查询样例 `requests/result-by-request-id.request.json`）。
+实验不另立消息格式；未引入 OP 依赖前，05 / 06 沿用本协议。
+
 ## 14. 样例索引
 
 | 目录 | 内容 |
 | --- | --- |
-| `samples/requests/` | 八个方法的请求样例 |
+| `samples/requests/` | 八个方法的请求样例（含带 `target_object_ids` 的 `capture-targets.request.json`、按原请求 ID 查询的 `result-by-request-id.request.json`） |
 | `samples/responses/` | 成功响应样例（hello / open / status 加载中 / status 运行中 / motion / capture / stop / result / subscribe） |
 | `samples/responses/errors/` | 版本不匹配、参数错误、request_conflict、consent_required、missing_assets、session_not_found、busy、webgl_context_lost |
 | `samples/state/` | 加载中与运行中独立快照 |
@@ -364,4 +400,17 @@
 | `samples/worker/` | 六条命令与六条事件 |
 
 集成测试：`crates/studio-protocol/tests/contracts.rs`，遍历上述样例验证
-解析、往返、版本 / 参数拒绝、冲突与幂等、枚举字面量稳定。
+解析、往返、版本 / 参数拒绝、冲突与幂等、枚举字面量稳定，以及工程版本 /
+对象 ID 的校验、新旧字段兼容解析与往返。
+
+## 15. 给后续任务的交接要点
+
+- **03 资源**：工程摘要 `project_version` 由工程包字节摘要生成；资源复用 / 变更
+  判定可与 `sha256` 同源对照。
+- **04 无头运行**：worker `state` 事件须经 `snapshot.project.project_version`
+  回填当前工程版本；`capture_done` 元数据随帧携带 `project_version` 与
+  `target_object_ids`；`capture` 命令透传 `target_object_ids`，M1 不做对象过滤。
+- **05 host**：生成并留存 `project_version`；快照 / 抓帧结果据此定位确定工程版本；
+  按 `fingerprint` / `classify` 实现同 ID 回放与 `request_conflict`。
+- **06 CLI**：透传 `target_object_ids`（可选）；展示抓帧元数据中的工程版本；
+  断线后按原 `request_id` 调 `result`，不盲目重发副作用命令。

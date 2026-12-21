@@ -8,6 +8,7 @@ use serde::{Deserialize, Serialize};
 use crate::capture::CaptureImage;
 use crate::enums::TaskStatus;
 use crate::error::ErrorBody;
+use crate::ids::TargetObjectId;
 use crate::state::{ProjectDigest, SessionSnapshot};
 
 /// 调用方客户端信息（握手时可选上报）。
@@ -94,6 +95,10 @@ pub struct CaptureParams {
     /// 输出高度（像素）；缺省为原尺寸。
     #[serde(skip_serializing_if = "Option::is_none")]
     pub height: Option<u32>,
+    /// 目标对象 ID 列表。M1 缺省为空（表示当前场景全部对象），
+    /// 仅预留字段，不实现对象级过滤 / 写入语义；M3 多 AI 编辑时启用。
+    #[serde(default)]
+    pub target_object_ids: Vec<TargetObjectId>,
 }
 
 /// `stop` 参数。

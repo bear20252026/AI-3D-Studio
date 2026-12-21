@@ -19,6 +19,8 @@
       "format": "png",
       "render_backend": "webgl",
       "physics_sample_time": "2026-12-21T13:02:09Z",
+      "project_version": "pv1:9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08",
+      "target_object_ids": ["obj:bone:hair-tail-01", "obj:cloth:skirt-layer-03"],
       "file_sha256": "3a7bd5f384c9f1b6e4f7b3c2d1e09876543210fedcba9876543210fedcba9876",
       "bytes": 2914772
     }

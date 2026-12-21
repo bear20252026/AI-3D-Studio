@@ -1,5 +1,4 @@
-   Compiling studio-protocol v0.1.0 (/home/user/Doubao/chats/38413064163954213/studio-01/crates/studio-protocol)
-    Finished `test` profile [unoptimized + debuginfo] target(s) in 13.76s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2.21s
      Running unittests src/main.rs (target/debug/build/studio-cli/27922d6554d7690a/out/studio_cli-27922d6554d7690a)
 
 running 0 tests
@@ -14,15 +13,17 @@ test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; fini
 
      Running unittests src/lib.rs (target/debug/build/studio-protocol/7305ddea7b63ef21/out/studio_protocol-7305ddea7b63ef21)
 
-running 14 tests
+running 16 tests
 test enums::tests::enum_strings_are_stable ... ok
 test enums::tests::unknown_variant_rejected ... ok
 test fingerprint::tests::different_id_is_new ... ok
-test fingerprint::tests::same_id_different_method_is_conflict ... ok
-test fingerprint::tests::same_id_same_content_is_replay ... ok
 test fingerprint::tests::same_id_different_params_is_conflict ... ok
+test fingerprint::tests::same_id_different_method_is_conflict ... ok
+test ids::tests::project_version_rules ... ok
+test fingerprint::tests::same_id_same_content_is_replay ... ok
 test ids::tests::request_id_rules ... ok
 test ids::tests::session_id_rules ... ok
+test ids::tests::target_object_id_rules ... ok
 test ids::tests::task_id_rules ... ok
 test util::tests::rfc3339_shape ... ok
 test util::tests::sha256_shape ... ok
@@ -30,25 +31,31 @@ test validation::tests::missing_session_rejected ... ok
 test validation::tests::motion_requires_nonempty_sequence ... ok
 test validation::tests::version_mismatch_rejected ... ok
 
-test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 16 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
 
      Running tests/contracts.rs (target/debug/build/studio-protocol/e64474314f0f1df9/out/contracts-e64474314f0f1df9)
 
-running 12 tests
+running 18 tests
+test capture_targets_request_parses_typed ... ok
+test capture_response_carries_project_version ... ok
 test error_code_strings_are_stable_and_complete ... ok
+test hello_capabilities_declare_version_and_targets ... ok
 test invalid_argument_rejected ... ok
+test invalid_version_and_target_ids_rejected ... ok
+test legacy_samples_without_new_fields_still_parse ... ok
 test load_phase_strings_are_stable ... ok
-test request_samples_parse_and_validate ... ok
+test project_version_and_targets_roundtrip ... ok
+test error_response_samples_parse_typed ... ok
 test same_id_different_content_conflicts ... ok
 test same_id_same_content_is_replay ... ok
-test error_response_samples_parse_typed ... ok
 test state_samples_parse ... ok
+test request_samples_parse_and_validate ... ok
 test subscription_event_samples_parse ... ok
 test unknown_version_rejected ... ok
 test success_response_samples_parse_typed ... ok
 test worker_command_samples_parse ... ok
 
-test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s
+test result: ok. 18 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
 
    Doc-tests studio_protocol
 
