@@ -15,6 +15,7 @@ members = [
     "crates/studio-protocol",
     "crates/studio-host",
     "crates/studio-cli",
+    "crates/studio-viewer",
 ]
 
 [workspace.package]
