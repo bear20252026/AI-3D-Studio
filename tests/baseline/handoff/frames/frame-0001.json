@@ -1,0 +1,33 @@
+{
+  "schema": "studio-handoff-frame/v1",
+  "frameNumber": 1,
+  "timestampUtc": "2026-12-21T06:00:00.000Z",
+  "monotonicSeconds": 0.0,
+  "stage": "physics_ready",
+  "action": "idle",
+  "metadataOnly": true,
+  "size": {
+    "width": 1840,
+    "height": 2392
+  },
+  "pixelFormat": "RGBA8",
+  "colorSpace": "sRGB",
+  "layout": "row-major, top-to-bottom, 4 bytes per pixel (R,G,B,A)",
+  "frameFile": "work/studio-runs/handoff-frames/frame-0001.rgba8",
+  "frameBytes": 17605120,
+  "frameSha256": "d34a1e969a25bc708615ee21840d3d2789db5d5df4f592825c6503d31ddac577",
+  "committedToRepo": false,
+  "source": {
+    "path": "output/Lilia-Contact-views/front.png",
+    "bytes": 1741554,
+    "sha256": "6271f056ff2cc34547be73d005b4dc3653ee05b02b9cb58a31ba783e833185d1",
+    "provenance": "historical_release",
+    "note": "Historical release image committed to the repository; offline display-cost reference only. Not a this-run live capture, not motion evidence, and not real-machine FPS evidence."
+  },
+  "generation": {
+    "script": "tests/baseline/py/make_handoff_frames.py",
+    "command": "python3 tests/baseline/py/make_handoff_frames.py",
+    "reusedSourceAcrossFrames": true,
+    "note": "Same source image reused for multiple frame numbers/timestamps; only for window display-cost comparison, slow-consumer and reconnect tests."
+  }
+}

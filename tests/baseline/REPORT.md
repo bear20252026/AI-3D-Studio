@@ -16,7 +16,9 @@
 | `py/compare_png.py` | PNG 对比：差异图、通道/整体平均与最大绝对差、变化像素比例、变化包围盒 |
 | `py/check_motion.py` | 运动与物理证据校验：有限性、动漫脸、顶点稳定、位移/跳高、落地、ticks/steps 推进、腾空帧与落地记录 |
 | `py/summarize.py` | 汇总脱敏指标 JSON + 人类可读摘要（绝对路径替换为仓库相对路径，保留摘要与数值） |
-| `evidence/` | 本次真实探测与静态核对输出（见 §8 清单） |
+| `py/make_handoff_frames.py` | 生成 M1-11 离线 RGBA8 对照帧与元数据（可复现，含回读校验） |
+| `handoff/` | #11 窗口对照帧的小元数据 `frames/frame-####.json` 与 `manifest.json`；raw RGBA8 不入库，由脚本生成到被忽略的 `work/studio-runs/handoff-frames/` |
+| `evidence/` | 本次真实探测与静态核对输出（见 §9 清单） |
 
 ## 2. 本次实测：静态核对结果（this_run_static）
 
@@ -237,15 +239,62 @@ python3 tests/baseline/py/summarize.py --run-dir work/studio-runs/baseline-001
 
 真机复跑后，在 `run-manifest.json` 的案例上核对：层数 24、附加骨骼 71、人体顶点 54,412、显示附件顶点 225,638（原装配装）、布料控制点 3,290（原装配装）。本次仅完成静态侧核对，运行时计数待真机确认。
 
-## 7. 未测项清单（本次 Linux 环境）
+## 7. 给 M1-11 的帧交接（窗口显示成本对照）
+
+> 用途边界：这批离线帧**只用于 M1-11（Jian vs egui）两个窗口的显示/回读/传输成本对照**。它们来自仓库已发布的历史原图，**不是本次实测画面，不是运动证据，也不是实机帧率证据**；同一图源被复用到多个帧号/时间戳，仅用于慢消费者与重连路径测试。
+
+### 7.1 帧契约（`studio-handoff-frame/v1`）
+
+| 字段 | 约定 |
+| --- | --- |
+| 像素格式 | **RGBA8**，每像素 4 字节，通道顺序 R,G,B,A |
+| 布局 | 行优先（row-major），自上而下；字节数 = `width × height × 4` |
+| 色彩空间 | **sRGB**；导出时不做 gamma 或色彩空间转换 |
+| 解码（Python） | `numpy.frombuffer(raw, dtype=np.uint8).reshape(height, width, 4)` |
+| 帧号 | 整数 `frameNumber`（样本固定 1/2/3；真机帧取 `game.g.frames`） |
+| 时间戳 | `timestampUtc`（ISO-8601 UTC）+ `monotonicSeconds`（单调秒） |
+| 加载阶段 | `stage`：`physics_ready` / `running` 等里程碑 |
+| 动作状态 | `action`（样本元数据，`metadataOnly=true`；真机帧取 `game.g.action`） |
+
+### 7.2 本次生成的离线样例（历史发布图，非本次实测）
+
+| 帧号 | UTC 时间戳 | 单调秒 | 阶段 | 动作 | 尺寸 | 字节数 | RGBA8 SHA-256 | 来源 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 1 | 2026-12-21T06:00:00.000Z | 0.0 | physics_ready | idle | 1840×2392 | 17,605,120 | `d34a1e969a25bc708615ee21840d3d2789db5d5df4f592825c6503d31ddac577` | `output/Lilia-Contact-views/front.png` |
+| 2 | 2026-12-21T06:00:01.000Z | 1.0 | running | idle | 1840×2392 | 17,605,120 | `d34a1e969a25bc708615ee21840d3d2789db5d5df4f592825c6503d31ddac577` | `output/Lilia-Contact-views/front.png`（复用） |
+| 3 | 2026-12-21T06:00:02.000Z | 2.0 | running | idle | 1340×830 | 4,448,800 | `2d12dbdb739de809e2d1654a4cc41f7f3f14acb997f2f15a2055872b6292f09a` | `output/Garden-check/portrait.png` |
+
+- **入库边界**：raw RGBA8 是约 38 MiB 的二进制，**不提交进仓库**（仓库只留脚本、清单、小元数据与脱敏指标）。脚本默认把 raw 写到被根 `.gitignore` 忽略的独立运行目录 `work/studio-runs/handoff-frames/frame-####.rgba8`；`tests/baseline/.gitignore` 另兜底忽略 `*.rgba8`。
+- 已入库的小元数据：`tests/baseline/handoff/frames/frame-####.json`（宽高、格式、色彩空间、帧号、时间戳、动作、字节数、SHA-256、来源路径与源 SHA-256）；汇总清单 `tests/baseline/handoff/manifest.json`。元数据里的 `frameFile` 指向被忽略的 raw 相对路径，`committedToRepo=false`。
+- 文件系统上当前保留的 raw（供 #11 直接读取，被 gitignore、不入库）：
+  - `work/studio-runs/handoff-frames/frame-0001.rgba8` — 17,605,120 B，SHA-256 `d34a1e969a25bc708615ee21840d3d2789db5d5df4f592825c6503d31ddac577`
+  - `work/studio-runs/handoff-frames/frame-0002.rgba8` — 17,605,120 B，SHA-256 `d34a1e969a25bc708615ee21840d3d2789db5d5df4f592825c6503d31ddac577`
+  - `work/studio-runs/handoff-frames/frame-0003.rgba8` — 4,448,800 B，SHA-256 `2d12dbdb739de809e2d1654a4cc41f7f3f14acb997f2f15a2055872b6292f09a`
+- 复现命令（raw 被删时按此重新生成）：
+  ```bash
+  python3 tests/baseline/py/make_handoff_frames.py
+  ```
+  脚本会重新解码原图、写 raw RGBA8 到 `work/studio-runs/handoff-frames/`、做回读逐字节校验，并刷新 `evidence/handoff-frames.json` / `.txt`。可选参数 `--frames-dir/--meta-dir/--evidence-dir/--repo` 覆盖输出位置。
+
+### 7.3 真机基准完成后如何导出真实帧（同一契约）
+
+Windows 真机基线采集产出原尺寸 PNG 后，按同一格式导出 RGBA8 raw：解码 PNG → RGBA8 行优先字节；字段映射：`frameNumber=game.g.frames`、`timestampUtc`=物理采样时刻的 ISO-8601 UTC、`monotonicSeconds=game.g.time`、`stage`=采集里程碑、`action=game.g.action`、`size`=渲染输出宽高、`colorSpace=sRGB`、`source`=真机帧文件路径与 SHA-256。**真实帧保持原分辨率，不得为交接降采样。**
+
+### 7.4 基准测量注意事项
+
+- 测窗口显示/回读成本时，**错开其他 GPU 负载**（同一显卡上不并行重型渲染或其他任务），避免把别人的负载计入基准。
+- 对照动作保留**未参与调优的动作**片段；样本帧动作字段仅作元数据，不代表实测运动序列。
+
+## 8. 未测项清单（本次 Linux 环境）
 
 1. 未在本机启动原版 Humanoit 游戏（缺 Epic 授权资产、缺 node_modules、无 Chrome/Edge 硬件浏览器）。
 2. 未采集本次实测的同相机原版 PNG、冷启动阶段时间点（材质/首次绘制/物理就绪）、走跑跳位移、布料 ticks、接触 steps、腾空与落地事件。
 3. 未做同相机重复出图的像素波动范围测量与容差标定。
 4. 54,412 人体顶点、225,638 显示附件顶点、3,290 布料控制点、71 根附加骨骼未在本次运行时复核，仅与历史发布记录交叉核对。
 5. 长时间运行、断连重连、进程残留与 30 分钟内存趋势属于 M1-03/04/07/09 范围，本任务未覆盖。
+6. 给 #11 的交接帧为历史原图离线解码样例；真机原尺寸 RGBA8 帧待 Windows 基线完成后按 §7.3 同一契约导出，本次未产出真实原版运行帧。
 
-## 8. 证据文件清单
+## 9. 证据文件清单
 
 - `tests/baseline/evidence/env-probe.json` — 本次环境探测完整结果与 blockers。
 - `tests/baseline/evidence/static-check.json` — 工程/wardrobe/qa.json/发布图片静态核对结构化结果。
@@ -254,3 +303,4 @@ python3 tests/baseline/py/summarize.py --run-dir work/studio-runs/baseline-001
 - `tests/baseline/evidence/run-blocked/env.json` — 阻塞运行时保存的探测副本。
 - `tests/baseline/evidence/run-blocked/collect.log` — 采集驱动阻塞退出的真实日志。
 - `tests/baseline/evidence/run-blocked/baseline-summary.json` / `.txt` — 阻塞状态下的脱敏汇总。
+- `tests/baseline/evidence/handoff-frames.json` / `.txt` — #11 离线帧样例的尺寸、字节数与 SHA-256 校验输出。
