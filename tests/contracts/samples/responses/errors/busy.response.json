@@ -1,0 +1,13 @@
+{
+  "protocol_version": 1,
+  "request_id": "req-01J7BUSY0001",
+  "ok": false,
+  "error": {
+    "code": "busy",
+    "message": "当前已有一个活跃重型场景，等待其完成或显式切换后再试",
+    "retryable": true,
+    "details": {
+      "session_id": "demo"
+    }
+  }
+}
