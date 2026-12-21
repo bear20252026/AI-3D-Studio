@@ -1,0 +1,5 @@
+==================== op-editor-core ====================
+tree exit=0 direct=12 total=42
+build-first exit=0 149.01s
+build-incremental exit=0 9.56s
+test exit=0 passed=1557 failed=0

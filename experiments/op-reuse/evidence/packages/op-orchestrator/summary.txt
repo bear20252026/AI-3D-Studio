@@ -1,0 +1,7 @@
+==================== op-orchestrator ====================
+tree exit=0 direct=17 distinct_normal_crates=248
+build-first exit=0 13.27s (warm cache, lib)
+build-incremental exit=0 5.26s
+test exit=137 未完成：FUSE 文件锁(fuse_setlk)卡死 >2min 被 kill；0 Compiling，无通过/失败计数
+artifact: target/debug/libop_orchestrator.rlib 213.7 MiB
+blocker: 测试闭包大(300+ 测试模块, rquickjs/op-editor-ui/image/字体链)，且目标目录在 FUSE 挂载上文件锁卡死；4GiB 无交换。

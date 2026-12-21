@@ -1,0 +1,48 @@
+=== recursive submodule status ===
+ 1bff9040acdfc5aba1cc3574cd37af868bd4a538 vendor/agent (heads/main)
+ ffdd672cbda3abe5cd78d056fb75683f2a74f7fe vendor/casement (v0.30.13-7-gffdd672c)
+ 62ed0b8ff0cd85c69809122e9257254967fe80f7 vendor/jian (v0.1.4-16-g62ed0b8)
+=== actual HEAD per submodule ===
+vendor/agent -> 1bff9040acdfc5aba1cc3574cd37af868bd4a538
+vendor/casement -> ffdd672cbda3abe5cd78d056fb75683f2a74f7fe
+vendor/jian -> 62ed0b8ff0cd85c69809122e9257254967fe80f7
+=== nested .gitmodules? ===
+=== vendor tree ===
+agent
+anthropic-agent-sdk
+casement
+jian
+=== jian crates ===
+jian-a11y
+jian-action-surface
+jian-asp
+jian-cli
+jian-core
+jian-engine-ffi
+jian-gallery
+jian-gpu
+jian-host-desktop
+jian-host-web
+jian-host-wechat
+jian-jni
+jian-kit
+jian-model
+jian-ops-schema
+jian-platform
+jian-render
+jian-scene
+jian-text
+jian-ui
+jian-widgets
+=== agent crates ===
+agent
+agent-tools-code
+=== anthropic-agent-sdk (plain tree) ===
+Cargo.lock
+Cargo.toml
+CHANGELOG.md
+LICENSE
+README_API.md
+README.md
+SECURITY.md
+src

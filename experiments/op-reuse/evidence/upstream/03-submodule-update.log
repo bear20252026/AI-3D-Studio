@@ -1,0 +1,10 @@
+Submodule 'vendor/agent' (https://github.com/ZSeven-W/agent-rs.git) registered for path 'vendor/agent'
+Submodule 'vendor/casement' (https://github.com/ZSeven-W/casement.git) registered for path 'vendor/casement'
+Submodule 'vendor/jian' (https://github.com/ZSeven-W/jian.git) registered for path 'vendor/jian'
+Cloning into '/home/user/Doubao/chats/38413064163954213/upstream/op-studio/vendor/agent'...
+Cloning into '/home/user/Doubao/chats/38413064163954213/upstream/op-studio/vendor/casement'...
+Cloning into '/home/user/Doubao/chats/38413064163954213/upstream/op-studio/vendor/jian'...
+Submodule path 'vendor/agent': checked out '1bff9040acdfc5aba1cc3574cd37af868bd4a538'
+Submodule path 'vendor/casement': checked out 'ffdd672cbda3abe5cd78d056fb75683f2a74f7fe'
+Submodule path 'vendor/jian': checked out '62ed0b8ff0cd85c69809122e9257254967fe80f7'
+SUBMODULE_EXIT=0

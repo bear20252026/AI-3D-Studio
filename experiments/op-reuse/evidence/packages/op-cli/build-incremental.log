@@ -1,0 +1,15 @@
+warning: use of deprecated method `std::sync::atomic::Atomic::<u64>::fetch_update`: renamed to `try_update` for consistency
+  --> crates/op-editor-core/src/chat/instance.rs:18:18
+   |
+18 |                 .fetch_update(Ordering::Relaxed, Ordering::Relaxed, |value| {
+   |                  ^^^^^^^^^^^^
+   |
+   = note: `#[warn(deprecated)]` on by default
+help: replace the use of the deprecated method
+   |
+18 -                 .fetch_update(Ordering::Relaxed, Ordering::Relaxed, |value| {
+18 +                 .try_update(Ordering::Relaxed, Ordering::Relaxed, |value| {
+   |
+
+warning: `op-editor-core` (lib) generated 1 warning (run `cargo fix --lib -p op-editor-core` to apply 1 suggestion)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 17.06s

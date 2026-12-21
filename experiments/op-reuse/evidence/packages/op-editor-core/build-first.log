@@ -1,0 +1,101 @@
+   Compiling stable_deref_trait v1.2.1
+   Compiling zerofrom v0.1.8
+   Compiling yoke v0.8.4
+   Compiling zerovec v0.11.9
+   Compiling serde_core v1.0.228
+   Compiling tinystr v0.8.5
+   Compiling memchr v2.8.0
+   Compiling litemap v0.8.2
+   Compiling writeable v0.6.4
+   Compiling icu_locale_core v2.4.0
+   Compiling libm v0.2.16
+   Compiling zerotrie v0.2.5
+   Compiling potential_utf v0.1.5
+   Compiling utf8_iter v1.0.4
+   Compiling icu_properties_data v2.3.0
+   Compiling icu_collections v2.3.0
+   Compiling zmij v1.0.21
+   Compiling icu_normalizer_data v2.3.0
+   Compiling num-traits v0.2.19
+   Compiling generic-array v0.14.7
+   Compiling icu_provider v2.4.0
+   Compiling equivalent v1.0.2
+   Compiling smallvec v1.16.6
+   Compiling typenum v1.20.0
+   Compiling hashbrown v0.17.2
+   Compiling serde_json v1.0.157
+   Compiling serde v1.0.228
+   Compiling indexmap v2.14.0
+   Compiling futures-sink v0.3.32
+   Compiling pin-project-lite v0.2.19
+   Compiling itoa v1.0.18
+   Compiling futures-core v0.3.32
+   Compiling foldhash v0.2.0
+   Compiling futures-channel v0.3.32
+   Compiling indexmap v1.9.3
+   Compiling icu_properties v2.3.0
+   Compiling icu_normalizer v2.3.0
+   Compiling futures-task v0.3.32
+   Compiling hashbrown v0.12.3
+   Compiling slab v0.4.12
+   Compiling byteorder v1.5.0
+   Compiling futures-io v0.3.32
+   Compiling schemars v0.8.22
+   Compiling futures-util v0.3.32
+   Compiling hash32 v0.3.1
+   Compiling thiserror v1.0.69
+   Compiling heapless v0.9.4
+   Compiling slotmap v1.1.1
+   Compiling idna_adapter v1.2.1
+   Compiling block-buffer v0.10.4
+   Compiling crypto-common v0.1.7
+   Compiling percent-encoding v2.3.2
+   Compiling dyn-clone v1.0.20
+   Compiling form_urlencoded v1.2.3
+   Compiling libc v0.2.186
+   Compiling digest v0.10.7
+   Compiling idna v1.1.0
+   Compiling futures-executor v0.3.32
+   Compiling ordered-float v5.5.1
+   Compiling cfg-if v1.0.4
+   Compiling grid v0.14.0
+   Compiling cpufeatures v0.2.17
+   Compiling base64 v0.22.1
+   Compiling arrayvec v0.7.6
+   Compiling taffy v0.5.2
+   Compiling jian-ops-schema v0.1.4 (/home/user/Doubao/chats/38413064163954213/upstream/op-studio/vendor/jian/crates/jian-ops-schema)
+   Compiling sha2 v0.10.9
+   Compiling jian-core v0.1.4 (/home/user/Doubao/chats/38413064163954213/upstream/op-studio/vendor/jian/crates/jian-core)
+   Compiling rstar v0.14.0
+   Compiling futures v0.3.32
+   Compiling url v2.5.9
+   Compiling euclid v0.22.14
+   Compiling bitflags v2.11.1
+   Compiling deunicode v1.6.2
+   Compiling once_cell v1.21.4
+   Compiling unicode-segmentation v1.13.2
+   Compiling tracing-core v0.1.36
+   Compiling adler2 v2.0.1
+   Compiling glam v0.29.3
+   Compiling jian-widgets v0.1.4 (/home/user/Doubao/chats/38413064163954213/upstream/op-studio/vendor/jian/crates/jian-widgets)
+   Compiling miniz_oxide v0.8.9
+   Compiling tracing v0.1.44
+   Compiling op-ai v0.10.0 (/home/user/Doubao/chats/38413064163954213/upstream/op-studio/crates/op-ai)
+   Compiling op-i18n v0.10.0 (/home/user/Doubao/chats/38413064163954213/upstream/op-studio/crates/op-i18n)
+   Compiling op-util v0.10.0 (/home/user/Doubao/chats/38413064163954213/upstream/op-studio/crates/op-util)
+   Compiling op-editor-core v0.10.0 (/home/user/Doubao/chats/38413064163954213/upstream/op-studio/crates/op-editor-core)
+warning: use of deprecated method `std::sync::atomic::Atomic::<u64>::fetch_update`: renamed to `try_update` for consistency
+  --> crates/op-editor-core/src/chat/instance.rs:18:18
+   |
+18 |                 .fetch_update(Ordering::Relaxed, Ordering::Relaxed, |value| {
+   |                  ^^^^^^^^^^^^
+   |
+   = note: `#[warn(deprecated)]` on by default
+help: replace the use of the deprecated method
+   |
+18 -                 .fetch_update(Ordering::Relaxed, Ordering::Relaxed, |value| {
+18 +                 .try_update(Ordering::Relaxed, Ordering::Relaxed, |value| {
+   |
+
+warning: `op-editor-core` (lib) generated 1 warning (run `cargo fix --lib -p op-editor-core` to apply 1 suggestion)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 2m 28s

@@ -1,0 +1,13 @@
+## filesystem (2026-12-21 复测)
+/home/user 挂载类型: hpvs_fs (FUSE 类网络文件系统, rw,relatime,allow_other)
+df -T: fs-bdd812bf82559579 hpvs_fs
+
+## 观察到的环境约束
+- 无交换分区 (Swap: 0B)，总内存约 3.9 GiB。
+- 同一 VM 上有其他 M1 执行者的 cargo 并发运行，共享 ~/.cargo registry 包缓存锁。
+- op-orchestrator 的 `cargo test` 在该 FUSE 挂载的 target 目录上卡在文件锁
+  （fuse_setlk）超过 2 分钟，被 SIGKILL（exit 137）；日志 0 条 Compiling，
+  未进入测试编译/运行。重试验证为同一锁等待，按任务约束不再重复全量构建。
+- CARGO_BUILD_JOBS=1；RUSTUP_TOOLCHAIN=stable（覆盖上游 1.94 声明，实际 1.100.1）。
+- 独立实验工作区 target 位于 experiments/op-reuse/target（被 .gitignore 忽略）；
+  上游 target 缓存在仓库外 ../../upstream/op-studio/target（不提交）。

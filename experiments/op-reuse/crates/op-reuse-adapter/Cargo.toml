@@ -1,0 +1,22 @@
+# 最小适配/回放 crate：实际调用可独立使用的上游公开 API，并在适配层回放
+# M1-01 协议样例（状态查询、幂等去重、同 ID 冲突、断线按原 ID 查询）。
+#
+# 边界：本 crate 只链接上游 op-ai（传输无关、serde_json-only、无网络/凭据）。
+# op-editor-core / op-orchestrator / op-host-services 的可独立调用性在
+# analysis.rs 与 docs/reports/m1-op-reuse.md 中按源码与构建证据记录为阻塞点，
+# 不在本实验里强行链接整套 UI / 文档 / GPU 闭包。
+
+[package]
+name = "op-reuse-adapter"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+
+[[bin]]
+name = "op-reuse-adapter"
+path = "src/main.rs"
+
+[dependencies]
+# 上游 op-ai：path 指向仓库外固定检出；见 workspace 根 Cargo.toml 说明。
+op-ai = { path = "../../../../../upstream/op-studio/crates/op-ai" }
+serde_json = "1.0"

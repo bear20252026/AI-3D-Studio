@@ -1,0 +1,7 @@
+==================== op-host-services ====================
+tree exit=0 direct=49 distinct_normal_crates=457
+build-first 未完成：未在本环境取得编译结果（457 crate 重型闭包；目标目录 FUSE 挂载文件锁风险；按任务约束不重复全量编译）
+build-incremental 未测
+test 未完成：未运行
+artifact: 无（未编译）
+first_blocker: 闭包拉入 reqwest/axum/wgpu/krilla/resvg/协作运行时/github-copilot-sdk/keyring 等；无头后端仍绑定 EditorState + jian 场景 + op-pen-loader，未脱离上游文档/UI 闭包。

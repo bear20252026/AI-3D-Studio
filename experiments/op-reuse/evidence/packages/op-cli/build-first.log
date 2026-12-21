@@ -1,0 +1,57 @@
+   Compiling indexmap v2.14.0
+   Compiling serde_json v1.0.157
+   Compiling schemars v0.8.22
+   Compiling jian-ops-schema v0.1.4 (/home/user/Doubao/chats/38413064163954213/upstream/op-studio/vendor/jian/crates/jian-ops-schema)
+   Compiling parking_lot_core v0.9.12
+   Compiling string_cache_codegen v0.5.4
+   Compiling markup5ever v0.12.1
+   Compiling parking_lot v0.12.5
+   Compiling string_cache v0.8.9
+   Compiling log v0.4.29
+   Compiling taffy v0.5.2
+   Compiling rstar v0.14.0
+   Compiling euclid v0.22.14
+   Compiling html5ever v0.27.0
+   Compiling jian-core v0.1.4 (/home/user/Doubao/chats/38413064163954213/upstream/op-studio/vendor/jian/crates/jian-core)
+   Compiling jian-widgets v0.1.4 (/home/user/Doubao/chats/38413064163954213/upstream/op-studio/vendor/jian/crates/jian-widgets)
+   Compiling xml5ever v0.18.1
+   Compiling errno v0.3.14
+   Compiling zip v9.0.5
+   Compiling signal-hook-registry v1.4.8
+   Compiling markup5ever_rcdom v0.3.0
+   Compiling op-ai v0.10.0 (/home/user/Doubao/chats/38413064163954213/upstream/op-studio/crates/op-ai)
+   Compiling mio v1.2.0
+   Compiling include_dir_macros v0.7.4
+   Compiling twox-hash v2.1.5
+   Compiling bytemuck v1.25.0
+   Compiling bytes v1.11.1
+   Compiling image v0.25.10
+   Compiling tokio v1.54.1
+   Compiling ruzstd v0.9.1
+   Compiling op-editor-core v0.10.0 (/home/user/Doubao/chats/38413064163954213/upstream/op-studio/crates/op-editor-core)
+warning: use of deprecated method `std::sync::atomic::Atomic::<u64>::fetch_update`: renamed to `try_update` for consistency
+  --> crates/op-editor-core/src/chat/instance.rs:18:18
+   |
+18 |                 .fetch_update(Ordering::Relaxed, Ordering::Relaxed, |value| {
+   |                  ^^^^^^^^^^^^
+   |
+   = note: `#[warn(deprecated)]` on by default
+help: replace the use of the deprecated method
+   |
+18 -                 .fetch_update(Ordering::Relaxed, Ordering::Relaxed, |value| {
+18 +                 .try_update(Ordering::Relaxed, Ordering::Relaxed, |value| {
+   |
+
+warning: `op-editor-core` (lib) generated 1 warning (run `cargo fix --lib -p op-editor-core` to apply 1 suggestion)
+   Compiling include_dir v0.7.4
+   Compiling op-html v0.10.0 (/home/user/Doubao/chats/38413064163954213/upstream/op-studio/crates/op-html)
+   Compiling jian-scene v0.1.4 (/home/user/Doubao/chats/38413064163954213/upstream/op-studio/vendor/jian/crates/jian-scene)
+   Compiling op-pen-loader v0.10.0 (/home/user/Doubao/chats/38413064163954213/upstream/op-studio/crates/op-pen-loader)
+   Compiling op-brand v0.10.0 (/home/user/Doubao/chats/38413064163954213/upstream/op-studio/crates/op-brand)
+   Compiling op-ai-skills v0.10.0 (/home/user/Doubao/chats/38413064163954213/upstream/op-studio/crates/op-ai-skills)
+   Compiling op-figma v0.10.0 (/home/user/Doubao/chats/38413064163954213/upstream/op-studio/crates/op-figma)
+   Compiling op-process-io v0.10.0 (/home/user/Doubao/chats/38413064163954213/upstream/op-studio/crates/op-process-io)
+   Compiling op-config-store v0.10.0 (/home/user/Doubao/chats/38413064163954213/upstream/op-studio/crates/op-config-store)
+   Compiling op-rpc-transport v0.10.0 (/home/user/Doubao/chats/38413064163954213/upstream/op-studio/crates/op-rpc-transport)
+   Compiling op-cli v0.10.0 (/home/user/Doubao/chats/38413064163954213/upstream/op-studio/crates/op-cli)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 3m 19s

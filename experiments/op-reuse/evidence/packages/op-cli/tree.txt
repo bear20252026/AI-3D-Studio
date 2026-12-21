@@ -1,0 +1,337 @@
+op-cli v0.10.0 (/home/user/Doubao/chats/38413064163954213/upstream/op-studio/crates/op-cli)
+├── base64 v0.22.1
+├── jian-ops-schema v0.1.4 (/home/user/Doubao/chats/38413064163954213/upstream/op-studio/vendor/jian/crates/jian-ops-schema)
+│   ├── base64 v0.22.1
+│   ├── schemars v0.8.22
+│   │   ├── dyn-clone v1.0.20
+│   │   ├── indexmap v1.9.3
+│   │   │   ├── hashbrown v0.12.3
+│   │   │   └── serde v1.0.228
+│   │   │       ├── serde_core v1.0.228
+│   │   │       └── serde_derive v1.0.228 (proc-macro)
+│   │   │           ├── proc-macro2 v1.0.106
+│   │   │           │   └── unicode-ident v1.0.24
+│   │   │           ├── quote v1.0.45
+│   │   │           │   └── proc-macro2 v1.0.106 (*)
+│   │   │           └── syn v2.0.117
+│   │   │               ├── proc-macro2 v1.0.106 (*)
+│   │   │               ├── quote v1.0.45 (*)
+│   │   │               └── unicode-ident v1.0.24
+│   │   ├── schemars_derive v0.8.22 (proc-macro)
+│   │   │   ├── proc-macro2 v1.0.106 (*)
+│   │   │   ├── quote v1.0.45 (*)
+│   │   │   ├── serde_derive_internals v0.29.1
+│   │   │   │   ├── proc-macro2 v1.0.106 (*)
+│   │   │   │   ├── quote v1.0.45 (*)
+│   │   │   │   └── syn v2.0.117 (*)
+│   │   │   └── syn v2.0.117 (*)
+│   │   ├── serde v1.0.228 (*)
+│   │   └── serde_json v1.0.157
+│   │       ├── foldhash v0.2.0
+│   │       ├── indexmap v2.14.0
+│   │       │   ├── equivalent v1.0.2
+│   │       │   └── hashbrown v0.17.2
+│   │       ├── itoa v1.0.18
+│   │       ├── memchr v2.8.0
+│   │       ├── serde_core v1.0.228
+│   │       └── zmij v1.0.21
+│   ├── serde v1.0.228 (*)
+│   ├── serde_json v1.0.157 (*)
+│   └── thiserror v1.0.69
+│       └── thiserror-impl v1.0.69 (proc-macro)
+│           ├── proc-macro2 v1.0.106 (*)
+│           ├── quote v1.0.45 (*)
+│           └── syn v2.0.117 (*)
+├── op-ai-skills v0.10.0 (/home/user/Doubao/chats/38413064163954213/upstream/op-studio/crates/op-ai-skills)
+│   ├── include_dir v0.7.4
+│   │   └── include_dir_macros v0.7.4 (proc-macro)
+│   │       ├── proc-macro2 v1.0.106 (*)
+│   │       └── quote v1.0.45 (*)
+│   ├── op-util v0.10.0 (/home/user/Doubao/chats/38413064163954213/upstream/op-studio/crates/op-util)
+│   └── serde_json v1.0.157 (*)
+├── op-brand v0.10.0 (/home/user/Doubao/chats/38413064163954213/upstream/op-studio/crates/op-brand)
+│   ├── image v0.25.10
+│   │   ├── bytemuck v1.25.0
+│   │   ├── byteorder-lite v0.1.0
+│   │   ├── moxcms v0.8.1
+│   │   │   ├── num-traits v0.2.19
+│   │   │   │   └── libm v0.2.16
+│   │   │   └── pxfm v0.1.29
+│   │   ├── num-traits v0.2.19 (*)
+│   │   ├── png v0.18.1
+│   │   │   ├── bitflags v2.11.1
+│   │   │   │   └── serde_core v1.0.228
+│   │   │   ├── crc32fast v1.5.0
+│   │   │   │   └── cfg-if v1.0.4
+│   │   │   ├── fdeflate v0.3.7
+│   │   │   │   └── simd-adler32 v0.3.9
+│   │   │   ├── flate2 v1.1.9
+│   │   │   │   ├── crc32fast v1.5.0 (*)
+│   │   │   │   └── miniz_oxide v0.8.9
+│   │   │   │       ├── adler2 v2.0.1
+│   │   │   │       └── simd-adler32 v0.3.9
+│   │   │   └── miniz_oxide v0.8.9 (*)
+│   │   ├── zune-core v0.5.1
+│   │   └── zune-jpeg v0.5.15
+│   │       └── zune-core v0.5.1
+│   ├── jian-ops-schema v0.1.4 (/home/user/Doubao/chats/38413064163954213/upstream/op-studio/vendor/jian/crates/jian-ops-schema) (*)
+│   ├── op-html v0.10.0 (/home/user/Doubao/chats/38413064163954213/upstream/op-studio/crates/op-html)
+│   │   ├── base64 v0.22.1
+│   │   ├── encoding_rs v0.8.35
+│   │   │   └── cfg-if v1.0.4
+│   │   ├── flate2 v1.1.9 (*)
+│   │   ├── html5ever v0.27.0
+│   │   │   ├── log v0.4.29
+│   │   │   ├── mac v0.1.1
+│   │   │   └── markup5ever v0.12.1
+│   │   │       ├── log v0.4.29
+│   │   │       ├── phf v0.11.3
+│   │   │       │   └── phf_shared v0.11.3
+│   │   │       │       └── siphasher v1.0.3
+│   │   │       ├── string_cache v0.8.9
+│   │   │       │   ├── new_debug_unreachable v1.0.6
+│   │   │       │   ├── parking_lot v0.12.5
+│   │   │       │   │   ├── lock_api v0.4.14
+│   │   │       │   │   │   └── scopeguard v1.2.0
+│   │   │       │   │   └── parking_lot_core v0.9.12
+│   │   │       │   │       ├── cfg-if v1.0.4
+│   │   │       │   │       ├── libc v0.2.186
+│   │   │       │   │       └── smallvec v1.16.6
+│   │   │       │   ├── phf_shared v0.11.3 (*)
+│   │   │       │   ├── precomputed-hash v0.1.1
+│   │   │       │   └── serde v1.0.228 (*)
+│   │   │       └── tendril v0.4.3
+│   │   │           ├── futf v0.1.5
+│   │   │           │   ├── mac v0.1.1
+│   │   │           │   └── new_debug_unreachable v1.0.6
+│   │   │           ├── mac v0.1.1
+│   │   │           └── utf-8 v0.7.6
+│   │   ├── jian-ops-schema v0.1.4 (/home/user/Doubao/chats/38413064163954213/upstream/op-studio/vendor/jian/crates/jian-ops-schema) (*)
+│   │   ├── markup5ever_rcdom v0.3.0
+│   │   │   ├── html5ever v0.27.0 (*)
+│   │   │   ├── markup5ever v0.12.1 (*)
+│   │   │   ├── tendril v0.4.3 (*)
+│   │   │   └── xml5ever v0.18.1
+│   │   │       ├── log v0.4.29
+│   │   │       ├── mac v0.1.1
+│   │   │       └── markup5ever v0.12.1 (*)
+│   │   ├── op-util v0.10.0 (/home/user/Doubao/chats/38413064163954213/upstream/op-studio/crates/op-util)
+│   │   ├── serde_json v1.0.157 (*)
+│   │   ├── url v2.5.9
+│   │   │   ├── form_urlencoded v1.2.3
+│   │   │   │   └── percent-encoding v2.3.2
+│   │   │   ├── idna v1.1.0
+│   │   │   │   ├── idna_adapter v1.2.1
+│   │   │   │   │   ├── icu_normalizer v2.3.0
+│   │   │   │   │   │   ├── icu_collections v2.3.0
+│   │   │   │   │   │   │   ├── displaydoc v0.2.5 (proc-macro)
+│   │   │   │   │   │   │   │   ├── proc-macro2 v1.0.106 (*)
+│   │   │   │   │   │   │   │   ├── quote v1.0.45 (*)
+│   │   │   │   │   │   │   │   └── syn v2.0.117 (*)
+│   │   │   │   │   │   │   ├── potential_utf v0.1.5
+│   │   │   │   │   │   │   │   └── zerovec v0.11.9
+│   │   │   │   │   │   │   │       ├── yoke v0.8.4
+│   │   │   │   │   │   │   │       │   ├── stable_deref_trait v1.2.1
+│   │   │   │   │   │   │   │       │   ├── yoke-derive v0.8.4 (proc-macro)
+│   │   │   │   │   │   │   │       │   │   ├── proc-macro2 v1.0.106 (*)
+│   │   │   │   │   │   │   │       │   │   ├── quote v1.0.45 (*)
+│   │   │   │   │   │   │   │       │   │   ├── syn v3.0.4
+│   │   │   │   │   │   │   │       │   │   │   ├── proc-macro2 v1.0.106 (*)
+│   │   │   │   │   │   │   │       │   │   │   ├── quote v1.0.45 (*)
+│   │   │   │   │   │   │   │       │   │   │   └── unicode-ident v1.0.24
+│   │   │   │   │   │   │   │       │   │   └── synstructure v0.14.0
+│   │   │   │   │   │   │   │       │   │       ├── proc-macro2 v1.0.106 (*)
+│   │   │   │   │   │   │   │       │   │       ├── quote v1.0.45 (*)
+│   │   │   │   │   │   │   │       │   │       └── syn v3.0.4 (*)
+│   │   │   │   │   │   │   │       │   └── zerofrom v0.1.8
+│   │   │   │   │   │   │   │       │       └── zerofrom-derive v0.1.7 (proc-macro)
+│   │   │   │   │   │   │   │       │           ├── proc-macro2 v1.0.106 (*)
+│   │   │   │   │   │   │   │       │           ├── quote v1.0.45 (*)
+│   │   │   │   │   │   │   │       │           ├── syn v2.0.117 (*)
+│   │   │   │   │   │   │   │       │           └── synstructure v0.13.2
+│   │   │   │   │   │   │   │       │               ├── proc-macro2 v1.0.106 (*)
+│   │   │   │   │   │   │   │       │               ├── quote v1.0.45 (*)
+│   │   │   │   │   │   │   │       │               └── syn v2.0.117 (*)
+│   │   │   │   │   │   │   │       ├── zerofrom v0.1.8 (*)
+│   │   │   │   │   │   │   │       └── zerovec-derive v0.11.7 (proc-macro)
+│   │   │   │   │   │   │   │           ├── proc-macro2 v1.0.106 (*)
+│   │   │   │   │   │   │   │           ├── quote v1.0.45 (*)
+│   │   │   │   │   │   │   │           └── syn v3.0.4 (*)
+│   │   │   │   │   │   │   ├── utf8_iter v1.0.4
+│   │   │   │   │   │   │   ├── yoke v0.8.4 (*)
+│   │   │   │   │   │   │   ├── zerofrom v0.1.8 (*)
+│   │   │   │   │   │   │   └── zerovec v0.11.9 (*)
+│   │   │   │   │   │   ├── icu_normalizer_data v2.3.0
+│   │   │   │   │   │   ├── icu_provider v2.4.0
+│   │   │   │   │   │   │   ├── displaydoc v0.2.5 (proc-macro) (*)
+│   │   │   │   │   │   │   ├── icu_locale_core v2.4.0
+│   │   │   │   │   │   │   │   ├── displaydoc v0.2.5 (proc-macro) (*)
+│   │   │   │   │   │   │   │   ├── litemap v0.8.2
+│   │   │   │   │   │   │   │   ├── tinystr v0.8.5
+│   │   │   │   │   │   │   │   │   ├── displaydoc v0.2.5 (proc-macro) (*)
+│   │   │   │   │   │   │   │   │   └── zerovec v0.11.9 (*)
+│   │   │   │   │   │   │   │   ├── writeable v0.6.4
+│   │   │   │   │   │   │   │   └── zerovec v0.11.9 (*)
+│   │   │   │   │   │   │   ├── writeable v0.6.4
+│   │   │   │   │   │   │   ├── yoke v0.8.4 (*)
+│   │   │   │   │   │   │   ├── zerofrom v0.1.8 (*)
+│   │   │   │   │   │   │   ├── zerotrie v0.2.5
+│   │   │   │   │   │   │   │   ├── displaydoc v0.2.5 (proc-macro) (*)
+│   │   │   │   │   │   │   │   ├── yoke v0.8.4 (*)
+│   │   │   │   │   │   │   │   └── zerofrom v0.1.8 (*)
+│   │   │   │   │   │   │   └── zerovec v0.11.9 (*)
+│   │   │   │   │   │   ├── smallvec v1.16.6
+│   │   │   │   │   │   └── zerovec v0.11.9 (*)
+│   │   │   │   │   └── icu_properties v2.3.0
+│   │   │   │   │       ├── displaydoc v0.2.5 (proc-macro) (*)
+│   │   │   │   │       ├── icu_collections v2.3.0 (*)
+│   │   │   │   │       ├── icu_locale_core v2.4.0 (*)
+│   │   │   │   │       ├── icu_properties_data v2.3.0
+│   │   │   │   │       ├── icu_provider v2.4.0 (*)
+│   │   │   │   │       ├── zerotrie v0.2.5 (*)
+│   │   │   │   │       └── zerovec v0.11.9 (*)
+│   │   │   │   ├── smallvec v1.16.6
+│   │   │   │   └── utf8_iter v1.0.4
+│   │   │   └── percent-encoding v2.3.2
+│   │   └── zip v9.0.5
+│   │       ├── crc32fast v1.5.0 (*)
+│   │       ├── flate2 v1.1.9 (*)
+│   │       ├── indexmap v2.14.0 (*)
+│   │       ├── memchr v2.8.0
+│   │       └── typed-path v0.12.3
+│   └── serde_json v1.0.157 (*)
+├── op-config-store v0.10.0 (/home/user/Doubao/chats/38413064163954213/upstream/op-studio/crates/op-config-store)
+│   ├── serde v1.0.228 (*)
+│   └── serde_json v1.0.157 (*)
+├── op-editor-core v0.10.0 (/home/user/Doubao/chats/38413064163954213/upstream/op-studio/crates/op-editor-core)
+│   ├── base64 v0.22.1
+│   ├── glam v0.29.3
+│   ├── jian-core v0.1.4 (/home/user/Doubao/chats/38413064163954213/upstream/op-studio/vendor/jian/crates/jian-core)
+│   │   ├── async-trait v0.1.89 (proc-macro)
+│   │   │   ├── proc-macro2 v1.0.106 (*)
+│   │   │   ├── quote v1.0.45 (*)
+│   │   │   └── syn v2.0.117 (*)
+│   │   ├── base64 v0.22.1
+│   │   ├── bitflags v2.11.1 (*)
+│   │   ├── deunicode v1.6.2
+│   │   ├── euclid v0.22.14
+│   │   │   └── num-traits v0.2.19 (*)
+│   │   ├── futures v0.3.32
+│   │   │   ├── futures-channel v0.3.32
+│   │   │   │   ├── futures-core v0.3.32
+│   │   │   │   └── futures-sink v0.3.32
+│   │   │   ├── futures-core v0.3.32
+│   │   │   ├── futures-executor v0.3.32
+│   │   │   │   ├── futures-core v0.3.32
+│   │   │   │   ├── futures-task v0.3.32
+│   │   │   │   └── futures-util v0.3.32
+│   │   │   │       ├── futures-channel v0.3.32 (*)
+│   │   │   │       ├── futures-core v0.3.32
+│   │   │   │       ├── futures-io v0.3.32
+│   │   │   │       ├── futures-macro v0.3.32 (proc-macro)
+│   │   │   │       │   ├── proc-macro2 v1.0.106 (*)
+│   │   │   │       │   ├── quote v1.0.45 (*)
+│   │   │   │       │   └── syn v2.0.117 (*)
+│   │   │   │       ├── futures-sink v0.3.32
+│   │   │   │       ├── futures-task v0.3.32
+│   │   │   │       ├── memchr v2.8.0
+│   │   │   │       ├── pin-project-lite v0.2.19
+│   │   │   │       └── slab v0.4.12
+│   │   │   ├── futures-io v0.3.32
+│   │   │   ├── futures-sink v0.3.32
+│   │   │   ├── futures-task v0.3.32
+│   │   │   └── futures-util v0.3.32 (*)
+│   │   ├── jian-ops-schema v0.1.4 (/home/user/Doubao/chats/38413064163954213/upstream/op-studio/vendor/jian/crates/jian-ops-schema) (*)
+│   │   ├── libc v0.2.186
+│   │   ├── rstar v0.14.0
+│   │   │   ├── heapless v0.9.4
+│   │   │   │   ├── hash32 v0.3.1
+│   │   │   │   │   └── byteorder v1.5.0
+│   │   │   │   └── stable_deref_trait v1.2.1
+│   │   │   ├── num-traits v0.2.19 (*)
+│   │   │   ├── ordered-float v5.5.1
+│   │   │   │   └── num-traits v0.2.19 (*)
+│   │   │   └── smallvec v1.16.6
+│   │   ├── serde v1.0.228 (*)
+│   │   ├── serde_json v1.0.157 (*)
+│   │   ├── sha2 v0.10.9
+│   │   │   ├── cfg-if v1.0.4
+│   │   │   ├── cpufeatures v0.2.17
+│   │   │   └── digest v0.10.7
+│   │   │       ├── block-buffer v0.10.4
+│   │   │       │   └── generic-array v0.14.7
+│   │   │       │       └── typenum v1.20.0
+│   │   │       └── crypto-common v0.1.7
+│   │   │           ├── generic-array v0.14.7 (*)
+│   │   │           └── typenum v1.20.0
+│   │   ├── slotmap v1.1.1
+│   │   ├── smallvec v1.16.6
+│   │   ├── taffy v0.5.2
+│   │   │   ├── arrayvec v0.7.6
+│   │   │   ├── grid v0.14.0
+│   │   │   ├── num-traits v0.2.19 (*)
+│   │   │   └── slotmap v1.1.1
+│   │   ├── thiserror v1.0.69 (*)
+│   │   ├── unicode-segmentation v1.13.2
+│   │   └── url v2.5.9 (*)
+│   ├── jian-ops-schema v0.1.4 (/home/user/Doubao/chats/38413064163954213/upstream/op-studio/vendor/jian/crates/jian-ops-schema) (*)
+│   ├── jian-widgets v0.1.4 (/home/user/Doubao/chats/38413064163954213/upstream/op-studio/vendor/jian/crates/jian-widgets)
+│   │   ├── glam v0.29.3
+│   │   └── jian-core v0.1.4 (/home/user/Doubao/chats/38413064163954213/upstream/op-studio/vendor/jian/crates/jian-core) (*)
+│   ├── miniz_oxide v0.8.9 (*)
+│   ├── op-ai v0.10.0 (/home/user/Doubao/chats/38413064163954213/upstream/op-studio/crates/op-ai)
+│   │   └── serde_json v1.0.157 (*)
+│   ├── op-i18n v0.10.0 (/home/user/Doubao/chats/38413064163954213/upstream/op-studio/crates/op-i18n)
+│   ├── op-util v0.10.0 (/home/user/Doubao/chats/38413064163954213/upstream/op-studio/crates/op-util)
+│   ├── serde v1.0.228 (*)
+│   ├── serde_json v1.0.157 (*)
+│   └── tracing v0.1.44
+│       ├── pin-project-lite v0.2.19
+│       ├── tracing-attributes v0.1.31 (proc-macro)
+│       │   ├── proc-macro2 v1.0.106 (*)
+│       │   ├── quote v1.0.45 (*)
+│       │   └── syn v2.0.117 (*)
+│       └── tracing-core v0.1.36
+│           └── once_cell v1.21.4
+├── op-figma v0.10.0 (/home/user/Doubao/chats/38413064163954213/upstream/op-studio/crates/op-figma)
+│   ├── base64 v0.22.1
+│   ├── flate2 v1.1.9 (*)
+│   ├── jian-ops-schema v0.1.4 (/home/user/Doubao/chats/38413064163954213/upstream/op-studio/vendor/jian/crates/jian-ops-schema) (*)
+│   └── ruzstd v0.9.1
+│       └── twox-hash v2.1.5
+├── op-html v0.10.0 (/home/user/Doubao/chats/38413064163954213/upstream/op-studio/crates/op-html) (*)
+├── op-pen-loader v0.10.0 (/home/user/Doubao/chats/38413064163954213/upstream/op-studio/crates/op-pen-loader)
+│   ├── jian-core v0.1.4 (/home/user/Doubao/chats/38413064163954213/upstream/op-studio/vendor/jian/crates/jian-core) (*)
+│   ├── jian-ops-schema v0.1.4 (/home/user/Doubao/chats/38413064163954213/upstream/op-studio/vendor/jian/crates/jian-ops-schema) (*)
+│   ├── jian-scene v0.1.4 (/home/user/Doubao/chats/38413064163954213/upstream/op-studio/vendor/jian/crates/jian-scene)
+│   │   ├── jian-core v0.1.4 (/home/user/Doubao/chats/38413064163954213/upstream/op-studio/vendor/jian/crates/jian-core) (*)
+│   │   ├── jian-ops-schema v0.1.4 (/home/user/Doubao/chats/38413064163954213/upstream/op-studio/vendor/jian/crates/jian-ops-schema) (*)
+│   │   ├── jian-widgets v0.1.4 (/home/user/Doubao/chats/38413064163954213/upstream/op-studio/vendor/jian/crates/jian-widgets) (*)
+│   │   └── serde_json v1.0.157 (*)
+│   ├── op-editor-core v0.10.0 (/home/user/Doubao/chats/38413064163954213/upstream/op-studio/crates/op-editor-core) (*)
+│   ├── op-util v0.10.0 (/home/user/Doubao/chats/38413064163954213/upstream/op-studio/crates/op-util)
+│   ├── serde v1.0.228 (*)
+│   ├── serde_json v1.0.157 (*)
+│   └── serde_stacker v0.1.14
+│       ├── serde_core v1.0.228
+│       └── stacker v0.1.24
+│           ├── cfg-if v1.0.4
+│           ├── libc v0.2.186
+│           └── psm v0.1.31
+├── op-process-io v0.10.0 (/home/user/Doubao/chats/38413064163954213/upstream/op-studio/crates/op-process-io)
+│   ├── libc v0.2.186
+│   └── tokio v1.54.1
+│       ├── bytes v1.11.1
+│       ├── libc v0.2.186
+│       ├── mio v1.2.0
+│       │   └── libc v0.2.186
+│       ├── pin-project-lite v0.2.19
+│       └── signal-hook-registry v1.4.8
+│           ├── errno v0.3.14
+│           │   └── libc v0.2.186
+│           └── libc v0.2.186
+├── op-rpc-transport v0.10.0 (/home/user/Doubao/chats/38413064163954213/upstream/op-studio/crates/op-rpc-transport)
+│   ├── serde v1.0.228 (*)
+│   └── serde_json v1.0.157 (*)
+├── op-util v0.10.0 (/home/user/Doubao/chats/38413064163954213/upstream/op-studio/crates/op-util)
+└── serde_json v1.0.157 (*)

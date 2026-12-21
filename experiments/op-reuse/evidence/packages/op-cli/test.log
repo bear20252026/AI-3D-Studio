@@ -1,0 +1,150 @@
+warning: use of deprecated method `std::sync::atomic::Atomic::<u64>::fetch_update`: renamed to `try_update` for consistency
+  --> crates/op-editor-core/src/chat/instance.rs:18:18
+   |
+18 |                 .fetch_update(Ordering::Relaxed, Ordering::Relaxed, |value| {
+   |                  ^^^^^^^^^^^^
+   |
+   = note: `#[warn(deprecated)]` on by default
+help: replace the use of the deprecated method
+   |
+18 -                 .fetch_update(Ordering::Relaxed, Ordering::Relaxed, |value| {
+18 +                 .try_update(Ordering::Relaxed, Ordering::Relaxed, |value| {
+   |
+
+warning: `op-editor-core` (lib) generated 1 warning (run `cargo fix --lib -p op-editor-core` to apply 1 suggestion)
+   Compiling op-cli v0.10.0 (/home/user/Doubao/chats/38413064163954213/upstream/op-studio/crates/op-cli)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 14.55s
+     Running unittests src/main.rs (target/debug/build/op-cli/ee6408a9c2ef93fb/out/op-ee6408a9c2ef93fb)
+
+running 128 tests
+test app_control_cli::tests::config_store_paths_keep_live_port_and_session_names ... ok
+test app_control_cli::tests::reports_only_files_the_editor_actually_opens ... ok
+test brand_cli::tests::a_screenshot_path_is_made_absolute ... ok
+test brand_cli::tests::a_url_routes_to_the_live_tool ... ok
+test app_control_cli::tests::preflight_rejects_malformed_documents_and_accepts_a_valid_one ... ok
+test brand_cli::tests::out_is_offline_and_refuses_urls_and_apply ... ok
+test cli_conversion_tests::design_status_and_lint_map_to_read_tools ... ok
+test cli_conversion_tests::design_upsert_component_requires_name ... ok
+test cli_conversion_tests::design_upsert_screen_maps_payload_file ... ok
+test cli_conversion_tests::design_upsert_vars_maps_to_tool_call ... ok
+test cli_conversion_tests::skill_export_maps_to_cli_command ... ok
+test cli_conversion_tests::skill_export_writes_claude_skill_md ... ok
+test cli_design_tests::design_js_file_payload_detection_predicate_matches_without_flag ... ok
+test cli_design_tests::parse_args_keeps_json_array_design_as_nodes_json ... ok
+test cli_design_tests::parse_args_maps_design_content_to_section_children_args ... ok
+test cli_design_tests::parse_args_maps_design_js_file_payload_to_script_arg ... ok
+test cli_design_tests::parse_args_maps_design_refine_root_id_args ... ok
+test cli_design_tests::parse_args_maps_design_script_flag_to_script_arg ... ok
+test cli_design_tests::parse_args_maps_design_skeleton_to_root_frame_sections_args ... ok
+test cli_design_tests::parse_args_maps_ts_design_dsl_flags_to_operations_arg ... ok
+test cli_export_tests::every_mcp_backed_alias_uses_running_endpoint_discovery ... ok
+test cli_export_tests::export_accepts_issue_formats_alias ... ok
+test cli_export_tests::export_deck_defaults_to_pptx_and_requires_an_output ... ok
+test cli_export_tests::export_deck_rejects_a_node_export_format ... ok
+test cli_export_tests::export_frames_requires_a_directory_and_rejects_pdf ... ok
+test cli_export_tests::export_item_maps_to_dedicated_command ... ok
+test cli_export_tests::export_rejects_conflicting_target_and_format_flags ... ok
+test cli_export_tests::export_selection_flag_means_live_selection ... ok
+test cli_export_tests::export_without_item_means_live_selection ... ok
+test cli_export_tests::lottie_export_uses_the_motion_flags_and_json_destination ... ok
+test cli_export_tests::motion_export_can_inherit_or_override_the_document_preference ... ok
+test cli_export_tests::motion_export_flags_select_a_manual_clip ... ok
+test cli_export_tests::styles_takes_a_bare_id_or_filters ... ok
+test cli_export_tests::templates_filters_are_optional ... ok
+test cli_export_tests::use_template_accepts_a_bare_id_or_a_flag ... ok
+test cli_export_tests::write_export_response_decodes_png_to_exact_path ... ok
+test cli_export_tests::write_export_response_rejects_invalid_payloads ... ok
+test cli_file_flag_tests::parse_args_maps_file_flag_on_generic_tool_to_ts_file_path ... ok
+test cli_file_flag_tests::parse_args_maps_file_flag_on_import_svg_to_ts_file_path ... ok
+test cli_file_flag_tests::parse_args_maps_file_flag_on_page_and_variable_aliases_to_ts_file_path ... ok
+test cli_file_flag_tests::parse_args_maps_file_flag_on_read_aliases_to_ts_file_path ... ok
+test cli_file_flag_tests::parse_args_maps_file_flag_on_write_aliases_to_ts_file_path ... ok
+test cli_file_flag_tests::parse_args_resolves_relative_file_flag_before_sending_to_mcp_server ... ok
+test cli_import_tests::parse_args_maps_import_svg_page_flag_to_ts_page_arg ... ok
+test cli_import_tests::parse_args_maps_import_svg_parent_flag_to_ts_parent_arg ... ok
+test cli_node_tests::parse_args_maps_copy_page_flag_to_ts_args ... ok
+test cli_node_tests::parse_args_maps_delete_page_flag_to_ts_page_arg ... ok
+test cli_node_tests::parse_args_maps_insert_parent_and_page_flags_to_ts_args ... ok
+test cli_node_tests::parse_args_maps_move_page_and_index_flags_to_ts_args ... ok
+test cli_node_tests::parse_args_maps_replace_page_flag_to_ts_page_arg ... ok
+test cli_node_tests::parse_args_maps_update_page_flag_to_ts_page_arg ... ok
+test cli_selection_tests::parse_args_maps_selection_depth_and_file_to_ts_shape ... ok
+test cli_start_tests::parse_args_maps_start_headless_to_file_backed_server ... ok
+test cli_start_tests::parse_args_maps_start_to_rust_mcp_server ... ok
+test cli_start_tests::parse_args_maps_start_web_to_browser_editor ... ok
+test cli_start_tests::parse_args_rejects_conflicting_or_dangling_start_flags ... ok
+test cli_start_tests::parse_args_start_web_threads_host_and_file ... ok
+test html_cli::tests::figma_default_out_path_matches_ts_suffix_replacement ... ok
+test html_cli::tests::import_html_maps_to_tool_call ... ok
+test html_cli::tests::import_html_url_routes_to_url_tool ... ok
+test html_cli::tests::import_html_url_with_out_errors ... ok
+test html_cli::tests::import_html_with_out_is_local_command ... ok
+test html_cli::tests::import_snapshot_maps_to_tool_call ... ok
+test html_cli::tests::import_snapshot_with_out_is_local ... ok
+test html_cli::tests::local_import_decodes_utf16le_bom ... ok
+test brand_cli::tests::offline_html_writes_an_importable_theme_preset ... ok
+test html_cli::tests::local_resource_fetch_rejects_escapes_however_they_are_encoded ... ok
+test html_cli::tests::parse_args_maps_import_figma_to_direct_converter ... ok
+test mcp_http_cli::tests::ping_identity_reads_meta_and_falls_back_to_legacy_top_level ... ok
+test mcp_http_cli::tests::unwrap_extracts_tool_content_text ... ok
+test mcp_http_cli::tests::unwrap_passes_through_non_content_reply ... ok
+test mcp_http_cli::tests::unwrap_surfaces_iserror_result_as_err ... ok
+test mcp_http_cli::tests::unwrap_surfaces_transport_error_as_err ... ok
+test mcp_http_cli::tests::web_canvas_health_requires_identity_and_web_mode ... ok
+test skill_install_cli::tests::bundle_renderer_rejects_missing_version_sentinels ... ok
+test html_cli::tests::local_import_reads_a_percent_encoded_resource_name ... ok
+test skill_install_cli::tests::bundle_renderer_rejects_partially_templated_versions ... ok
+test skill_install_cli::tests::embedded_bundle_renders_cargo_version_everywhere ... ok
+test skill_install_cli::tests::gemini_cli_is_not_an_install_target ... ok
+test tests::args_to_json_builds_string_valued_object ... ok
+test tests::args_to_json_escapes_values ... ok
+test tests::default_port_matches_ts_mcp_http_port ... ok
+test tests::http_request_targets_mcp_endpoint ... ok
+test tests::install_codex_writes_bundle_and_uninstall_removes_it ... ok
+test tests::json_escape_handles_quotes_backslash_control ... ok
+test tests::parse_args_maps_install_and_uninstall_targets ... ok
+test tests::parse_args_maps_page_add_name_alias_to_rust_tool ... ok
+test tests::parse_args_maps_page_remove_to_ts_remove_page_alias ... ok
+test tests::parse_args_maps_page_rename_to_ts_page_id_shape ... ok
+test tests::parse_args_maps_page_reorder_to_ts_page_id_shape ... ok
+test tests::parse_args_maps_stop_to_rust_mcp_stop ... ok
+test tests::parse_args_maps_ts_get_id_alias_to_rust_tool ... ok
+test tests::parse_args_maps_ts_get_parent_name_to_batch_get ... ok
+test tests::parse_args_maps_ts_get_type_id_depth_page_to_batch_get ... ok
+test tests::parse_args_maps_ts_open_to_open_document ... ok
+test tests::parse_args_maps_ts_page_list_alias_to_rust_tool ... ok
+test tests::parse_args_maps_ts_save_file_flag_to_source_document ... ok
+test tests::parse_args_maps_ts_save_to_save_document_tool ... ok
+test tests::parse_args_maps_ts_status_to_local_status_probe ... ok
+test tests::parse_args_without_port_is_not_explicit_so_discovery_runs ... ok
+test tests::start_document_file_is_minimal_op_when_missing ... ok
+test tests::status_json_matches_ts_running_shape_without_requiring_server ... ok
+test tests::tool_call_body_wraps_name_and_arguments ... ok
+test tests::tools_list_body_is_a_tools_list_request ... ok
+test tests_arg_mapping::codegen_export_writes_every_file_and_refuses_escaping_paths ... ok
+test tests_arg_mapping::comment_tools_reach_the_server_through_the_generic_tool_call ... ok
+test tests_arg_mapping::parse_args_defaults_port_and_reads_tool_call ... ok
+test tests::install_opencode_writes_scanned_skills_dir_and_prunes_legacy_plugin_entry ... ok
+test tests_arg_mapping::parse_args_help_version_and_empty ... ok
+test tests_arg_mapping::parse_args_keeps_each_read_nodes_positional_id ... ok
+test tests_arg_mapping::parse_args_maps_codegen_assemble_and_clean_to_mcp_tools ... ok
+test tests_arg_mapping::parse_args_maps_codegen_export_to_the_deterministic_tool ... ok
+test tests_arg_mapping::parse_args_maps_codegen_plan_to_structured_mcp_args ... ok
+test tests_arg_mapping::parse_args_maps_codegen_submit_to_structured_mcp_args ... ok
+test tests_arg_mapping::parse_args_maps_find_space_to_ts_tool_shape ... ok
+test tests_arg_mapping::parse_args_maps_layout_flags_to_ts_snapshot_shape ... ok
+test tests_arg_mapping::parse_args_maps_page_duplicate_name_to_ts_page_id_shape ... ok
+test tests_arg_mapping::parse_args_maps_read_nodes_to_ts_tool_shape ... ok
+test tests_arg_mapping::parse_args_maps_theme_preset_commands_to_ts_tool_shape ... ok
+test tests_arg_mapping::parse_args_maps_themes_set_to_ts_bulk_tool_shape ... ok
+test tests_arg_mapping::parse_args_maps_themes_to_ts_variables_read_tool ... ok
+test tests_arg_mapping::parse_args_maps_ts_insert_json_alias_to_rust_tool ... ok
+test tests_arg_mapping::parse_args_maps_vars_set_to_ts_bulk_tool_shape ... ok
+test tests_arg_mapping::parse_args_reads_explicit_port_anywhere ... ok
+test tests_arg_mapping::parse_args_reads_flag_arguments_for_generic_tools ... ok
+test tests_arg_mapping::parse_args_rejects_bad_port ... ok
+test tests_arg_mapping::parse_args_rejects_non_kv_argument ... ok
+test tests_arg_mapping::parse_args_splits_comma_joined_read_nodes_ids_into_json_array ... ok
+
+test result: ok. 128 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
+

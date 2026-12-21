@@ -1,0 +1,6 @@
+==================== op-cli ====================
+tree exit=0 direct=13 distinct_normal_crates=155
+build-first exit=0 199.90s (warm cache)
+build-incremental exit=0 17.34s
+test exit=0 passed=128 failed=0 (14.97s)
+artifact: target/debug/op 260.9 MiB

@@ -1,0 +1,116 @@
+tree_exit=0
+normal_node_lines=1588
+distinct_normal_crates=457
+direct_deps=49
+--- direct dep names ---
+agent v0.1.0 (/home/user/Doubao/chats/38413064163954213/upstream/op-studio/vendor/agent/crates/agent)
+anthropic-agent-sdk v0.2.75 (/home/user/Doubao/chats/38413064163954213/upstream/op-studio/vendor/anthropic-agent-sdk)
+async-trait v0.1.89 (proc-macro) (*)
+base64 v0.22.1
+dirs v5.0.1
+futures v0.3.32 (*)
+getrandom v0.3.4
+github-copilot-sdk v1.0.23
+hmac v0.12.1
+jian-ops-schema v0.1.4 (/home/user/Doubao/chats/38413064163954213/upstream/op-studio/vendor/jian/crates/jian-ops-schema)
+libc v0.2.186
+memmap2 v0.9.11
+op-acp v0.10.0 (/home/user/Doubao/chats/38413064163954213/upstream/op-studio/crates/op-acp)
+op-ai v0.10.0 (/home/user/Doubao/chats/38413064163954213/upstream/op-studio/crates/op-ai) (*)
+op-ai-skills v0.10.0 (/home/user/Doubao/chats/38413064163954213/upstream/op-studio/crates/op-ai-skills)
+op-audio v0.10.0 (/home/user/Doubao/chats/38413064163954213/upstream/op-studio/crates/op-audio)
+op-auth-bridge v0.10.0 (/home/user/Doubao/chats/38413064163954213/upstream/op-studio/crates/op-auth-bridge)
+op-brand v0.10.0 (/home/user/Doubao/chats/38413064163954213/upstream/op-studio/crates/op-brand)
+op-builtin-model-discovery v0.10.0 (/home/user/Doubao/chats/38413064163954213/upstream/op-studio/crates/op-builtin-model-discovery)
+op-chat-agent v0.10.0 (/home/user/Doubao/chats/38413064163954213/upstream/op-studio/crates/op-chat-agent)
+op-collab-host v0.10.0 (/home/user/Doubao/chats/38413064163954213/upstream/op-studio/crates/op-collab-host)
+op-config-store v0.10.0 (/home/user/Doubao/chats/38413064163954213/upstream/op-studio/crates/op-config-store) (*)
+op-design-lint v0.10.0 (/home/user/Doubao/chats/38413064163954213/upstream/op-studio/crates/op-design-lint) (*)
+op-editor-core v0.10.0 (/home/user/Doubao/chats/38413064163954213/upstream/op-studio/crates/op-editor-core) (*)
+op-editor-host-core v0.10.0 (/home/user/Doubao/chats/38413064163954213/upstream/op-studio/crates/op-editor-host-core) (*)
+op-editor-ui v0.10.0 (/home/user/Doubao/chats/38413064163954213/upstream/op-studio/crates/op-editor-ui) (*)
+op-figma v0.10.0 (/home/user/Doubao/chats/38413064163954213/upstream/op-studio/crates/op-figma)
+op-hosted-models v0.10.0 (/home/user/Doubao/chats/38413064163954213/upstream/op-studio/crates/op-hosted-models)
+op-html v0.10.0 (/home/user/Doubao/chats/38413064163954213/upstream/op-studio/crates/op-html) (*)
+op-i18n v0.10.0 (/home/user/Doubao/chats/38413064163954213/upstream/op-studio/crates/op-i18n)
+op-image-enrich v0.10.0 (/home/user/Doubao/chats/38413064163954213/upstream/op-studio/crates/op-image-enrich) (*)
+op-mcp v0.10.0 (/home/user/Doubao/chats/38413064163954213/upstream/op-studio/crates/op-mcp) (*)
+op-orchestrator v0.10.0 (/home/user/Doubao/chats/38413064163954213/upstream/op-studio/crates/op-orchestrator) (*)
+op-pen-loader v0.10.0 (/home/user/Doubao/chats/38413064163954213/upstream/op-studio/crates/op-pen-loader) (*)
+op-preview-core v0.10.0 (/home/user/Doubao/chats/38413064163954213/upstream/op-studio/crates/op-preview-core)
+op-process-io v0.10.0 (/home/user/Doubao/chats/38413064163954213/upstream/op-studio/crates/op-process-io) (*)
+op-render-export v0.10.0 (/home/user/Doubao/chats/38413064163954213/upstream/op-studio/crates/op-render-export)
+op-util v0.10.0 (/home/user/Doubao/chats/38413064163954213/upstream/op-studio/crates/op-util)
+reqwest v0.12.28 (*)
+serde v1.0.228 (*)
+serde_json v1.0.157 (*)
+sha2 v0.10.9 (*)
+signal-hook v0.3.18
+skrifa v0.42.1 (*)
+subsetter v0.2.6 (*)
+thiserror v1.0.69 (*)
+tokio v1.54.1 (*)
+tracing v0.1.44 (*)
+zip v9.0.5 (*)
+--- notable heavy deps (dedup, crate-level) ---
+── accesskit v0.24.1
+── accesskit v0.24.1 (*)
+── ash v0.38.0+1.3.281
+── ash v0.38.0+1.3.281 (*)
+└── foldhash v0.1.5
+── foldhash v0.2.0
+└── foldhash v0.2.0
+── futures v0.3.32
+── futures v0.3.32 (*)
+── ghash v0.5.1
+── gpu-allocator v0.28.0
+── image v0.25.10
+── image v0.25.10 (*)
+── keyring v3.6.3
+── krilla v0.8.2
+── naga v29.0.4
+── naga v29.0.4 (*)
+── openssl-probe v0.2.1
+── parley_data v0.13.0
+── parley_emoji v0.13.0
+── parley_engine v0.13.0
+── parley v0.13.0
+── precomputed-hash v0.1.1
+── reqwest v0.12.28
+── reqwest v0.12.28 (*)
+── ring v0.17.14
+── ring v0.17.14 (*)
+└── rquickjs-core v0.12.1
+└── rquickjs-sys v0.12.1
+── rquickjs v0.12.1
+── rustc-hash v1.1.0
+── rustc-hash v2.1.2
+── skrifa v0.42.1
+── skrifa v0.42.1 (*)
+── skrifa v0.49.0 (*)
+└── skrifa v0.49.0
+── tiny-skia-path v0.12.0 (*)
+└── tiny-skia-path v0.12.0
+└── tiny-skia-path v0.12.0 (*)
+── tiny-skia v0.12.0
+── tokio v1.54.1
+── tokio v1.54.1 (*)
+└── tokio v1.54.1 (*)
+└── twox-hash v2.1.5
+── unicode-bidi-mirroring v0.4.0
+└── universal-hash v0.5.1
+└── universal-hash v0.5.1 (*)
+── wayland-sys v0.31.11
+── wgpu-core-deps-windows-linux-android v29.0.4
+── wgpu-core v29.0.4
+── wgpu-hal v29.0.4 (*)
+└── wgpu-hal v29.0.4
+── wgpu-naga-bridge v29.0.4
+── wgpu-naga-bridge v29.0.4 (*)
+└── wgpu-types v29.0.4
+└── wgpu-types v29.0.4 (*)
+└── wgpu v29.0.4
+── zbus_macros v4.4.0 (proc-macro)
+── zbus_names v3.0.0
+└── zbus v4.4.0
+└── zbus v4.4.0 (*)

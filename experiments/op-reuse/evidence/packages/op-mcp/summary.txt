@@ -1,0 +1,6 @@
+==================== op-mcp ====================
+tree exit=0 direct=14 distinct_normal_crates=242
+build-first exit=0 181.59s (resumed/warm cache; cold build not completed)
+build-incremental exit=n/a (not re-run; see report)
+test exit=0 passed=520 failed=0 (246.51s)
+artifact: target/debug/libop_mcp.rlib 82.8 MiB

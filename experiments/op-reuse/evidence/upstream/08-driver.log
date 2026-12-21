@@ -1,0 +1,13 @@
+upstream: 17fce0da52bb8492b5b472f90f0ba67837bcfbe0
+rustc: rustc 1.100.1 (20ddd0171 2026-11-25)
+cargo: cargo 1.100.1 (3acc79c0c 2026-11-05)
+evidence: /home/user/Doubao/chats/38413064163954213/studio-10/experiments/op-reuse/evidence/packages
+==================== op-ai ====================
+tree exit=0 direct=1 total=1
+build-first exit=0 17.28s
+build-incremental exit=0 2.71s
+test exit=0 passed=33 failed=0
+==================== op-editor-core ====================
+tree exit=0 direct=12 total=1
+build-first exit=0 236.02s
+build-incremental exit=0 11.64s

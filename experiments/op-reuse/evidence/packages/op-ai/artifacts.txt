@@ -1,0 +1,4 @@
+## rlib under target/debug for op-ai (lib)
+2014038	target/debug/libop_ai.rlib  (2.0 MiB)
+## note
+op-ai has no own binary; transport-free, serde_json-only.

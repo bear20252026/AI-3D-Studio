@@ -1,0 +1,40 @@
+   Compiling op-editor-core v0.10.0 (/home/user/Doubao/chats/38413064163954213/upstream/op-studio/crates/op-editor-core)
+warning: use of deprecated method `std::sync::atomic::Atomic::<u64>::fetch_update`: renamed to `try_update` for consistency
+  --> crates/op-editor-core/src/chat/instance.rs:18:18
+   |
+18 |                 .fetch_update(Ordering::Relaxed, Ordering::Relaxed, |value| {
+   |                  ^^^^^^^^^^^^
+   |
+   = note: `#[warn(deprecated)]` on by default
+help: replace the use of the deprecated method
+   |
+18 -                 .fetch_update(Ordering::Relaxed, Ordering::Relaxed, |value| {
+18 +                 .try_update(Ordering::Relaxed, Ordering::Relaxed, |value| {
+   |
+
+warning: `op-editor-core` (lib) generated 1 warning (run `cargo fix --lib -p op-editor-core` to apply 1 suggestion)
+   Compiling jian-render v0.1.4 (/home/user/Doubao/chats/38413064163954213/upstream/op-studio/vendor/jian/crates/jian-render)
+   Compiling jian-a11y v0.1.4 (/home/user/Doubao/chats/38413064163954213/upstream/op-studio/vendor/jian/crates/jian-a11y)
+   Compiling jian-ui v0.1.4 (/home/user/Doubao/chats/38413064163954213/upstream/op-studio/vendor/jian/crates/jian-ui)
+   Compiling jian-scene v0.1.4 (/home/user/Doubao/chats/38413064163954213/upstream/op-studio/vendor/jian/crates/jian-scene)
+   Compiling jian-kit v0.1.4 (/home/user/Doubao/chats/38413064163954213/upstream/op-studio/vendor/jian/crates/jian-kit)
+   Compiling op-ai-skills v0.10.0 (/home/user/Doubao/chats/38413064163954213/upstream/op-studio/crates/op-ai-skills)
+   Compiling zip v9.0.5
+   Compiling op-editor-ui v0.10.0 (/home/user/Doubao/chats/38413064163954213/upstream/op-studio/crates/op-editor-ui)
+   Compiling op-pen-loader v0.10.0 (/home/user/Doubao/chats/38413064163954213/upstream/op-studio/crates/op-pen-loader)
+   Compiling op-html v0.10.0 (/home/user/Doubao/chats/38413064163954213/upstream/op-studio/crates/op-html)
+   Compiling op-image-enrich v0.10.0 (/home/user/Doubao/chats/38413064163954213/upstream/op-studio/crates/op-image-enrich)
+   Compiling op-codegen v0.10.0 (/home/user/Doubao/chats/38413064163954213/upstream/op-studio/crates/op-codegen)
+   Compiling op-design-lint v0.10.0 (/home/user/Doubao/chats/38413064163954213/upstream/op-studio/crates/op-design-lint)
+   Compiling op-config-store v0.10.0 (/home/user/Doubao/chats/38413064163954213/upstream/op-studio/crates/op-config-store)
+   Compiling op-mcp v0.10.0 (/home/user/Doubao/chats/38413064163954213/upstream/op-studio/crates/op-mcp)
+warning: unused dependency `op-config-store`
+  --> crates/op-mcp/Cargo.toml:30:1
+   |
+30 | op-config-store = { path = "../op-config-store" }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `op-config-store`
+warning: `op-mcp` (manifest) generated 1 warning
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 3m 01s
