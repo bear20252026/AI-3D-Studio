@@ -1,0 +1,28 @@
+{
+  "seq": 4,
+  "ts": "2026-12-21T13:02:12Z",
+  "event": "capture_done",
+  "payload": {
+    "png_path": "work/studio-runs/demo/capture-front-0001.png",
+    "metadata": {
+      "session_id": "demo",
+      "generation": 1,
+      "action_frame": 412,
+      "camera": {
+        "view": "front",
+        "fov_degrees": 45.0,
+        "position": { "x": 0.0, "y": 1.6, "z": -3.2 },
+        "target": { "x": 0.0, "y": 1.2, "z": 0.0 }
+      },
+      "width": 2880,
+      "height": 1800,
+      "format": "png",
+      "render_backend": "webgl",
+      "physics_sample_time": "2026-12-21T13:02:09Z",
+      "project_version": "pv1:9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08",
+      "target_object_ids": ["obj:bone:hair-tail-01", "obj:cloth:skirt-layer-03"],
+      "file_sha256": "3a7bd5f384c9f1b6e4f7b3c2d1e09876543210fedcba9876543210fedcba9876",
+      "bytes": 2914772
+    }
+  }
+}
