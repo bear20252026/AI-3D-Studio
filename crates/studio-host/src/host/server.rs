@@ -325,7 +325,7 @@ impl ServiceInner {
 
         self.ensure_queue_capacity(req.request_id.as_str())?;
         let session = self
-            .create_session(session_id.clone(), generation, digest.clone(), &params)
+            .create_session(session_id.clone(), generation, digest.clone(), &params, req.request_id.as_str())
             .await?;
         map.insert(session_id.clone(), session.clone());
 
@@ -336,7 +336,6 @@ impl ServiceInner {
             .open_task_id
             .clone()
             .unwrap_or_default();
-        self.attach_task(req.request_id.as_str(), &task_id);
 
         Ok(OpenResult {
             task_id,
@@ -399,12 +398,14 @@ impl ServiceInner {
             sequence: params.sequence.clone(),
             seed: params.seed,
         });
-        let seq = worker
-            .send_command(cmd)
+        // 先登记台账与待配对映射再发送，避免极快的 motion_done 先到而丢失回填。
+        self.attach_task(req.request_id.as_str(), &task_id);
+        let seq = worker.reserve_seq();
+        session.pending.lock().unwrap().insert(seq, task_id.clone());
+        worker
+            .send_command_with_seq(seq, cmd)
             .await
             .map_err(|e| worker_failed(&format!("命令发送失败: {e}")))?;
-        session.pending.lock().unwrap().insert(seq, task_id.clone());
-        self.attach_task(req.request_id.as_str(), &task_id);
 
         Ok(MotionResult {
             task_id,
@@ -437,12 +438,13 @@ impl ServiceInner {
             height: params.height,
             target_object_ids: params.target_object_ids,
         });
-        let seq = worker
-            .send_command(cmd)
+        self.attach_task(req.request_id.as_str(), &task_id);
+        let seq = worker.reserve_seq();
+        session.pending.lock().unwrap().insert(seq, task_id.clone());
+        worker
+            .send_command_with_seq(seq, cmd)
             .await
             .map_err(|e| worker_failed(&format!("命令发送失败: {e}")))?;
-        session.pending.lock().unwrap().insert(seq, task_id.clone());
-        self.attach_task(req.request_id.as_str(), &task_id);
 
         let image = match tokio::time::timeout(CAPTURE_TIMEOUT, rx).await {
             Ok(Ok(image)) => image,
@@ -633,6 +635,7 @@ impl ServiceInner {
         generation: u32,
         digest: ProjectDigest,
         params: &OpenParams,
+        request_id: &str,
     ) -> Result<Arc<Session>, ErrorBody> {
         let run_dir = self.config.run_root.join(id.as_str());
         let diagnostics = Arc::new(
@@ -669,6 +672,8 @@ impl ServiceInner {
             project_path: params.project_path.clone(),
             accepted_consents: params.accepted_consents.clone(),
         });
+        // 先关联台账再发送 open，避免极快的 ready 事件先到导致完成回填丢失。
+        self.attach_task(request_id, &task_id);
         let seq = worker
             .send_command(open_cmd)
             .await

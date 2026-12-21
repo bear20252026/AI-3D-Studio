@@ -381,11 +381,13 @@ async fn result_query_survives_client_disconnect() {
     // 轮询任务记录直到成功（不持有连接）。
     let deadline = std::time::Instant::now() + Duration::from_secs(5);
     let mut record = None;
+    let mut n = 0u64;
     while std::time::Instant::now() < deadline {
+        n += 1;
         let resp = h
             .svc
             .dispatch(make_request(
-                "req-result-r1",
+                &format!("req-result-r1-{n}"),
                 Method::Result,
                 Some("s1"),
                 json!({"request_id": "req-motion-r1"}),
@@ -490,8 +492,10 @@ async fn worker_crash_marks_fault_and_new_generation_isolates() {
 
     // 等待故障落地。
     let deadline = std::time::Instant::now() + Duration::from_secs(5);
+    let mut n = 0u64;
     while std::time::Instant::now() < deadline {
-        let status = status_result(&h.svc, "s1", "req-status-crash-wait").await;
+        n += 1;
+        let status = status_result(&h.svc, "s1", &format!("req-status-crash-wait-{n}")).await;
         if status.snapshot.phase == LoadPhase::Fault {
             break;
         }
@@ -530,8 +534,10 @@ async fn webgl_context_lost_is_diagnosed() {
 
     let deadline = std::time::Instant::now() + Duration::from_secs(5);
     let mut fault_code = None;
+    let mut n = 0u64;
     while std::time::Instant::now() < deadline {
-        let status = status_result(&h.svc, "s1", "req-status-webgl-wait").await;
+        n += 1;
+        let status = status_result(&h.svc, "s1", &format!("req-status-webgl-wait-{n}")).await;
         if status.snapshot.phase == LoadPhase::Fault {
             fault_code = Some(status.snapshot.worker.pid);
             break;
@@ -767,6 +773,7 @@ async fn malformed_and_oversize_lines_do_not_crash_service() {
             if resp.request_id.as_str() == "req-malformed-hello" {
                 saw_hello = true;
                 assert!(resp.ok);
+                break;
             }
         }
     }

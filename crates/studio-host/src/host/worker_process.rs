@@ -156,9 +156,19 @@ impl WorkerProcess {
         &self.run_dir
     }
 
+    /// 预留下一条命令序号（供调用方在写入前登记待配对映射，避免极快响应竞态）。
+    pub fn reserve_seq(&self) -> u64 {
+        self.seq.fetch_add(1, Ordering::Relaxed) + 1
+    }
+
     /// 发送命令到 worker stdin，返回命令序号（用于配对完成事件）。
     pub async fn send_command(&self, command: WorkerCommand) -> std::io::Result<u64> {
-        let seq = self.seq.fetch_add(1, Ordering::Relaxed) + 1;
+        let seq = self.reserve_seq();
+        self.send_command_with_seq(seq, command).await
+    }
+
+    /// 按已预留的序号发送命令。
+    pub async fn send_command_with_seq(&self, seq: u64, command: WorkerCommand) -> std::io::Result<u64> {
         let envelope = WorkerCommandEnvelope { seq, command };
         let line = serde_json::to_string(&envelope)?;
         let mut guard = self.stdin.lock().await;

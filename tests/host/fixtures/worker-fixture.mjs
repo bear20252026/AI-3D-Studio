@@ -89,7 +89,7 @@ function handleCommand(envelope) {
   const cmd = envelope.command;
   const payload = envelope.payload || {};
 
-  if (mode === 'crash' && cmd === 'open') {
+  if (mode === 'crash' && cmd === 'open' && generation === 1) {
     sendReady();
     emit('fault', {
       code: 'worker_failed',

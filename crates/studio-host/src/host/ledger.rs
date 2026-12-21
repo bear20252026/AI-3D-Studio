@@ -169,10 +169,11 @@ impl Ledger {
         self.by_request
             .values()
             .filter(|e| {
-                matches!(
-                    e.record.status,
-                    TaskStatus::Queued | TaskStatus::Running
-                )
+                e.task_id.is_some()
+                    && matches!(
+                        e.record.status,
+                        TaskStatus::Queued | TaskStatus::Running
+                    )
             })
             .count()
     }
@@ -183,6 +184,7 @@ impl Ledger {
             .values()
             .filter(|e| {
                 e.envelope.request_id.as_str() != request_id
+                    && e.task_id.is_some()
                     && matches!(
                         e.record.status,
                         TaskStatus::Queued | TaskStatus::Running
