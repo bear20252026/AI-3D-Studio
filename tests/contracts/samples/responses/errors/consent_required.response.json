@@ -1,0 +1,27 @@
+{
+  "protocol_version": 1,
+  "request_id": "req-01J7CONS0001",
+  "ok": false,
+  "error": {
+    "code": "consent_required",
+    "message": "以下条款 / 授权尚未确认，确认前不会下载、挂载或应用预设",
+    "retryable": false,
+    "details": {
+      "session_id": "demo",
+      "required_consents": [
+        {
+          "id": "epic-metahuman",
+          "title": "Epic Games · 角色基础数据",
+          "notice": "我已阅读并同意本版本适用的 Epic 条款，允许使用本机已校验的数据，并在缺失时从 Epic 官方来源下载所需文件、在本机转换。",
+          "source": "Epic Games"
+        },
+        {
+          "id": "sora-05-face",
+          "title": "Humanoit · Sora 05 脸型",
+          "notice": "我已阅读并同意此内容的使用条款，选择启用随包提供的脸型与外观设置。",
+          "source": "Humanoit"
+        }
+      ]
+    }
+  }
+}

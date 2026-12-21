@@ -1,0 +1,13 @@
+{
+  "seq": 1,
+  "ts": "2026-12-21T13:01:55Z",
+  "event": "ready",
+  "payload": {
+    "pid": 48213,
+    "browser_id": "browser-1",
+    "page_id": "page-7f3a",
+    "webgl_context_id": "gl-ctx-2",
+    "load_count": 1,
+    "phase": "physics_ready"
+  }
+}
