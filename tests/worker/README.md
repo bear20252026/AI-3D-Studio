@@ -4,7 +4,7 @@
 
 | 目录 / 文件 | 性质 | 是否原版运行证据 |
 | --- | --- | --- |
-| `protocol.test.mjs` | **协议桩测试**：注入 `StubEngine`，验证 NDJSON 双流、信封对齐、错误命令、异步完成、忙中 status、stop/shutdown | 否，仅协议层 |
+| `protocol.test.mjs` | **协议桩测试**：注入 `StubEngine`，验证 NDJSON 双流、信封对齐、错误命令、异步完成、忙中 status、stop/shutdown、`project_version` 回填与 `target_object_ids` 透传 | 否，仅协议层 |
 | `stub-engine.mjs` | 协议桩引擎（占位数值 / 身份 / 后端字符串） | 否 |
 | `run-real.mjs` | 真实原版探测 / 采集驱动；缺资产 / 无 GPU 时如实写 blocked 诊断 | 是（真实运行记录） |
 | `evidence/` | 本机真实探测输出（blocked 诊断 JSON + 摘要文本） | 是 |

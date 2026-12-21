@@ -13,7 +13,7 @@ import path from 'node:path'
 import crypto from 'node:crypto'
 import { fileURLToPath } from 'node:url'
 
-import { MAX_LINE_BYTES, makeEvent, parseCommandLine } from './protocol.mjs'
+import { MAX_LINE_BYTES, formatProjectVersion, makeEvent, parseCommandLine } from './protocol.mjs'
 import { buildSnapshot } from './state.mjs'
 import { writeDiagnostic, createStderrLogger } from './diagnostics.mjs'
 import { BrowserRuntime, REPO_ROOT } from './browser-runtime.mjs'
@@ -225,7 +225,13 @@ export class Worker {
       return
     }
 
-    this.project = { path: payload.project_path, name: path.basename(absProject), bytes: dig.bytes, sha256: dig.sha256 }
+    this.project = {
+      path: payload.project_path,
+      name: path.basename(absProject),
+      bytes: dig.bytes,
+      sha256: dig.sha256,
+      project_version: formatProjectVersion(dig.sha256),
+    }
     this.loadCount = (this.engine.loadCount ?? 1) || 1
     this.readyAt = ISO()
     this.phase = 'running'
@@ -265,7 +271,15 @@ export class Worker {
     this.captureCounter += 1
     const view = payload.view ?? 'current'
     const actionFrame = this.rawSnapshot?.g?.frames ?? null
-    const captured = await this.engine.capture({ view, width: payload.width, height: payload.height, actionFrame })
+    const targetObjectIds = Array.isArray(payload.target_object_ids) ? payload.target_object_ids : []
+    const captured = await this.engine.capture({
+      view,
+      width: payload.width,
+      height: payload.height,
+      actionFrame,
+      targetObjectIds,
+      projectVersion: this.project?.project_version ?? null,
+    })
 
     const safeView = String(view).replace(/[^a-z0-9_-]+/gi, '-')
     const pngName = `capture-${safeView}-${String(this.captureCounter).padStart(4, '0')}.png`
