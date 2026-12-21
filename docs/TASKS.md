@@ -1,8 +1,10 @@
 # 多 AI 开发任务表
 
-[认领或查看进度](https://github.com/bear20252026/AI-3D-Studio/issues?q=is%3Aissue+is%3Aopen) · [M1 开发策略](M1-RUST.md) · [9 个项目的源码索引](RESEARCH.md) · [总体架构](PLAN.md) · [资源计划](RESOURCE-PLAN.md)
+[认领或查看进度](https://github.com/bear20252026/AI-3D-Studio/issues?q=is%3Aissue+is%3Aopen) · [M1 开发策略](M1-RUST.md) · [OP Studio 与 Jian](OP-STUDIO.md) · [11 个项目的源码索引](RESEARCH.md) · [总体架构](PLAN.md) · [资源计划](RESOURCE-PLAN.md)
 
-**第一轮可同时启动 4 个 AI，分别负责 [01 协议](https://github.com/bear20252026/AI-3D-Studio/issues/1)、[02 原型基线](https://github.com/bear20252026/AI-3D-Studio/issues/2)、[03 本机资源](https://github.com/bear20252026/AI-3D-Studio/issues/3)、[04 无头运行](https://github.com/bear20252026/AI-3D-Studio/issues/4)。** 只有两个执行者时先做 01 和 04。03、04 可提前独立开发，待 01 提供协议样例后再对接。05、06 可以在 01 交付后并行，不必等首次出图。
+**首轮有 6 项独立工作。** 主线可同时认领 [01 协议](https://github.com/bear20252026/AI-3D-Studio/issues/1)、[02 原型基线](https://github.com/bear20252026/AI-3D-Studio/issues/2)、[03 本机资源](https://github.com/bear20252026/AI-3D-Studio/issues/3)、[04 无头运行](https://github.com/bear20252026/AI-3D-Studio/issues/4)。两项实验为 [10 OP Studio 模块解耦](https://github.com/bear20252026/AI-3D-Studio/issues/10) 和 [11 Jian 与 egui 对比](https://github.com/bear20252026/AI-3D-Studio/issues/11)。如果只有两名执行者，先做 01 和 04。第三名可先查 10 的依赖。
+
+03、04、10 先独立验证，再用 01 样例对接。05、06 在 01 交付后并行，07 仍以 01–06 为前提。08 在 07 通过后启动。虚线是供选型参考的实验结果，未按时交付时走已记录的基线路径。
 
 本文记录分工与依赖，实时进度和逐项验收以每个 GitHub Issue 为准。编号是固定的任务号。目录和命令是开发目标，当前原型的运行方式见[首页](../README.md)。
 
@@ -17,8 +19,10 @@
 | [M1-05 · Rust 后台](https://github.com/bear20252026/AI-3D-Studio/issues/5) | Rust 后台 | 01，联调需 03、04 | 并发打开只加载一次，断开不关场景，显式停止可回收 |
 | [M1-06 · Rust CLI](https://github.com/bear20252026/AI-3D-Studio/issues/6) | Rust 接口 | 01 | 五个命令、结果查询、错误码和安全重试 |
 | [M1-07 · 双终端验收](https://github.com/bear20252026/AI-3D-Studio/issues/7) | 集成验证 | 01–06 | 两次独立访问，一次载入，A1、A2、A4 和停止通过 |
-| [M1-08 · 观察窗口](https://github.com/bear20252026/AI-3D-Studio/issues/8) | 窗口与交互 | 07 通过 | 原生观察、用户选择、关闭后继续、重连不新增进程 |
+| [M1-08 · 观察窗口](https://github.com/bear20252026/AI-3D-Studio/issues/8) | 窗口与交互 | 07 通过，参考 11 | 记录选型、原生观察、用户选择、关闭后继续、重连不新增进程 |
 | [M1-09 · M1 总验收](https://github.com/bear20252026/AI-3D-Studio/issues/9) | 独立质量验证 | 07、08 | 实测 A1–A6、另一人物、故障、3 次重连和 30 分钟运行 |
+| [M1-10 · OP Studio 解耦](https://github.com/bear20252026/AI-3D-Studio/issues/10) | Rust 模块评估 | 立即，后接 01 样例 | 六个包的构建、独立使用、依赖成本和复用建议 |
+| [M1-11 · Jian 与 egui](https://github.com/bear20252026/AI-3D-Studio/issues/11) | 原生窗口评估 | 立即，后用 02 基准 | 同帧对照、资源开销、保真检查和给 08 的选型报告 |
 
 ```mermaid
 flowchart LR
@@ -31,6 +35,9 @@ flowchart LR
     F --> G
     G --> H["08 观察窗口"]
     H --> I["09 M1 总验收"]
+    J["10 OP Studio 解耦"] -.-> E
+    J -.-> F
+    K["11 Jian 与 egui"] -.-> H
 ```
 
 **第一次验收在 07。** 终端 B 提交动作后退出，终端 C 接入时同一角色仍在运动。核对进程、页面、WebGL 上下文、工程载入次数、位移、布料和接触步数。用同相机原版图复核外观。仅有递增帧号、第二张换角度截图或模拟服务通过都不够。完整标准见 [A1–A6](M1-RUST.md)。
@@ -48,9 +55,12 @@ flowchart LR
 | [M1-07](https://github.com/bear20252026/AI-3D-Studio/issues/7) | `m1/07-session` | `tests/session/`、`docs/reports/m1-session.md` |
 | [M1-08](https://github.com/bear20252026/AI-3D-Studio/issues/8) | `m1/08-viewer` | `crates/studio-viewer/`、`tests/viewer/`，根工作区成员变更由集成人合并 |
 | [M1-09](https://github.com/bear20252026/AI-3D-Studio/issues/9) | `m1/09-acceptance` | `tests/reliability/`、`docs/reports/m1-acceptance.md` |
+| [M1-10](https://github.com/bear20252026/AI-3D-Studio/issues/10) | `m1/10-op-reuse` | `experiments/op-reuse/`、`docs/reports/m1-op-reuse.md` |
+| [M1-11](https://github.com/bear20252026/AI-3D-Studio/issues/11) | `m1/11-viewer-lab` | `experiments/viewer-lab/`、`docs/reports/m1-viewer-choice.md` |
 
 - **共享文件**　01 初始化工作区和锁文件。随后指定一名集成人负责根 `Cargo.toml`、`Cargo.lock`、首页和 `SHA256SUMS.txt`。各任务在自己的包内声明依赖，集成人在最新主分支上统一处理工作区、锁文件与校验清单，避免多人同时改动。合并前检查提交内容和校验结果。
 - **交接接口**　03 交付资源模块和测试，05 负责在 host 注册。04 交付进程启动、逐行 JSON 和错误样例，05 负责进程管理。06 用 01 的样例开发。07 使用真实服务和 02 的基准。08 用 03 的资源状态和 05 的订阅接口。
+- **评估隔离**　10、11 各自维护独立 Cargo 工作区和实验锁文件，上游源码在仓库外单独检出。10 向 05、06 提交依赖和调用证据，11 向 08 提交同帧对比。证据不足时继续使用原生 Rust 协议和 egui 基线，正式引入依赖另行评审。详见[实验与决策条件](OP-STUDIO.md)。
 - **首次确认**　07 在资源已就绪且确认记录有效的环境运行。08 窗口完成前，03 提供独立的本机人工确认入口供测试准备。记录缺失时返回待确认项，不能用模拟授权完成真实验收。
 - **跨任务变更**　需要改协议时先在 01 记录请求样例、受影响的任务和兼容性。需要改其他目录时在相关 Issue 协调写入人。M1 不改两个子模块的固定版本，不覆盖原工程和已发布的基准图。
 - **运行隔离**　每个执行者使用独立克隆或 Git worktree、独立端口及 `work/studio-runs/<run-id>/`。同一显卡上的重型性能测试错开运行，避免把其他任务的负载算入基准。受限资产、授权记录、私有路径和原始运行目录留在本机。
@@ -79,7 +89,7 @@ python scripts/verify.py
 下列事项按[总体路线](PLAN.md)保留到对应阶段，等输入和验收条件具备后再拆成独立 Issue。
 
 - [ ] **M2 稳定与性能**　用 09 的报告定位启动、编译、GPU 回读和内存瓶颈。按同一硬件、分辨率和动作逐项做前后对照，验证崩溃恢复。
-- [ ] **M3 自由编程**　统一 CLI、MCP 和 Python SDK，加入几何读写、脚本隔离、候选版本与回退。演示生成一把剑、绑定手部、重载并撤销。
-- [ ] **M4 反馈循环**　对齐原画机位，保存多视角画面、最差帧及修改前后差异，验证失败候选能恢复。
+- [ ] **M3 自由编程**　统一 CLI、MCP 和 Python SDK，加入几何读写、脚本隔离、候选版本与回退。演示生成一把剑、绑定手部、重载并撤销。 验证两个 AI 的独立候选可合并，同一对象的过期写入被拒绝。
+- [ ] **M4 反馈循环**　对齐原画机位，保存多视角画面、最差帧及修改前后差异，验证失败候选能恢复。 分开记录视觉评审与几何检测状态，未执行的检查保留原因。
 - [ ] **M5 游戏角色**　复测独立穿脱、十指动作、头发、翼、尾与多层衣物的双向碰撞。按不同体型和未用于调参的动作报告穿透残留。
 - [ ] **M6 通用创作**　复用建模与验证接口完成非人体案例。原生渲染候选需单独通过保真与性能对照。
