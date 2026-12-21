@@ -1,0 +1,13 @@
+{
+  "seq": 2,
+  "command": "motion",
+  "payload": {
+    "sequence": [
+      { "action": "walk", "duration_ms": 1200, "blend_ms": 200 },
+      { "action": "run", "duration_ms": 1800, "blend_ms": 200 },
+      { "action": "jump", "duration_ms": 600, "blend_ms": 150 },
+      { "action": "land", "duration_ms": 800, "blend_ms": 200 }
+    ],
+    "seed": 17
+  }
+}
