@@ -370,7 +370,7 @@ export class BrowserRuntime {
       const canvas = renderer.domElement
       if (renderer.getContext().isContextLost()) throw new Error('WebGL 上下文丢失')
       const url = canvas.toDataURL('image/png')
-      const cam = renderer.camera
+      const cam = stage.camera
       const target = stage.orbit.target.toArray()
       Object.assign(game.view, before)
       return {
@@ -407,7 +407,7 @@ export class BrowserRuntime {
         ? { requested_width: width ?? null, requested_height: height ?? null }
         : {}),
       format: 'png',
-      render_backend: this.lastGpu ?? this.lastBackend ?? 'unknown',
+      render_backend: 'webgl',
       physics_sample_time: sampleTime,
       project_version: projectVersion ?? this.projectDigest?.project_version ?? null,
       target_object_ids: Array.isArray(targetObjectIds) ? targetObjectIds : [],
