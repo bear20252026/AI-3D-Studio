@@ -1,0 +1,18 @@
+# M1-11 viewer-lab local build cache and generated raw data.
+# Source, lock file, protocol/manifest, small evidence JSON/CSV and small
+# screenshots are tracked; build output and raw frames are not.
+
+# Cargo build cache (also covered by root target/)
+target/
+
+# Raw RGBA8 offline frames (regenerate via scripts/gen_frames.py)
+*.rgba
+
+# Python caches / temp
+__pycache__/
+*.py[cod]
+*.pid
+
+# Large captured logs / temporary dumps (small evidence JSON/CSV are kept)
+*.log
+*.tmp

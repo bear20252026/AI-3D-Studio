@@ -1,0 +1,1872 @@
+{
+  "records": [
+    {
+      "viewer": "eframe",
+      "tag": "baseline",
+      "run": 1,
+      "profile": "debug",
+      "cmd": [
+        "/home/user/Doubao/chats/38413064163954213/studio-11/experiments/viewer-lab/target/debug/eframe-viewer",
+        "--shared",
+        "/home/user/Doubao/chats/38413064163954213/studio-11/experiments/viewer-lab/shared",
+        "--metrics",
+        "/home/user/Doubao/chats/38413064163954213/studio-11/experiments/viewer-lab/evidence/runs/baseline-eframe-1/metrics.json",
+        "--duration",
+        "6.0",
+        "--slow",
+        "0"
+      ],
+      "exit_code": 0,
+      "wall_s": 6.328,
+      "window_found_ms": 202.3764390000906,
+      "clicked": true,
+      "peak_rss_kib": 182660,
+      "peak_cpu_pct_one_core": 281.3,
+      "samples": [
+        {
+          "t": 0.42,
+          "cpu_pct": 55.1,
+          "rss_kib": 108080
+        },
+        {
+          "t": 0.621,
+          "cpu_pct": 104.5,
+          "rss_kib": 136644
+        },
+        {
+          "t": 0.822,
+          "cpu_pct": 69.9,
+          "rss_kib": 149828
+        },
+        {
+          "t": 1.024,
+          "cpu_pct": 118.7,
+          "rss_kib": 182660
+        },
+        {
+          "t": 1.224,
+          "cpu_pct": 114.8,
+          "rss_kib": 171912
+        },
+        {
+          "t": 1.424,
+          "cpu_pct": 124.8,
+          "rss_kib": 172040
+        },
+        {
+          "t": 1.625,
+          "cpu_pct": 159.7,
+          "rss_kib": 172040
+        },
+        {
+          "t": 1.827,
+          "cpu_pct": 281.3,
+          "rss_kib": 172040
+        },
+        {
+          "t": 2.151,
+          "cpu_pct": 111.3,
+          "rss_kib": 172040
+        },
+        {
+          "t": 2.351,
+          "cpu_pct": 169.7,
+          "rss_kib": 172040
+        },
+        {
+          "t": 2.551,
+          "cpu_pct": 164.7,
+          "rss_kib": 172040
+        },
+        {
+          "t": 3.517,
+          "cpu_pct": 134.6,
+          "rss_kib": 172040
+        },
+        {
+          "t": 3.717,
+          "cpu_pct": 164.7,
+          "rss_kib": 172040
+        },
+        {
+          "t": 3.919,
+          "cpu_pct": 148.6,
+          "rss_kib": 172040
+        },
+        {
+          "t": 4.119,
+          "cpu_pct": 139.8,
+          "rss_kib": 172040
+        },
+        {
+          "t": 4.32,
+          "cpu_pct": 124.8,
+          "rss_kib": 172040
+        },
+        {
+          "t": 4.523,
+          "cpu_pct": 108.1,
+          "rss_kib": 172040
+        },
+        {
+          "t": 4.724,
+          "cpu_pct": 124.8,
+          "rss_kib": 172040
+        },
+        {
+          "t": 4.924,
+          "cpu_pct": 139.8,
+          "rss_kib": 172040
+        },
+        {
+          "t": 5.124,
+          "cpu_pct": 124.8,
+          "rss_kib": 172040
+        },
+        {
+          "t": 5.326,
+          "cpu_pct": 143.5,
+          "rss_kib": 172040
+        },
+        {
+          "t": 5.527,
+          "cpu_pct": 114.8,
+          "rss_kib": 172040
+        },
+        {
+          "t": 5.727,
+          "cpu_pct": 119.8,
+          "rss_kib": 172040
+        },
+        {
+          "t": 5.927,
+          "cpu_pct": 139.8,
+          "rss_kib": 172040
+        },
+        {
+          "t": 6.127,
+          "cpu_pct": 139.8,
+          "rss_kib": 172040
+        },
+        {
+          "t": 6.328,
+          "cpu_pct": 99.9,
+          "rss_kib": 0
+        }
+      ],
+      "screenshot": "evidence/shots/baseline-eframe-1.png",
+      "app_metrics": {
+        "first_frame_ms": 687.38303,
+        "first_input_ms": 1810.524362,
+        "first_interactive_ms": 676.2987099999999,
+        "font_cjk": "/usr/share/fonts/truetype/droid/DroidSansFallbackFull.ttf",
+        "frame_count": 55,
+        "frame_ids": [
+          "frame-001",
+          "frame-002",
+          "frame-003"
+        ],
+        "frame_index": 0,
+        "frame_time_ms": {
+          "median": 94.552119,
+          "p95": 141.442678,
+          "samples": [
+            297.694246,
+            118.449161,
+            106.282228,
+            117.44909200000001,
+            94.31175,
+            84.529461,
+            74.326901,
+            74.553011,
+            73.99096800000001,
+            81.283757,
+            76.707279,
+            78.52278,
+            78.90523200000001,
+            72.37729,
+            73.235927,
+            88.825389,
+            87.825309,
+            83.002823,
+            141.442678,
+            101.709465,
+            94.826712,
+            96.76199100000001,
+            93.99479500000001,
+            94.715655,
+            91.120497,
+            92.983268,
+            81.62745100000001,
+            82.165467,
+            86.030649,
+            83.830522,
+            84.120978,
+            94.552119,
+            95.171207,
+            91.593165,
+            97.699815,
+            93.117429,
+            117.413518,
+            129.711245,
+            95.108814,
+            105.927825,
+            103.536212,
+            93.859621,
+            95.656444,
+            101.083196,
+            102.730945,
+            95.021282,
+            96.071987,
+            131.01869499999998,
+            95.378467,
+            102.592458,
+            109.992396,
+            95.92645900000001,
+            93.67465399999999,
+            95.144566,
+            94.12978700000001
+          ]
+        },
+        "note": "offline comparison frames only; not motion, runtime framerate, or A1-A6 evidence",
+        "paused": true,
+        "slow_ms": 0,
+        "started_unix": 1797839616.9152477,
+        "viewer": "eframe"
+      },
+      "stderr_tail": ""
+    },
+    {
+      "viewer": "eframe",
+      "tag": "baseline",
+      "run": 2,
+      "profile": "debug",
+      "cmd": [
+        "/home/user/Doubao/chats/38413064163954213/studio-11/experiments/viewer-lab/target/debug/eframe-viewer",
+        "--shared",
+        "/home/user/Doubao/chats/38413064163954213/studio-11/experiments/viewer-lab/shared",
+        "--metrics",
+        "/home/user/Doubao/chats/38413064163954213/studio-11/experiments/viewer-lab/evidence/runs/baseline-eframe-2/metrics.json",
+        "--duration",
+        "6.0",
+        "--slow",
+        "0"
+      ],
+      "exit_code": 0,
+      "wall_s": 6.421,
+      "window_found_ms": 203.63430399993376,
+      "clicked": true,
+      "peak_rss_kib": 176948,
+      "peak_cpu_pct_one_core": 189.3,
+      "samples": [
+        {
+          "t": 0.442,
+          "cpu_pct": 109.1,
+          "rss_kib": 149832
+        },
+        {
+          "t": 0.644,
+          "cpu_pct": 84.0,
+          "rss_kib": 174132
+        },
+        {
+          "t": 0.861,
+          "cpu_pct": 32.3,
+          "rss_kib": 175156
+        },
+        {
+          "t": 1.062,
+          "cpu_pct": 29.8,
+          "rss_kib": 176820
+        },
+        {
+          "t": 1.268,
+          "cpu_pct": 34.0,
+          "rss_kib": 176948
+        },
+        {
+          "t": 1.477,
+          "cpu_pct": 38.3,
+          "rss_kib": 168728
+        },
+        {
+          "t": 1.678,
+          "cpu_pct": 79.5,
+          "rss_kib": 168728
+        },
+        {
+          "t": 1.878,
+          "cpu_pct": 189.3,
+          "rss_kib": 168904
+        },
+        {
+          "t": 2.199,
+          "cpu_pct": 99.8,
+          "rss_kib": 168904
+        },
+        {
+          "t": 2.4,
+          "cpu_pct": 184.1,
+          "rss_kib": 168904
+        },
+        {
+          "t": 3.209,
+          "cpu_pct": 108.7,
+          "rss_kib": 168904
+        },
+        {
+          "t": 3.411,
+          "cpu_pct": 109.1,
+          "rss_kib": 168904
+        },
+        {
+          "t": 3.612,
+          "cpu_pct": 144.4,
+          "rss_kib": 168904
+        },
+        {
+          "t": 3.812,
+          "cpu_pct": 169.7,
+          "rss_kib": 168904
+        },
+        {
+          "t": 4.014,
+          "cpu_pct": 168.8,
+          "rss_kib": 168904
+        },
+        {
+          "t": 4.214,
+          "cpu_pct": 164.7,
+          "rss_kib": 168904
+        },
+        {
+          "t": 4.414,
+          "cpu_pct": 129.8,
+          "rss_kib": 168904
+        },
+        {
+          "t": 4.616,
+          "cpu_pct": 128.6,
+          "rss_kib": 168904
+        },
+        {
+          "t": 4.817,
+          "cpu_pct": 134.8,
+          "rss_kib": 168904
+        },
+        {
+          "t": 5.017,
+          "cpu_pct": 144.8,
+          "rss_kib": 168904
+        },
+        {
+          "t": 5.217,
+          "cpu_pct": 139.8,
+          "rss_kib": 168904
+        },
+        {
+          "t": 5.418,
+          "cpu_pct": 139.8,
+          "rss_kib": 168904
+        },
+        {
+          "t": 5.619,
+          "cpu_pct": 118.9,
+          "rss_kib": 168904
+        },
+        {
+          "t": 5.82,
+          "cpu_pct": 114.8,
+          "rss_kib": 168904
+        },
+        {
+          "t": 6.02,
+          "cpu_pct": 134.8,
+          "rss_kib": 168904
+        },
+        {
+          "t": 6.22,
+          "cpu_pct": 139.8,
+          "rss_kib": 168904
+        },
+        {
+          "t": 6.421,
+          "cpu_pct": 25.0,
+          "rss_kib": 0
+        }
+      ],
+      "screenshot": "evidence/shots/baseline-eframe-2.png",
+      "app_metrics": {
+        "first_frame_ms": 412.951244,
+        "first_input_ms": 1930.982212,
+        "first_interactive_ms": 410.199861,
+        "font_cjk": "/usr/share/fonts/truetype/droid/DroidSansFallbackFull.ttf",
+        "frame_count": 46,
+        "frame_ids": [
+          "frame-001",
+          "frame-002",
+          "frame-003"
+        ],
+        "frame_index": 0,
+        "frame_time_ms": {
+          "median": 94.33481400000001,
+          "p95": 278.942746,
+          "samples": [
+            991.1026459999999,
+            278.942746,
+            133.599985,
+            114.10208700000001,
+            75.99120500000001,
+            76.442863,
+            99.775037,
+            73.79237099999999,
+            73.463197,
+            83.811986,
+            129.257767,
+            199.730404,
+            161.402869,
+            120.918421,
+            91.66775700000001,
+            86.03540799999999,
+            150.680711,
+            130.102554,
+            81.341193,
+            91.027168,
+            73.629396,
+            74.662775,
+            77.435821,
+            84.073457,
+            79.02288899999999,
+            78.68206799999999,
+            92.784762,
+            108.439541,
+            111.65047200000001,
+            93.22188700000001,
+            98.310131,
+            94.971088,
+            102.59386099999999,
+            101.52635000000001,
+            92.51611799999999,
+            94.33481400000001,
+            92.641396,
+            97.646827,
+            93.465901,
+            103.12375399999999,
+            109.486519,
+            106.94350800000001,
+            125.468108,
+            93.52291699999999,
+            93.390288,
+            92.907695
+          ]
+        },
+        "note": "offline comparison frames only; not motion, runtime framerate, or A1-A6 evidence",
+        "paused": true,
+        "slow_ms": 0,
+        "started_unix": 1797839623.2119272,
+        "viewer": "eframe"
+      },
+      "stderr_tail": ""
+    },
+    {
+      "viewer": "eframe",
+      "tag": "baseline",
+      "run": 3,
+      "profile": "debug",
+      "cmd": [
+        "/home/user/Doubao/chats/38413064163954213/studio-11/experiments/viewer-lab/target/debug/eframe-viewer",
+        "--shared",
+        "/home/user/Doubao/chats/38413064163954213/studio-11/experiments/viewer-lab/shared",
+        "--metrics",
+        "/home/user/Doubao/chats/38413064163954213/studio-11/experiments/viewer-lab/evidence/runs/baseline-eframe-3/metrics.json",
+        "--duration",
+        "6.0",
+        "--slow",
+        "0"
+      ],
+      "exit_code": 0,
+      "wall_s": 6.426,
+      "window_found_ms": 204.20426600003339,
+      "clicked": true,
+      "peak_rss_kib": 178592,
+      "peak_cpu_pct_one_core": 219.0,
+      "samples": [
+        {
+          "t": 0.431,
+          "cpu_pct": 114.7,
+          "rss_kib": 142160
+        },
+        {
+          "t": 0.631,
+          "cpu_pct": 114.8,
+          "rss_kib": 178592
+        },
+        {
+          "t": 0.831,
+          "cpu_pct": 114.8,
+          "rss_kib": 170184
+        },
+        {
+          "t": 1.032,
+          "cpu_pct": 114.8,
+          "rss_kib": 170184
+        },
+        {
+          "t": 1.232,
+          "cpu_pct": 139.8,
+          "rss_kib": 170184
+        },
+        {
+          "t": 1.432,
+          "cpu_pct": 139.8,
+          "rss_kib": 170184
+        },
+        {
+          "t": 1.633,
+          "cpu_pct": 124.8,
+          "rss_kib": 170184
+        },
+        {
+          "t": 1.833,
+          "cpu_pct": 219.0,
+          "rss_kib": 170184
+        },
+        {
+          "t": 2.153,
+          "cpu_pct": 90.7,
+          "rss_kib": 170184
+        },
+        {
+          "t": 2.354,
+          "cpu_pct": 144.8,
+          "rss_kib": 170184
+        },
+        {
+          "t": 2.554,
+          "cpu_pct": 149.8,
+          "rss_kib": 170184
+        },
+        {
+          "t": 3.416,
+          "cpu_pct": 109.1,
+          "rss_kib": 170184
+        },
+        {
+          "t": 3.616,
+          "cpu_pct": 184.7,
+          "rss_kib": 170184
+        },
+        {
+          "t": 3.816,
+          "cpu_pct": 179.7,
+          "rss_kib": 170184
+        },
+        {
+          "t": 4.017,
+          "cpu_pct": 174.7,
+          "rss_kib": 170184
+        },
+        {
+          "t": 4.217,
+          "cpu_pct": 179.7,
+          "rss_kib": 170184
+        },
+        {
+          "t": 4.417,
+          "cpu_pct": 179.5,
+          "rss_kib": 170184
+        },
+        {
+          "t": 4.618,
+          "cpu_pct": 169.2,
+          "rss_kib": 170184
+        },
+        {
+          "t": 4.819,
+          "cpu_pct": 184.7,
+          "rss_kib": 170184
+        },
+        {
+          "t": 5.019,
+          "cpu_pct": 164.7,
+          "rss_kib": 170184
+        },
+        {
+          "t": 5.22,
+          "cpu_pct": 159.4,
+          "rss_kib": 170184
+        },
+        {
+          "t": 5.42,
+          "cpu_pct": 169.8,
+          "rss_kib": 170184
+        },
+        {
+          "t": 5.622,
+          "cpu_pct": 123.5,
+          "rss_kib": 170184
+        },
+        {
+          "t": 5.823,
+          "cpu_pct": 104.9,
+          "rss_kib": 170184
+        },
+        {
+          "t": 6.024,
+          "cpu_pct": 143.8,
+          "rss_kib": 170184
+        },
+        {
+          "t": 6.225,
+          "cpu_pct": 109.5,
+          "rss_kib": 170184
+        },
+        {
+          "t": 6.426,
+          "cpu_pct": 64.9,
+          "rss_kib": 0
+        }
+      ],
+      "screenshot": "evidence/shots/baseline-eframe-3.png",
+      "app_metrics": {
+        "first_frame_ms": 426.96442,
+        "first_input_ms": 1897.867224,
+        "first_interactive_ms": 424.05494999999996,
+        "font_cjk": "/usr/share/fonts/truetype/droid/DroidSansFallbackFull.ttf",
+        "frame_count": 60,
+        "frame_ids": [
+          "frame-001",
+          "frame-002",
+          "frame-003"
+        ],
+        "frame_index": 0,
+        "frame_time_ms": {
+          "median": 93.35289300000001,
+          "p95": 153.066396,
+          "samples": [
+            233.043332,
+            116.644986,
+            106.17607799999999,
+            122.544177,
+            94.351088,
+            94.404478,
+            96.957954,
+            93.835235,
+            94.46232499999999,
+            122.241422,
+            93.551119,
+            96.695222,
+            105.570431,
+            98.07900599999999,
+            93.373644,
+            93.467604,
+            91.136111,
+            93.35289300000001,
+            91.437513,
+            94.052682,
+            145.142632,
+            121.390107,
+            153.066396,
+            160.30919,
+            117.690314,
+            74.21417199999999,
+            73.188236,
+            74.068454,
+            74.03948100000001,
+            76.051056,
+            74.84126300000001,
+            73.95776799999999,
+            75.909984,
+            74.487082,
+            76.269463,
+            80.423568,
+            79.93030800000001,
+            76.119809,
+            75.651386,
+            74.22082300000001,
+            77.49525,
+            81.714883,
+            77.47807399999999,
+            73.57875,
+            73.483128,
+            73.818169,
+            91.102621,
+            80.917758,
+            84.93695199999999,
+            83.368571,
+            79.289749,
+            81.86547800000001,
+            84.032887,
+            94.75259,
+            134.874044,
+            123.932087,
+            94.41233100000001,
+            93.754535,
+            103.310294,
+            118.628119
+          ]
+        },
+        "note": "offline comparison frames only; not motion, runtime framerate, or A1-A6 evidence",
+        "paused": true,
+        "slow_ms": 0,
+        "started_unix": 1797839629.6385183,
+        "viewer": "eframe"
+      },
+      "stderr_tail": ""
+    },
+    {
+      "viewer": "jian",
+      "tag": "baseline",
+      "run": 1,
+      "profile": "debug",
+      "cmd": [
+        "/home/user/Doubao/chats/38413064163954213/studio-11/experiments/viewer-lab/target/debug/jian-viewer",
+        "--shared",
+        "/home/user/Doubao/chats/38413064163954213/studio-11/experiments/viewer-lab/shared",
+        "--metrics",
+        "/home/user/Doubao/chats/38413064163954213/studio-11/experiments/viewer-lab/evidence/runs/baseline-jian-1/metrics.json",
+        "--duration",
+        "5.0",
+        "--slow",
+        "0"
+      ],
+      "exit_code": -15,
+      "wall_s": 7.219,
+      "window_found_ms": 203.26836599997478,
+      "clicked": false,
+      "peak_rss_kib": 278372,
+      "peak_cpu_pct_one_core": 87.9,
+      "samples": [
+        {
+          "t": 0.419,
+          "cpu_pct": 87.9,
+          "rss_kib": 146600
+        },
+        {
+          "t": 0.62,
+          "cpu_pct": 79.9,
+          "rss_kib": 174604
+        },
+        {
+          "t": 0.82,
+          "cpu_pct": 69.9,
+          "rss_kib": 276144
+        },
+        {
+          "t": 1.02,
+          "cpu_pct": 39.9,
+          "rss_kib": 276656
+        },
+        {
+          "t": 1.221,
+          "cpu_pct": 39.9,
+          "rss_kib": 276656
+        },
+        {
+          "t": 1.421,
+          "cpu_pct": 39.9,
+          "rss_kib": 276656
+        },
+        {
+          "t": 1.621,
+          "cpu_pct": 39.9,
+          "rss_kib": 245716
+        },
+        {
+          "t": 1.821,
+          "cpu_pct": 49.9,
+          "rss_kib": 278100
+        },
+        {
+          "t": 2.022,
+          "cpu_pct": 39.9,
+          "rss_kib": 245460
+        },
+        {
+          "t": 2.387,
+          "cpu_pct": 35.5,
+          "rss_kib": 245472
+        },
+        {
+          "t": 2.588,
+          "cpu_pct": 15.0,
+          "rss_kib": 245472
+        },
+        {
+          "t": 2.788,
+          "cpu_pct": 30.0,
+          "rss_kib": 245728
+        },
+        {
+          "t": 2.988,
+          "cpu_pct": 20.0,
+          "rss_kib": 245728
+        },
+        {
+          "t": 3.188,
+          "cpu_pct": 25.0,
+          "rss_kib": 245728
+        },
+        {
+          "t": 3.389,
+          "cpu_pct": 25.0,
+          "rss_kib": 245728
+        },
+        {
+          "t": 3.59,
+          "cpu_pct": 34.7,
+          "rss_kib": 278112
+        },
+        {
+          "t": 3.791,
+          "cpu_pct": 25.0,
+          "rss_kib": 245732
+        },
+        {
+          "t": 3.991,
+          "cpu_pct": 25.0,
+          "rss_kib": 245836
+        },
+        {
+          "t": 4.191,
+          "cpu_pct": 20.0,
+          "rss_kib": 245836
+        },
+        {
+          "t": 4.391,
+          "cpu_pct": 39.9,
+          "rss_kib": 278372
+        },
+        {
+          "t": 4.592,
+          "cpu_pct": 30.0,
+          "rss_kib": 245724
+        },
+        {
+          "t": 4.792,
+          "cpu_pct": 25.0,
+          "rss_kib": 261980
+        },
+        {
+          "t": 4.992,
+          "cpu_pct": 30.0,
+          "rss_kib": 261980
+        },
+        {
+          "t": 5.193,
+          "cpu_pct": 20.0,
+          "rss_kib": 261980
+        },
+        {
+          "t": 5.393,
+          "cpu_pct": 25.0,
+          "rss_kib": 261724
+        },
+        {
+          "t": 5.593,
+          "cpu_pct": 30.0,
+          "rss_kib": 245724
+        },
+        {
+          "t": 5.793,
+          "cpu_pct": 25.0,
+          "rss_kib": 245724
+        },
+        {
+          "t": 5.994,
+          "cpu_pct": 35.0,
+          "rss_kib": 261980
+        },
+        {
+          "t": 6.194,
+          "cpu_pct": 25.0,
+          "rss_kib": 261980
+        },
+        {
+          "t": 6.394,
+          "cpu_pct": 24.9,
+          "rss_kib": 261724
+        },
+        {
+          "t": 6.595,
+          "cpu_pct": 20.0,
+          "rss_kib": 261724
+        },
+        {
+          "t": 6.795,
+          "cpu_pct": 25.0,
+          "rss_kib": 261980
+        },
+        {
+          "t": 6.995,
+          "cpu_pct": 25.0,
+          "rss_kib": 261980
+        }
+      ],
+      "screenshot": "evidence/shots/baseline-jian-1.png",
+      "app_metrics": {
+        "viewer": "jian",
+        "first_interactive_ms": 71.74343,
+        "first_frame_ms": 447.82292,
+        "first_input_ms": null,
+        "frame_count": 219,
+        "frame_time_ms": {
+          "median": 33.675354,
+          "p95": 50.946715,
+          "samples": [
+            65.769678,
+            59.913472000000006,
+            56.389151999999996,
+            38.991530000000004,
+            59.669046,
+            21.31388,
+            50.811192,
+            25.173773999999998,
+            19.341574,
+            23.75666,
+            17.457601,
+            18.044911,
+            18.303918999999997,
+            17.573635,
+            22.849180999999998,
+            18.459751999999998,
+            21.91484,
+            19.094043000000003,
+            18.8778,
+            21.066648999999998,
+            18.201225,
+            19.224348,
+            18.382087,
+            20.695422,
+            22.006648,
+            19.893722,
+            18.829416000000002,
+            19.464669,
+            19.704057,
+            22.091305,
+            18.230429,
+            18.864589000000002,
+            18.014374999999998,
+            23.755379,
+            23.16282,
+            18.523628,
+            18.710227999999997,
+            22.322661,
+            18.550599000000002,
+            22.077214,
+            23.019626000000002,
+            19.531518000000002,
+            21.407320000000002,
+            18.580944,
+            22.162001,
+            18.206623,
+            19.280663,
+            18.551109,
+            18.347725,
+            23.043562,
+            19.101394,
+            19.213131,
+            18.086914,
+            17.972232,
+            55.738487000000006,
+            21.323784,
+            18.072923,
+            20.057387,
+            17.981806,
+            24.309599000000002,
+            18.393604,
+            18.254605,
+            19.153903,
+            18.931379000000003,
+            24.317861,
+            19.87958,
+            25.375567,
+            19.600982,
+            18.788426,
+            24.466644,
+            25.412752,
+            19.083948,
+            18.492912,
+            21.588351,
+            22.916131,
+            17.771151,
+            18.888164,
+            25.176027,
+            33.397177,
+            36.620297,
+            34.374161,
+            33.251287999999995,
+            34.037917,
+            33.697878,
+            36.340327,
+            34.29348,
+            33.896255000000004,
+            34.194742,
+            34.205268,
+            35.718285,
+            33.821303,
+            34.977574999999995,
+            35.10776,
+            33.076626999999995,
+            36.056642,
+            34.248903,
+            33.762655,
+            33.657076,
+            34.090526000000004,
+            36.362831,
+            34.293901,
+            33.171168,
+            34.560430000000004,
+            34.095914,
+            35.772506,
+            34.184337,
+            33.675354,
+            34.47405,
+            33.748063,
+            36.251925,
+            33.985558999999995,
+            33.517917000000004,
+            34.429174,
+            33.74615,
+            70.760627,
+            20.476355,
+            20.611046,
+            26.513381,
+            33.142786,
+            35.82168,
+            35.042823,
+            34.059289,
+            33.781082,
+            33.943907,
+            41.424195,
+            32.280554,
+            33.497697,
+            34.028834,
+            34.952117,
+            35.755601,
+            33.307402,
+            34.988242,
+            53.322225,
+            49.673677999999995,
+            57.379225,
+            44.398472,
+            19.383187,
+            31.244280999999997,
+            30.599504,
+            36.121109,
+            34.337105,
+            32.951109,
+            34.519979,
+            33.836445,
+            35.984114,
+            34.034722,
+            51.025564,
+            19.092621,
+            31.023339,
+            36.233438,
+            33.979088,
+            34.415583999999996,
+            33.779279,
+            34.445518,
+            35.503834,
+            35.64183,
+            32.042687,
+            34.642042999999994,
+            33.418037999999996,
+            36.056101,
+            33.991838,
+            34.695783,
+            33.323527,
+            34.003085000000006,
+            36.881628,
+            34.224737,
+            33.319491,
+            34.031387,
+            50.872134,
+            27.278126999999998,
+            25.963938,
+            33.937056,
+            34.189935,
+            33.28573,
+            36.950912,
+            33.629515,
+            33.668434,
+            33.685839,
+            35.132127,
+            36.081588999999994,
+            33.958829,
+            50.946715,
+            20.091518,
+            30.364272,
+            36.659165,
+            34.314151,
+            33.127523,
+            34.830956,
+            32.902756,
+            36.720937,
+            33.362515,
+            33.885909999999996,
+            34.0204,
+            34.030757,
+            36.800206,
+            33.407192,
+            33.846791,
+            34.345547999999994,
+            33.929874999999996,
+            35.277894999999994,
+            34.804987000000004,
+            33.912048,
+            33.62581,
+            34.619468,
+            35.866738000000005,
+            33.670657,
+            34.475753,
+            33.812079000000004,
+            34.256074,
+            35.358616000000005,
+            33.892559000000006,
+            33.842484,
+            35.512818,
+            32.791519,
+            36.343101000000004,
+            33.907973,
+            33.875392999999995,
+            33.747061,
+            33.629045000000005
+          ]
+        },
+        "frames_written": 220,
+        "note": "offline comparison frames only; not motion, runtime framerate, or A1-A6 evidence"
+      },
+      "stderr_tail": "ed); recovering\njian-host-desktop: wgpu resize/attach failed: wgpu GPU error: unsupported or forbidden texture format: surface capabilities expose no compatible 8-bit format: []\njian-host-desktop: wgpu present failed (no swapchain surface is attached); recovering\njian-host-desktop: wgpu resize/attach failed: wgpu GPU error: unsupported or forbidden texture format: surface capabilities expose no compatible 8-bit format: []\njian-host-desktop: wgpu present failed (no swapchain surface is attached); recovering\njian-host-desktop: wgpu resize/attach failed: wgpu GPU error: unsupported or forbidden texture format: surface capabilities expose no compatible 8-bit format: []\njian-host-desktop: wgpu present failed (no swapchain surface is attached); recovering\njian-host-desktop: wgpu resize/attach failed: wgpu GPU error: unsupported or forbidden texture format: surface capabilities expose no compatible 8-bit format: []\njian-host-desktop: wgpu present failed (no swapchain surface is attached); recovering\njian-host-desktop: wgpu resize/attach failed: wgpu GPU error: unsupported or forbidden texture format: surface capabilities expose no compatible 8-bit format: []\njian-host-desktop: wgpu present failed (no swapchain surface is attached); recovering\njian-host-desktop: wgpu resize/attach failed: wgpu GPU error: unsupported or forbidden texture format: surface capabilities expose no compatible 8-bit format: []\njian-host-desktop: wgpu present failed (no swapchain surface is attached); recovering\njian-host-desktop: wgpu resize/attach failed: wgpu GPU error: unsupported or forbidden texture format: surface capabilities expose no compatible 8-bit format: []\njian-host-desktop: wgpu present failed (no swapchain surface is attached); recovering\njian-host-desktop: wgpu resize/attach failed: wgpu GPU error: unsupported or forbidden texture format: surface capabilities expose no compatible 8-bit format: []\njian-host-desktop: wgpu present failed (no swapchain surface is attached); recovering\n",
+      "present_blocked": true
+    },
+    {
+      "viewer": "jian",
+      "tag": "baseline",
+      "run": 2,
+      "profile": "debug",
+      "cmd": [
+        "/home/user/Doubao/chats/38413064163954213/studio-11/experiments/viewer-lab/target/debug/jian-viewer",
+        "--shared",
+        "/home/user/Doubao/chats/38413064163954213/studio-11/experiments/viewer-lab/shared",
+        "--metrics",
+        "/home/user/Doubao/chats/38413064163954213/studio-11/experiments/viewer-lab/evidence/runs/baseline-jian-2/metrics.json",
+        "--duration",
+        "5.0",
+        "--slow",
+        "0"
+      ],
+      "exit_code": -15,
+      "wall_s": 7.041,
+      "window_found_ms": 202.67639799931203,
+      "clicked": false,
+      "peak_rss_kib": 270012,
+      "peak_cpu_pct_one_core": 89.9,
+      "samples": [
+        {
+          "t": 0.418,
+          "cpu_pct": 83.5,
+          "rss_kib": 147596
+        },
+        {
+          "t": 0.619,
+          "cpu_pct": 89.9,
+          "rss_kib": 171476
+        },
+        {
+          "t": 0.819,
+          "cpu_pct": 54.9,
+          "rss_kib": 228080
+        },
+        {
+          "t": 1.019,
+          "cpu_pct": 44.9,
+          "rss_kib": 237040
+        },
+        {
+          "t": 1.219,
+          "cpu_pct": 54.9,
+          "rss_kib": 248920
+        },
+        {
+          "t": 1.42,
+          "cpu_pct": 59.9,
+          "rss_kib": 226140
+        },
+        {
+          "t": 1.62,
+          "cpu_pct": 44.9,
+          "rss_kib": 241884
+        },
+        {
+          "t": 1.82,
+          "cpu_pct": 49.9,
+          "rss_kib": 248260
+        },
+        {
+          "t": 2.021,
+          "cpu_pct": 30.0,
+          "rss_kib": 264644
+        },
+        {
+          "t": 2.405,
+          "cpu_pct": 23.4,
+          "rss_kib": 264596
+        },
+        {
+          "t": 2.605,
+          "cpu_pct": 30.0,
+          "rss_kib": 234628
+        },
+        {
+          "t": 2.805,
+          "cpu_pct": 30.0,
+          "rss_kib": 246660
+        },
+        {
+          "t": 3.006,
+          "cpu_pct": 30.0,
+          "rss_kib": 246660
+        },
+        {
+          "t": 3.206,
+          "cpu_pct": 44.9,
+          "rss_kib": 253768
+        },
+        {
+          "t": 3.409,
+          "cpu_pct": 44.4,
+          "rss_kib": 187808
+        },
+        {
+          "t": 3.609,
+          "cpu_pct": 44.9,
+          "rss_kib": 236832
+        },
+        {
+          "t": 3.809,
+          "cpu_pct": 49.9,
+          "rss_kib": 253216
+        },
+        {
+          "t": 4.01,
+          "cpu_pct": 20.0,
+          "rss_kib": 237084
+        },
+        {
+          "t": 4.21,
+          "cpu_pct": 19.9,
+          "rss_kib": 204448
+        },
+        {
+          "t": 4.411,
+          "cpu_pct": 25.0,
+          "rss_kib": 237072
+        },
+        {
+          "t": 4.611,
+          "cpu_pct": 20.0,
+          "rss_kib": 220688
+        },
+        {
+          "t": 4.811,
+          "cpu_pct": 25.0,
+          "rss_kib": 237072
+        },
+        {
+          "t": 5.011,
+          "cpu_pct": 20.0,
+          "rss_kib": 253456
+        },
+        {
+          "t": 5.212,
+          "cpu_pct": 15.0,
+          "rss_kib": 257680
+        },
+        {
+          "t": 5.412,
+          "cpu_pct": 15.0,
+          "rss_kib": 257724
+        },
+        {
+          "t": 5.612,
+          "cpu_pct": 10.0,
+          "rss_kib": 257724
+        },
+        {
+          "t": 5.812,
+          "cpu_pct": 20.0,
+          "rss_kib": 257724
+        },
+        {
+          "t": 6.013,
+          "cpu_pct": 10.0,
+          "rss_kib": 257724
+        },
+        {
+          "t": 6.213,
+          "cpu_pct": 15.0,
+          "rss_kib": 257724
+        },
+        {
+          "t": 6.413,
+          "cpu_pct": 20.0,
+          "rss_kib": 270012
+        },
+        {
+          "t": 6.614,
+          "cpu_pct": 15.0,
+          "rss_kib": 270012
+        },
+        {
+          "t": 6.814,
+          "cpu_pct": 10.0,
+          "rss_kib": 270012
+        }
+      ],
+      "screenshot": "evidence/shots/baseline-jian-2.png",
+      "app_metrics": {
+        "viewer": "jian",
+        "first_interactive_ms": 75.868281,
+        "first_frame_ms": 451.775853,
+        "first_input_ms": null,
+        "frame_count": 149,
+        "frame_time_ms": {
+          "median": 35.485166,
+          "p95": 79.923318,
+          "samples": [
+            66.409447,
+            60.442755,
+            56.01413,
+            29.651403,
+            43.546757,
+            20.370546,
+            35.485166,
+            18.820193,
+            18.173583,
+            25.007906,
+            18.291040000000002,
+            20.478938,
+            28.456573,
+            18.534744999999997,
+            21.789222,
+            17.958572,
+            17.762628,
+            18.269938,
+            17.352563,
+            22.644163,
+            28.880719,
+            18.381716,
+            21.40117,
+            34.680561,
+            39.295796,
+            36.046907000000004,
+            21.471256,
+            18.960503,
+            20.571217,
+            56.213588,
+            21.171716,
+            20.917967,
+            34.837464999999995,
+            19.142736,
+            23.366085,
+            18.613112,
+            18.26415,
+            19.458249000000002,
+            18.223719,
+            24.176349,
+            18.082698,
+            24.682347,
+            35.315471,
+            19.321775,
+            22.566837,
+            22.252086000000002,
+            20.856593999999998,
+            20.333981,
+            43.368139,
+            40.124168000000004,
+            20.627441,
+            26.013452,
+            52.042808,
+            19.905479,
+            32.780983,
+            34.013751,
+            40.977336,
+            46.166081999999996,
+            38.195187,
+            37.754495999999996,
+            33.22524000000001,
+            34.644706,
+            33.919669999999996,
+            34.251076999999995,
+            36.169471,
+            35.585195999999996,
+            32.07132,
+            34.532757999999994,
+            40.270858,
+            29.891724,
+            36.684582999999996,
+            30.546255000000002,
+            35.219487,
+            33.041935,
+            36.288009,
+            33.667882000000006,
+            47.998488,
+            20.450916,
+            34.057076,
+            35.7745,
+            34.326879999999996,
+            34.481961999999996,
+            33.090237,
+            33.469586,
+            62.063614,
+            37.936089,
+            21.604235,
+            19.053352,
+            33.736645,
+            33.991057,
+            36.204865000000005,
+            32.717688,
+            49.935300000000005,
+            37.435979,
+            23.821648,
+            30.481698,
+            47.826009,
+            37.762278,
+            20.603906000000002,
+            46.460653,
+            20.255984,
+            31.715828000000002,
+            63.692385,
+            36.806696,
+            29.458946,
+            24.334726,
+            50.154839,
+            78.393125,
+            68.10596,
+            65.89377400000001,
+            99.15357499999999,
+            79.760394,
+            112.944592,
+            65.548627,
+            79.923318,
+            84.387748,
+            90.727779,
+            70.360468,
+            72.036649,
+            93.87522600000001,
+            73.710888,
+            72.250511,
+            68.60719999999999,
+            74.989695,
+            74.62641,
+            70.759176,
+            70.39806399999999,
+            62.511134999999996,
+            65.35650899999999,
+            77.69108299999999,
+            71.561157,
+            70.83352699999999,
+            65.380756,
+            66.781104,
+            64.806985,
+            57.471133,
+            63.936771,
+            69.616554,
+            65.88218599999999,
+            83.245627,
+            62.701680999999994,
+            69.829342,
+            65.660795,
+            63.38873,
+            71.79614,
+            76.368581,
+            67.685699,
+            44.100156,
+            65.726834
+          ]
+        },
+        "frames_written": 150,
+        "note": "offline comparison frames only; not motion, runtime framerate, or A1-A6 evidence"
+      },
+      "stderr_tail": "ed); recovering\njian-host-desktop: wgpu resize/attach failed: wgpu GPU error: unsupported or forbidden texture format: surface capabilities expose no compatible 8-bit format: []\njian-host-desktop: wgpu present failed (no swapchain surface is attached); recovering\njian-host-desktop: wgpu resize/attach failed: wgpu GPU error: unsupported or forbidden texture format: surface capabilities expose no compatible 8-bit format: []\njian-host-desktop: wgpu present failed (no swapchain surface is attached); recovering\njian-host-desktop: wgpu resize/attach failed: wgpu GPU error: unsupported or forbidden texture format: surface capabilities expose no compatible 8-bit format: []\njian-host-desktop: wgpu present failed (no swapchain surface is attached); recovering\njian-host-desktop: wgpu resize/attach failed: wgpu GPU error: unsupported or forbidden texture format: surface capabilities expose no compatible 8-bit format: []\njian-host-desktop: wgpu present failed (no swapchain surface is attached); recovering\njian-host-desktop: wgpu resize/attach failed: wgpu GPU error: unsupported or forbidden texture format: surface capabilities expose no compatible 8-bit format: []\njian-host-desktop: wgpu present failed (no swapchain surface is attached); recovering\njian-host-desktop: wgpu resize/attach failed: wgpu GPU error: unsupported or forbidden texture format: surface capabilities expose no compatible 8-bit format: []\njian-host-desktop: wgpu present failed (no swapchain surface is attached); recovering\njian-host-desktop: wgpu resize/attach failed: wgpu GPU error: unsupported or forbidden texture format: surface capabilities expose no compatible 8-bit format: []\njian-host-desktop: wgpu present failed (no swapchain surface is attached); recovering\njian-host-desktop: wgpu resize/attach failed: wgpu GPU error: unsupported or forbidden texture format: surface capabilities expose no compatible 8-bit format: []\njian-host-desktop: wgpu present failed (no swapchain surface is attached); recovering\n",
+      "present_blocked": true
+    },
+    {
+      "viewer": "jian",
+      "tag": "baseline",
+      "run": 3,
+      "profile": "debug",
+      "cmd": [
+        "/home/user/Doubao/chats/38413064163954213/studio-11/experiments/viewer-lab/target/debug/jian-viewer",
+        "--shared",
+        "/home/user/Doubao/chats/38413064163954213/studio-11/experiments/viewer-lab/shared",
+        "--metrics",
+        "/home/user/Doubao/chats/38413064163954213/studio-11/experiments/viewer-lab/evidence/runs/baseline-jian-3/metrics.json",
+        "--duration",
+        "5.0",
+        "--slow",
+        "0"
+      ],
+      "exit_code": -15,
+      "wall_s": 7.103,
+      "window_found_ms": 202.3999940001886,
+      "clicked": false,
+      "peak_rss_kib": 277164,
+      "peak_cpu_pct_one_core": 74.9,
+      "samples": [
+        {
+          "t": 0.423,
+          "cpu_pct": 72.5,
+          "rss_kib": 146268
+        },
+        {
+          "t": 0.624,
+          "cpu_pct": 74.9,
+          "rss_kib": 184996
+        },
+        {
+          "t": 0.824,
+          "cpu_pct": 54.9,
+          "rss_kib": 193820
+        },
+        {
+          "t": 1.024,
+          "cpu_pct": 30.0,
+          "rss_kib": 227764
+        },
+        {
+          "t": 1.224,
+          "cpu_pct": 35.0,
+          "rss_kib": 260660
+        },
+        {
+          "t": 1.425,
+          "cpu_pct": 15.0,
+          "rss_kib": 268924
+        },
+        {
+          "t": 1.626,
+          "cpu_pct": 19.9,
+          "rss_kib": 268668
+        },
+        {
+          "t": 1.826,
+          "cpu_pct": 15.0,
+          "rss_kib": 268924
+        },
+        {
+          "t": 2.026,
+          "cpu_pct": 10.0,
+          "rss_kib": 232500
+        },
+        {
+          "t": 2.472,
+          "cpu_pct": 15.7,
+          "rss_kib": 244404
+        },
+        {
+          "t": 2.672,
+          "cpu_pct": 15.0,
+          "rss_kib": 244404
+        },
+        {
+          "t": 2.873,
+          "cpu_pct": 10.0,
+          "rss_kib": 244404
+        },
+        {
+          "t": 3.073,
+          "cpu_pct": 15.0,
+          "rss_kib": 244404
+        },
+        {
+          "t": 3.273,
+          "cpu_pct": 10.0,
+          "rss_kib": 244404
+        },
+        {
+          "t": 3.474,
+          "cpu_pct": 19.9,
+          "rss_kib": 256692
+        },
+        {
+          "t": 3.675,
+          "cpu_pct": 20.0,
+          "rss_kib": 228140
+        },
+        {
+          "t": 3.875,
+          "cpu_pct": 15.0,
+          "rss_kib": 228140
+        },
+        {
+          "t": 4.075,
+          "cpu_pct": 20.0,
+          "rss_kib": 244396
+        },
+        {
+          "t": 4.276,
+          "cpu_pct": 25.0,
+          "rss_kib": 277164
+        },
+        {
+          "t": 4.476,
+          "cpu_pct": 20.0,
+          "rss_kib": 228140
+        },
+        {
+          "t": 4.676,
+          "cpu_pct": 15.0,
+          "rss_kib": 244140
+        },
+        {
+          "t": 4.877,
+          "cpu_pct": 10.0,
+          "rss_kib": 244396
+        },
+        {
+          "t": 5.077,
+          "cpu_pct": 20.0,
+          "rss_kib": 244396
+        },
+        {
+          "t": 5.277,
+          "cpu_pct": 10.0,
+          "rss_kib": 244396
+        },
+        {
+          "t": 5.477,
+          "cpu_pct": 30.0,
+          "rss_kib": 244524
+        },
+        {
+          "t": 5.678,
+          "cpu_pct": 15.0,
+          "rss_kib": 244268
+        },
+        {
+          "t": 5.878,
+          "cpu_pct": 10.0,
+          "rss_kib": 244524
+        },
+        {
+          "t": 6.078,
+          "cpu_pct": 10.0,
+          "rss_kib": 244524
+        },
+        {
+          "t": 6.279,
+          "cpu_pct": 15.0,
+          "rss_kib": 244524
+        },
+        {
+          "t": 6.479,
+          "cpu_pct": 10.0,
+          "rss_kib": 244540
+        },
+        {
+          "t": 6.679,
+          "cpu_pct": 15.0,
+          "rss_kib": 244696
+        },
+        {
+          "t": 6.879,
+          "cpu_pct": 5.0,
+          "rss_kib": 244696
+        }
+      ],
+      "screenshot": "evidence/shots/baseline-jian-3.png",
+      "app_metrics": {
+        "viewer": "jian",
+        "first_interactive_ms": 94.097869,
+        "first_frame_ms": 506.178828,
+        "first_input_ms": null,
+        "frame_count": 84,
+        "frame_time_ms": {
+          "median": 73.25459500000001,
+          "p95": 103.912426,
+          "samples": [
+            106.30906800000001,
+            92.318222,
+            92.984501,
+            85.610771,
+            83.163563,
+            87.485881,
+            76.660229,
+            56.432075,
+            62.790053,
+            62.34713,
+            72.452913,
+            38.402758,
+            39.82529,
+            69.93020299999999,
+            74.2655,
+            65.605722,
+            58.717881,
+            68.459419,
+            69.129754,
+            77.83277500000001,
+            67.01589600000001,
+            91.485845,
+            74.852409,
+            85.477591,
+            70.202141,
+            70.98295999999999,
+            71.444382,
+            79.2568,
+            64.732314,
+            73.123498,
+            64.866835,
+            70.42958200000001,
+            81.667141,
+            89.351687,
+            82.603965,
+            68.806699,
+            68.23357100000001,
+            66.663477,
+            70.756311,
+            106.66363,
+            64.52108700000001,
+            68.00825300000001,
+            69.249062,
+            63.72883,
+            74.06048299999999,
+            70.94755699999999,
+            71.33465799999999,
+            88.558138,
+            103.912426,
+            79.720815,
+            71.927326,
+            69.782071,
+            70.171074,
+            86.866502,
+            74.12561,
+            68.85284899999999,
+            72.465502,
+            68.399359,
+            68.664827,
+            74.288885,
+            69.683273,
+            70.013988,
+            65.02812700000001,
+            65.331802,
+            107.554705,
+            44.50996,
+            60.885249,
+            74.888583,
+            74.28564999999999,
+            85.030361,
+            74.827582,
+            74.278449,
+            73.25459500000001,
+            74.11359200000001,
+            88.050747,
+            73.306162,
+            75.015043,
+            74.55275,
+            75.73472100000001,
+            80.49266200000001,
+            75.26404600000001,
+            74.82430599999999,
+            75.703094,
+            75.465979
+          ]
+        },
+        "frames_written": 85,
+        "note": "offline comparison frames only; not motion, runtime framerate, or A1-A6 evidence"
+      },
+      "stderr_tail": "ed); recovering\njian-host-desktop: wgpu resize/attach failed: wgpu GPU error: unsupported or forbidden texture format: surface capabilities expose no compatible 8-bit format: []\njian-host-desktop: wgpu present failed (no swapchain surface is attached); recovering\njian-host-desktop: wgpu resize/attach failed: wgpu GPU error: unsupported or forbidden texture format: surface capabilities expose no compatible 8-bit format: []\njian-host-desktop: wgpu present failed (no swapchain surface is attached); recovering\njian-host-desktop: wgpu resize/attach failed: wgpu GPU error: unsupported or forbidden texture format: surface capabilities expose no compatible 8-bit format: []\njian-host-desktop: wgpu present failed (no swapchain surface is attached); recovering\njian-host-desktop: wgpu resize/attach failed: wgpu GPU error: unsupported or forbidden texture format: surface capabilities expose no compatible 8-bit format: []\njian-host-desktop: wgpu present failed (no swapchain surface is attached); recovering\njian-host-desktop: wgpu resize/attach failed: wgpu GPU error: unsupported or forbidden texture format: surface capabilities expose no compatible 8-bit format: []\njian-host-desktop: wgpu present failed (no swapchain surface is attached); recovering\njian-host-desktop: wgpu resize/attach failed: wgpu GPU error: unsupported or forbidden texture format: surface capabilities expose no compatible 8-bit format: []\njian-host-desktop: wgpu present failed (no swapchain surface is attached); recovering\njian-host-desktop: wgpu resize/attach failed: wgpu GPU error: unsupported or forbidden texture format: surface capabilities expose no compatible 8-bit format: []\njian-host-desktop: wgpu present failed (no swapchain surface is attached); recovering\njian-host-desktop: wgpu resize/attach failed: wgpu GPU error: unsupported or forbidden texture format: surface capabilities expose no compatible 8-bit format: []\njian-host-desktop: wgpu present failed (no swapchain surface is attached); recovering\n",
+      "present_blocked": true
+    }
+  ],
+  "summary": {
+    "eframe": {
+      "runs": 3,
+      "exit_codes": [
+        0,
+        0,
+        0
+      ],
+      "peak_rss_kib_max": 182660,
+      "peak_cpu_pct_one_core_max": 281.3,
+      "first_frame_ms": [
+        687.38303,
+        412.951244,
+        426.96442
+      ],
+      "first_interactive_ms": [
+        676.2987099999999,
+        410.199861,
+        424.05494999999996
+      ],
+      "first_input_ms": [
+        1810.524362,
+        1930.982212,
+        1897.867224
+      ],
+      "frame_time_median_ms": [
+        94.552119,
+        94.33481400000001,
+        93.35289300000001
+      ],
+      "frame_time_p95_ms": [
+        141.442678,
+        278.942746,
+        153.066396
+      ],
+      "frame_counts": [
+        55,
+        46,
+        60
+      ],
+      "present_blocked": [
+        false,
+        false,
+        false
+      ]
+    },
+    "jian": {
+      "runs": 3,
+      "exit_codes": [
+        -15,
+        -15,
+        -15
+      ],
+      "peak_rss_kib_max": 278372,
+      "peak_cpu_pct_one_core_max": 89.9,
+      "first_frame_ms": [
+        447.82292,
+        451.775853,
+        506.178828
+      ],
+      "first_interactive_ms": [
+        71.74343,
+        75.868281,
+        94.097869
+      ],
+      "first_input_ms": [],
+      "frame_time_median_ms": [
+        33.675354,
+        35.485166,
+        73.25459500000001
+      ],
+      "frame_time_p95_ms": [
+        50.946715,
+        79.923318,
+        103.912426
+      ],
+      "frame_counts": [
+        219,
+        149,
+        84
+      ],
+      "present_blocked": [
+        true,
+        true,
+        true
+      ]
+    }
+  }
+}

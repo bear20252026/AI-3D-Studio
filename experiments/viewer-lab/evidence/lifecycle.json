@@ -1,0 +1,61 @@
+{
+  "checks": {
+    "eframe": {
+      "binary_exists": true,
+      "pre_existing_pids": [],
+      "session_1": {
+        "pid": 4852,
+        "exit_code": 0,
+        "window_found": true,
+        "window_found_ms": 443.57695999997304,
+        "peak_rss_kib": 116640,
+        "wall_s": 5.283,
+        "stderr_tail": ""
+      },
+      "session_2": {
+        "pid": 4893,
+        "exit_code": 0,
+        "window_found": true,
+        "window_found_ms": 202.2053320000623,
+        "peak_rss_kib": 112428,
+        "wall_s": 5.458,
+        "stderr_tail": ""
+      },
+      "leaked_pids_after_s1": [],
+      "leaked_pids_after_s2": [],
+      "process_released_on_exit": true,
+      "second_window_opened": true,
+      "new_files_under_shared": [],
+      "binds_op_session": false
+    },
+    "jian": {
+      "binary_exists": true,
+      "pre_existing_pids": [],
+      "session_1": {
+        "pid": 4920,
+        "exit_code": -9,
+        "window_found": true,
+        "window_found_ms": 436.283474999982,
+        "peak_rss_kib": 209980,
+        "wall_s": 8.107,
+        "stderr_tail": "overing\njian-host-desktop: wgpu resize/attach failed: wgpu GPU error: unsupported or forbidden texture format: surface capabilities expose no compatible 8-bit format: []\njian-host-desktop: wgpu present failed (no swapchain surface is attached); recovering\njian-host-desktop: wgpu resize/attach failed: wgpu GPU error: unsupported or forbidden texture format: surface capabilities expose no compatible 8-bit format: []\njian-host-desktop: wgpu present failed (no swapchain surface is attached); recovering\njian-host-desktop: wgpu resize/attach failed: wgpu GPU error: unsupported or forbidden texture format: surface capabilities expose no compatible 8-bit format: []\njian-host-desktop: wgpu present failed (no swapchain surface is attached); recovering\njian-host-desktop: wgpu resize/attach failed: wgpu GPU error: unsupported or forbidden texture format: surface capabilities expose no compatible 8-bit format: []\njian-host-desktop: wgpu present failed (no swapchain surface is attached); recovering\n"
+      },
+      "session_2": {
+        "pid": 4944,
+        "exit_code": -9,
+        "window_found": true,
+        "window_found_ms": 202.31574000001729,
+        "peak_rss_kib": 212928,
+        "wall_s": 8.069,
+        "stderr_tail": "overing\njian-host-desktop: wgpu resize/attach failed: wgpu GPU error: unsupported or forbidden texture format: surface capabilities expose no compatible 8-bit format: []\njian-host-desktop: wgpu present failed (no swapchain surface is attached); recovering\njian-host-desktop: wgpu resize/attach failed: wgpu GPU error: unsupported or forbidden texture format: surface capabilities expose no compatible 8-bit format: []\njian-host-desktop: wgpu present failed (no swapchain surface is attached); recovering\njian-host-desktop: wgpu resize/attach failed: wgpu GPU error: unsupported or forbidden texture format: surface capabilities expose no compatible 8-bit format: []\njian-host-desktop: wgpu present failed (no swapchain surface is attached); recovering\njian-host-desktop: wgpu resize/attach failed: wgpu GPU error: unsupported or forbidden texture format: surface capabilities expose no compatible 8-bit format: []\njian-host-desktop: wgpu present failed (no swapchain surface is attached); recovering\n"
+      },
+      "leaked_pids_after_s1": [],
+      "leaked_pids_after_s2": [],
+      "process_released_on_exit": true,
+      "second_window_opened": true,
+      "new_files_under_shared": [],
+      "binds_op_session": false
+    }
+  },
+  "note": "Local process/window lifecycle check only. Not network reconnect, 30-minute soak, or A1-A6 acceptance evidence. Offline viewers must not start a second render scene or bind an .op session."
+}
