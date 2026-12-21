@@ -1,0 +1,25 @@
+[package]
+name = "studio-viewer"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+description = "AI-3D-Studio 原生观察窗口（M1-08，egui/eframe 基线）：只订阅既有 studiod 会话，展示首次启动资源状态、加载阶段、最新帧、动作与相机选择，关闭后后台继续。"
+
+[dependencies]
+serde.workspace = true
+serde_json.workspace = true
+thiserror = "2"
+studio-protocol = { path = "../studio-protocol" }
+studio-host = { path = "../studio-host" }
+eframe = "0.38"
+egui = "0.38"
+image = { version = "0.25", default-features = false, features = ["png"] }
+
+[[bin]]
+name = "studio-viewer"
+path = "src/main.rs"
+
+[[test]]
+name = "viewer"
+path = "../../tests/viewer/viewer.rs"
