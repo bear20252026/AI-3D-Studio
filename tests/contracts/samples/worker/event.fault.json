@@ -1,0 +1,11 @@
+{
+  "seq": 6,
+  "ts": "2026-12-21T13:03:40Z",
+  "event": "fault",
+  "payload": {
+    "code": "webgl_context_lost",
+    "message": "WebGL 上下文丢失，页面已不可恢复",
+    "diagnostic_path": "work/studio-runs/demo/diagnostics/context-lost-0001.json",
+    "fatal": true
+  }
+}

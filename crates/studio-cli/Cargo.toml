@@ -1,0 +1,10 @@
+[package]
+name = "studio-cli"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+description = "studio 命令行（M1-06 接管：命令解析、连接服务、输出 JSON）。当前仅为可构建骨架。"
+
+# 业务依赖（clap / tokio / studio-protocol 等）由 M1-06 接入。
+[dependencies]

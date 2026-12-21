@@ -1,0 +1,8 @@
+{
+  "seq": 1,
+  "command": "open",
+  "payload": {
+    "project_path": "output/Lilia-Contact.humanoit",
+    "accepted_consents": []
+  }
+}

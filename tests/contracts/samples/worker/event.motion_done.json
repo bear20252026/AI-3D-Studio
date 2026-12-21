@@ -1,0 +1,12 @@
+{
+  "seq": 5,
+  "ts": "2026-12-21T13:01:46Z",
+  "event": "motion_done",
+  "payload": {
+    "status": "succeeded",
+    "ticks": 1284,
+    "contact_steps": 312,
+    "all_finite": true,
+    "finished_at": "2026-12-21T13:01:46Z"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "subscription_id": "sub-01J7SUB0001",
+  "seq": 4,
+  "at": "2026-12-21T13:02:12Z",
+  "topic": "frame",
+  "payload": {
+    "latest_frame_at": "2026-12-21T13:02:11Z",
+    "latest_png_path": "work/studio-runs/demo/frame-latest.png",
+    "snapshot": null
+  }
+}

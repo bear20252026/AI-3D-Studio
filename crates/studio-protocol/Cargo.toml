@@ -1,0 +1,15 @@
+[package]
+name = "studio-protocol"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+description = "AI-3D-Studio 会话协议 v1：信封、类型、错误码、校验与幂等指纹（不依赖浏览器/进程对象）"
+
+[dependencies]
+serde.workspace = true
+serde_json.workspace = true
+sha2.workspace = true
+
+[dev-dependencies]
+serde_json.workspace = true
