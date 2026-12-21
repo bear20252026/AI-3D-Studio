@@ -1,0 +1,37 @@
+{
+  "subscription_id": "sub-01J7SUB0001",
+  "seq": 3,
+  "at": "2026-12-21T13:02:10Z",
+  "topic": "state",
+  "payload": {
+    "snapshot": {
+      "session_id": "demo",
+      "generation": 1,
+      "worker": {
+        "pid": 48213,
+        "browser_id": "browser-1",
+        "page_id": "page-7f3a",
+        "webgl_context_id": "gl-ctx-2",
+        "cloth_process_ids": ["cloth-91"],
+        "load_count": 1,
+        "active_cloth_connections": 1
+      },
+      "project": {
+        "path": "output/Lilia-Contact.humanoit",
+        "name": "Lilia-Contact.humanoit",
+        "bytes": 4821337,
+        "sha256": "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08",
+        "project_version": "pv1:9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08"
+      },
+      "phase": "running",
+      "collected_at": "2026-12-21T13:02:10Z",
+      "latest_valid_frame_at": "2026-12-21T13:02:09Z",
+      "ready_at": "2026-12-21T13:01:55Z",
+      "action": { "name": "run", "frame": 776, "since": "2026-12-21T13:02:05Z" },
+      "position": { "x": 3.61, "y": 0.0, "z": -0.42, "height": 0.05 },
+      "cloth": { "ticks": 2510, "contact_steps": 604, "all_finite": true },
+      "stale": false,
+      "stale_reason": null
+    }
+  }
+}

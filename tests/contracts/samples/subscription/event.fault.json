@@ -1,0 +1,18 @@
+{
+  "subscription_id": "sub-01J7SUB0001",
+  "seq": 5,
+  "at": "2026-12-21T13:03:40Z",
+  "topic": "fault",
+  "payload": {
+    "session_id": "demo",
+    "generation": 1,
+    "error": {
+      "code": "webgl_context_lost",
+      "message": "WebGL 上下文丢失，页面已不可恢复",
+      "retryable": false,
+      "details": {
+        "diagnostic_path": "work/studio-runs/demo/diagnostics/context-lost-0001.json"
+      }
+    }
+  }
+}
