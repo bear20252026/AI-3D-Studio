@@ -25,3 +25,9 @@ A1（一次载入/身份一致）、A2（运动位移/高度/布料/接触步/�
 
 ## 状态
 阻塞：缺真实运行环境与有效本机确认；M1-08（窗口）与 M1-09（总验收）依赖本项真实通过，尚未开始。
+
+## 2026-12-21 Windows 真机（BEAR）探测记录
+- 环境：BEAR（`client:582478:234622567611145`），Windows；`git 2.55.0.windows.3`、`cargo 1.97.1`、`node v22.23.2` 可用；存在 `C:\Users\17296\Humanoit\{Caches,Companion,PrivateAssets,Projects,Runtimes}`，`Projects` 为空目录（未列出工程）。
+- 确认记录核查：`C:\Users\17296\AppData\Roaming\AI-3D-Studio\consents.json` **不存在**（父目录不存在）；在 `Documents`/`Desktop`/`Downloads`/`.config`/`AppData\Roaming`/`AppData\Local` 下递归深度 3 搜索 `consents.json` 无结果。
+- 因此资源确认门 `epic-metahuman`（必需项）在真机上没有可验证的本机人工确认记录；按 M1-03/01 规则不得由执行者代签或伪造 `consents.json`，真机 `open` 预期返回 `consent_required`，故未在 Windows 上继续克隆/编译/拉起原版运行（遵守「BEAR 只做必要步骤」）。
+- 结论：A1/A2/A4 仍为**未实测阻塞**。用户口头表示已提前签署，但文件状态与实现读取路径不一致，需用户在本机通过 `studio-asset-consent` 交互入口完成并落盘到 `%APPDATA%\AI-3D-Studio\consents.json`，或明确提供实际状态目录（`STUDIO_STATE_DIR`）下的记录。
