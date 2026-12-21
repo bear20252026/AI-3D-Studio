@@ -1,0 +1,42 @@
+## date
+2026-12-21T06:45:41Z
+## os
+Linux vefaas-jgljqffk-9ll86b16v8-dckbrqg5guhbfdi544pg-sandbox 6.6.95.bck.4-rc6-amd64 #rc6 SMP Debian 6.6.95.bck.4-rc6 Thu Nov 19 15:10:04 UTC 2026 x86_64 x86_64 x86_64 GNU/Linux
+NAME="Ubuntu"
+VERSION="22.04.5 LTS (Jammy Jellyfish)"
+## cpu
+2
+Architecture:                            x86_64
+CPU(s):                                  2
+On-line CPU(s) list:                     0,1
+Model name:                              AMD EPYC 9Y24 96-Core Processor
+NUMA node0 CPU(s):                       0,1
+## mem
+               total        used        free      shared  buff/cache   available
+Mem:           3.9Gi       607Mi       137Mi        18Mi       3.2Gi       3.3Gi
+Swap:             0B          0B          0B
+## disk
+Filesystem           Size  Used Avail Use% Mounted on
+fs-c92933e93b7927f0   10T   23G   10T   1% /home/user
+## rust toolchains (rustup)
+1.94-x86_64-unknown-linux-gnu
+stable-x86_64-unknown-linux-gnu
+## stable versions
+rustc 1.100.1 (20ddd0171 2026-11-25)
+binary: rustc
+commit-hash: 20ddd01716a87c0fcf06ae4752d85a4abc15bcdf
+commit-date: 2026-11-25
+host: x86_64-unknown-linux-gnu
+release: 1.100.1
+LLVM version: 23.1.5
+cargo 1.100.1 (3acc79c0c 2026-11-05)
+## upstream rust-toolchain.toml
+[toolchain]
+channel = "1.94"
+components = ["rustfmt", "clippy", "rust-src"]
+targets = ["wasm32-unknown-unknown"]
+profile = "default"
+## git
+git version 2.34.1
+## cargo registry config
+(none)

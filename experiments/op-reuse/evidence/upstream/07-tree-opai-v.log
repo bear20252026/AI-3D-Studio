@@ -1,0 +1,7 @@
+op-ai v0.10.0 (/home/user/Doubao/chats/38413064163954213/upstream/op-studio/crates/op-ai)
+└── serde_json v1.0.157
+    ├── itoa v1.0.18
+    ├── memchr v2.8.0
+    ├── serde_core v1.0.228
+    └── zmij v1.0.21
+EXIT=0

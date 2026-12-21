@@ -1,0 +1,7 @@
+   Compiling serde_core v1.0.228
+   Compiling zmij v1.0.21
+   Compiling serde_json v1.0.157
+   Compiling itoa v1.0.18
+   Compiling memchr v2.8.0
+   Compiling op-ai v0.10.0 (/home/user/Doubao/chats/38413064163954213/upstream/op-studio/crates/op-ai)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 17.05s

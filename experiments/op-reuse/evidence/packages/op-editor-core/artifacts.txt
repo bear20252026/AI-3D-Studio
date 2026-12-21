@@ -1,0 +1,5 @@
+## rlib under target/debug for op-editor-core (lib)
+162928198	target/debug/libop_editor_core.rlib  (162.9 MiB, debug + debuginfo)
+2014038	target/debug/libop_ai.rlib  (transitive dep)
+## note
+rlib 体积大主要来自 debug/debuginfo 与内嵌场景模板；产物不进入本仓库版本控制。

@@ -1,0 +1,5 @@
+## rlib / bin under target/debug for op-mcp (lib, default features; script feature off)
+82769628	target/debug/libop_mcp.rlib  (82.8 MiB)
+## note
+op-mcp has no own binary; it is linked by op-host-services / op-orchestrator.
+Cold build was interrupted in the prior session; this run resumed against the warm target cache.

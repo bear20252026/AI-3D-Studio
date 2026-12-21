@@ -1,0 +1,26 @@
+# M1-10 实验区忽略规则（叠加在仓库根 .gitignore 之上）
+
+# 独立 Cargo 工作区构建缓存与产物
+target/
+**/target/
+
+# 上游 OP Studio 仓库外检出（本目录内若放置拷贝、解包或符号链接一律忽略）
+upstream/
+../upstream/
+
+# 编译产物 / 调试符号 / 大二进制（不进入版本控制）
+*.rlib
+*.rmeta
+*.pdb
+*.dll
+*.so
+*.a
+
+# 大型文档 / 图像导出（样例与证据仅提交文本、JSON、源码与报告）
+*.op
+*.png
+*.jpg
+*.jpeg
+*.webp
+*.zip
+*.7z

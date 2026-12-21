@@ -1,0 +1,62 @@
+tree_exit=0
+normal_node_lines=686
+distinct_normal_crates=248
+direct_deps=17
+--- direct dep names ---
+futures v0.3.32
+jian-core v0.1.4 (/home/user/Doubao/chats/38413064163954213/upstream/op-studio/vendor/jian/crates/jian-core)
+jian-ops-schema v0.1.4 (/home/user/Doubao/chats/38413064163954213/upstream/op-studio/vendor/jian/crates/jian-ops-schema) (*)
+jian-scene v0.1.4 (/home/user/Doubao/chats/38413064163954213/upstream/op-studio/vendor/jian/crates/jian-scene)
+op-ai-skills v0.10.0 (/home/user/Doubao/chats/38413064163954213/upstream/op-studio/crates/op-ai-skills)
+op-design-lint v0.10.0 (/home/user/Doubao/chats/38413064163954213/upstream/op-studio/crates/op-design-lint)
+op-editor-core v0.10.0 (/home/user/Doubao/chats/38413064163954213/upstream/op-studio/crates/op-editor-core)
+op-editor-ui v0.10.0 (/home/user/Doubao/chats/38413064163954213/upstream/op-studio/crates/op-editor-ui)
+op-image-enrich v0.10.0 (/home/user/Doubao/chats/38413064163954213/upstream/op-studio/crates/op-image-enrich)
+op-mcp v0.10.0 (/home/user/Doubao/chats/38413064163954213/upstream/op-studio/crates/op-mcp)
+op-pen-loader v0.10.0 (/home/user/Doubao/chats/38413064163954213/upstream/op-studio/crates/op-pen-loader) (*)
+op-util v0.10.0 (/home/user/Doubao/chats/38413064163954213/upstream/op-studio/crates/op-util)
+regex v1.12.3 (*)
+serde v1.0.228 (*)
+serde_json v1.0.157 (*)
+tokio v1.54.1
+tracing v0.1.44 (*)
+--- notable heavy deps (dedup, crate-level) ---
+── accesskit v0.24.1
+── accesskit v0.24.1 (*)
+── ash v0.38.0+1.3.281
+── ash v0.38.0+1.3.281 (*)
+└── foldhash v0.1.5
+── foldhash v0.2.0
+└── foldhash v0.2.0
+── futures v0.3.32
+── futures v0.3.32 (*)
+── gpu-allocator v0.28.0
+── image v0.25.10
+── image v0.25.10 (*)
+── naga v29.0.4
+── naga v29.0.4 (*)
+── parley_data v0.13.0
+── parley_emoji v0.13.0
+── parley_engine v0.13.0
+── parley v0.13.0
+── precomputed-hash v0.1.1
+└── rquickjs-core v0.12.1
+└── rquickjs-sys v0.12.1
+── rquickjs v0.12.1
+── rustc-hash v1.1.0
+── skrifa v0.49.0 (*)
+└── skrifa v0.49.0
+└── tiny-skia-path v0.12.0
+└── tiny-skia-path v0.12.0 (*)
+── tiny-skia v0.12.0
+── tokio v1.54.1
+── wayland-sys v0.31.11
+── wgpu-core-deps-windows-linux-android v29.0.4
+── wgpu-core v29.0.4
+── wgpu-hal v29.0.4 (*)
+└── wgpu-hal v29.0.4
+── wgpu-naga-bridge v29.0.4
+── wgpu-naga-bridge v29.0.4 (*)
+└── wgpu-types v29.0.4
+└── wgpu-types v29.0.4 (*)
+└── wgpu v29.0.4

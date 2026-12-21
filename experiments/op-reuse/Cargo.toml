@@ -1,0 +1,12 @@
+# M1-10 (Issue #10) · 独立实验工作区
+#
+# 本文件与主仓库根 Cargo.toml / Cargo.lock 完全隔离：这里是一个独立 Cargo
+# workspace，拥有自己的 Cargo.lock。不修改主工作区的成员、依赖或锁文件。
+#
+# 上游 OP Studio 源码在仓库外单独检出（../../upstream/op-studio，固定提交
+# 17fce0da52bb），仅以 path 依赖被实验 crate 引用；上游源码与 target 缓存
+# 均不进入本仓库版本控制（见 .gitignore）。
+
+[workspace]
+resolver = "2"
+members = ["crates/op-reuse-adapter"]

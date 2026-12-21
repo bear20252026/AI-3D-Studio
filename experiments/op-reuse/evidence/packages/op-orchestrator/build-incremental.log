@@ -1,0 +1,29 @@
+warning: use of deprecated method `std::sync::atomic::Atomic::<u64>::fetch_update`: renamed to `try_update` for consistency
+  --> crates/op-editor-core/src/chat/instance.rs:18:18
+   |
+18 |                 .fetch_update(Ordering::Relaxed, Ordering::Relaxed, |value| {
+   |                  ^^^^^^^^^^^^
+   |
+   = note: `#[warn(deprecated)]` on by default
+help: replace the use of the deprecated method
+   |
+18 -                 .fetch_update(Ordering::Relaxed, Ordering::Relaxed, |value| {
+18 +                 .try_update(Ordering::Relaxed, Ordering::Relaxed, |value| {
+   |
+
+warning: `op-editor-core` (lib) generated 1 warning (run `cargo fix --lib -p op-editor-core` to apply 1 suggestion)
+warning: use of deprecated method `std::sync::atomic::Atomic::<usize>::fetch_update`: renamed to `try_update` for consistency
+   --> crates/op-orchestrator/src/types.rs:294:14
+    |
+294 |             .fetch_update(Ordering::SeqCst, Ordering::SeqCst, |n| n.checked_sub(1))
+    |              ^^^^^^^^^^^^
+    |
+    = note: `#[warn(deprecated)]` on by default
+help: replace the use of the deprecated method
+    |
+294 -             .fetch_update(Ordering::SeqCst, Ordering::SeqCst, |n| n.checked_sub(1))
+294 +             .try_update(Ordering::SeqCst, Ordering::SeqCst, |n| n.checked_sub(1))
+    |
+
+warning: `op-orchestrator` (lib) generated 1 warning (run `cargo fix --lib -p op-orchestrator` to apply 1 suggestion)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 5.13s

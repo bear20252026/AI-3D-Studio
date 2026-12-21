@@ -1,0 +1,7 @@
+tree_exit=0
+normal_node_lines=5
+distinct_normal_crates=5
+direct_deps=1
+--- direct dep names ---
+serde_json v1.0.157
+--- notable heavy deps (dedup, crate-level) ---

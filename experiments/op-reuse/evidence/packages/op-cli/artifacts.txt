@@ -1,0 +1,6 @@
+## binary under target/debug for op-cli (bin name `op`)
+260930608	target/debug/op  (260.9 MiB, debug binary)
+## note
+op-cli links over the HTTP MCP transport to a running editor; it is a process interface,
+not a reusable library crate. Test count below is the crate's own unit tests; CLI end-to-end
+(launching a daemon) was not exercised in this environment.

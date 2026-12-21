@@ -1,0 +1,8 @@
+## 独立工作区产物（被 .gitignore 忽略，不提交）
+9202872	experiments/op-reuse/target/debug/op-reuse-adapter (debug 二进制)
+
+## 独立工作区依赖闭包（cargo metadata --offline）
+op-reuse-adapter, op-ai 0.10.0, serde_json 1.0.157, serde/serde_core/serde_derive 1.0.230,
+proc-macro2 1.0.107, quote 1.0.47, syn 3.0.10, unicode-ident 1.0.27, itoa 1.0.19,
+memchr 2.8.4, zmij 1.0.23。
+未引入上游 editor-core / orchestrator / host-services / mcp / cli，未引入 jian UI 或 GPU 链。

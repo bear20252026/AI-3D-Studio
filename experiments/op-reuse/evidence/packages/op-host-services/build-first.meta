@@ -1,0 +1,4 @@
+build_first_exit=blocked
+build_first_wall_secs=n/a
+build_first_status=not_compiled
+build_first_note=构建在 target 构建锁/包缓存锁排队阶段即被终止；0 条 Compiling，未进入编译。重型闭包未在本环境全量构建。

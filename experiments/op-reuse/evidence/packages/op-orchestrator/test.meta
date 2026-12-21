@@ -1,0 +1,7 @@
+test_exit=137
+tests_passed=0
+tests_failed=0
+tests_ignored=0
+test_wall_secs=170.29
+test_status=blocked_killed
+test_note=cargo test 在 FUSE 挂载的 home/target 目录上卡在文件锁(fuse_setlk)超过 2 分钟被 SIGKILL；日志 0 条 Compiling，未进入测试编译/运行阶段，无通过/失败计数。lib 构建本身已通过。

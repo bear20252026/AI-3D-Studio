@@ -1,0 +1,51 @@
+=== vendor LICENSE files ===
+vendor/agent/LICENSE
+vendor/anthropic-agent-sdk/LICENSE
+vendor/casement/dpi/LICENSE
+vendor/casement/LICENSE
+vendor/jian/LICENSE
+=== submodule license fields ===
+-- vendor/agent/crates/agent
+name = "agent"
+version.workspace = true
+license.workspace = true
+name = "anthropic_basic"
+name = "with_tools"
+-- vendor/anthropic-agent-sdk
+name = "anthropic-agent-sdk"
+version = "0.2.75"
+license = "MIT"
+-- vendor/jian/crates/jian-core
+name         = "jian-core"
+version      = { workspace = true }
+license      = { workspace = true }
+name    = "signal_update"
+name    = "expr_eval"
+=== six op crates license/name/version ===
+-- op-ai
+name = "op-ai"
+license.workspace = true
+description = "OP Studio AI chat layer — transport-free ChatProvider trait + model catalog + agent-settings state"
+name = "op_ai"
+-- op-editor-core
+name = "op-editor-core"
+license.workspace = true
+description = "OP Studio editor state — selection/tool/history/viewport on jian PenDocument"
+-- op-host-services
+name = "op-host-services"
+license.workspace = true
+description = "OP Studio headless host services — the GUI-free backend (serve-web daemon, MCP, AI chat/orchestration, pure-Rust wgpu/krilla export, persistence) shared by op-host-desktop + op-host-web-server; no winit/desktop windowing"
+name = "op_host_services"
+-- op-cli
+name = "op-cli"
+license.workspace = true
+description = "OP Studio `op` CLI — drives the editor via the HTTP MCP transport"
+name = "op"
+-- op-mcp
+name = "op-mcp"
+license.workspace = true
+description = "OP Studio MCP server — JSON-RPC tool registry over op-editor-core EditorState / EditorCommand"
+name = "op_mcp"
+-- op-orchestrator
+name = "op-orchestrator"
+license.workspace = true

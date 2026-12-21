@@ -1,0 +1,20 @@
+tree_exit=0
+normal_node_lines=208
+distinct_normal_crates=99
+direct_deps=12
+--- direct dep names ---
+base64 v0.22.1
+glam v0.29.3
+jian-core v0.1.4 (/home/user/Doubao/chats/38413064163954213/upstream/op-studio/vendor/jian/crates/jian-core)
+jian-ops-schema v0.1.4 (/home/user/Doubao/chats/38413064163954213/upstream/op-studio/vendor/jian/crates/jian-ops-schema) (*)
+jian-widgets v0.1.4 (/home/user/Doubao/chats/38413064163954213/upstream/op-studio/vendor/jian/crates/jian-widgets)
+miniz_oxide v0.8.9
+op-ai v0.10.0 (/home/user/Doubao/chats/38413064163954213/upstream/op-studio/crates/op-ai)
+op-i18n v0.10.0 (/home/user/Doubao/chats/38413064163954213/upstream/op-studio/crates/op-i18n)
+op-util v0.10.0 (/home/user/Doubao/chats/38413064163954213/upstream/op-studio/crates/op-util)
+serde v1.0.228 (*)
+serde_json v1.0.157 (*)
+tracing v0.1.44
+--- notable heavy deps (dedup, crate-level) ---
+── foldhash v0.2.0
+── futures v0.3.32

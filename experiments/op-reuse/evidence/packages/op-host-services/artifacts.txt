@@ -1,0 +1,3 @@
+## op-host-services
+未在本环境编译成功，无 rlib/bin 产物记录。
+上游描述：headless 后端（serve-web 守护、MCP、AI 编排、纯 Rust wgpu/krilla 导出、持久化），不依赖 winit/桌面窗口。

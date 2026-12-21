@@ -1,0 +1,47 @@
+   Compiling op-ai v0.10.0 (/home/user/Doubao/chats/38413064163954213/upstream/op-studio/crates/op-ai)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 6.48s
+     Running unittests src/lib.rs (target/debug/build/op-ai/46069b089ed48c4d/out/op_ai-46069b089ed48c4d)
+
+running 33 tests
+test chat_history::tests::digest_clips_long_messages_and_respects_total_budget ... ok
+test chat_history::tests::digest_empty_for_empty_history ... ok
+test chat_history::tests::digest_renders_role_labelled_lines ... ok
+test chat_history::tests::digest_skips_blank_messages ... ok
+test chat_history::tests::trim_first_user_not_duplicated_when_inside_window ... ok
+test chat_history::tests::trim_drops_overflow_message_when_budget_remainder_too_small ... ok
+test chat_history::tests::trim_keeps_short_histories_verbatim ... ok
+test chat_history::tests::trim_truncates_overflowing_message_with_marker ... ok
+test chat_history::tests::trim_window_keeps_most_recent_messages ... ok
+test chat_provider::tests::chat_attachment_is_image_checks_media_type ... ok
+test chat_provider::tests::chat_request_attachments_default_empty ... ok
+test chat_provider::tests::chat_request_model_defaults_to_none ... ok
+test chat_provider::tests::chat_request_history_defaults_empty_and_roles_have_wire_tokens ... ok
+test chat_provider::tests::chat_request_model_id_trims_and_rejects_blank ... ok
+test chat_provider::tests::cli_default_binary_uses_expected_names ... ok
+test chat_provider::tests::chat_request_thinking_effort_defaults_and_wire_tokens ... ok
+test chat_provider::tests::cli_label_is_human_readable ... ok
+test chat_provider::tests::cli_name_backend_table_matches_architecture_memo ... ok
+test chat_provider::tests::echo_provider_replays_script ... ok
+test chat_provider::tests::effort_budget_tokens_climbs_with_level ... ok
+test chat_provider::tests::provider_config_new_seeds_binary_for_cli_kinds ... ok
+test chat_provider::tests::unwired_executor_check_blockers_default_is_empty_and_never_blocks ... ok
+test chat_sse::tests::anthropic_payloads_map_to_deltas ... ok
+test chat_sse::tests::provider_endpoint_joins_without_doubling ... ok
+test chat_sse::tests::openai_payloads_map_to_deltas ... ok
+test chat_tool_sse::tests::anthropic_collector_drops_nameless_tool_blocks ... ok
+test chat_tool_sse::tests::openai_collector_drops_nameless_tool_calls ... ok
+test design_md::tests::clean_drops_preamble_before_the_first_heading ... ok
+test design_md::tests::clean_keeps_plain_markdown_untouched ... ok
+test design_md::tests::extra_rules_are_spliced_in_before_the_output_rules ... ok
+test design_md::tests::clean_strips_fence_and_tool_call_noise ... ok
+test design_md::tests::no_extra_rules_returns_the_shared_prompt_verbatim ... ok
+test design_md::tests::truncate_chars_caps_and_marks ... ok
+
+test result: ok. 33 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests op_ai
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

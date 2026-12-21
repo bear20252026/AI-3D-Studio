@@ -1,0 +1,15 @@
+=== git remote ===
+origin	https://github.com/ZSeven-W/op-studio.git (fetch)
+origin	https://github.com/ZSeven-W/op-studio.git (push)
+=== checkout fixed commit ===
+HEAD is now at 17fce0da5 chore(deps): pin Jian main with the gallery and renderer test fixes
+CHECKOUT_EXIT=0
+=== HEAD ===
+17fce0da52bb8492b5b472f90f0ba67837bcfbe0
+17fce0da52bb8492b5b472f90f0ba67837bcfbe0 2026-12-21 11:37:58 +0800 chore(deps): pin Jian main with the gallery and renderer test fixes
+=== expected gitlinks (index at HEAD) ===
+160000 commit 1bff9040acdfc5aba1cc3574cd37af868bd4a538	vendor/agent
+040000 tree 4d271ee7072145866afcea067d7ced2dfac44e3f	vendor/anthropic-agent-sdk
+160000 commit ffdd672cbda3abe5cd78d056fb75683f2a74f7fe	vendor/casement
+160000 commit 62ed0b8ff0cd85c69809122e9257254967fe80f7	vendor/jian
+=== status ===
