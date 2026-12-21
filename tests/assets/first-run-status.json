@@ -1,0 +1,123 @@
+{
+  "generated_at": "2026-12-21T13:02:10Z",
+  "offline": false,
+  "resources": [
+    {
+      "id": "epic-metahuman",
+      "title": "Epic Games · 角色基础数据",
+      "publisher": "Epic Games",
+      "purpose": "使用本机已校验的 MetaHuman 角色基础数据；缺失时经原版 Companion 从 Epic 官方来源补齐并在本机转换。",
+      "version": "UE 5.9 / revision 6f69c11",
+      "source": "Epic Games · Unreal Engine dependency manifest",
+      "terms": {
+        "notice": "Unreal-Engine.txt",
+        "digest": "472b28a4d80838a14012ca470d49988fb6e133df8c021296b4a0aabf634f9d58",
+        "digest_match": true
+      },
+      "required": true,
+      "local_state": "Unknown",
+      "confirmed": false,
+      "assets": [
+        {
+          "path": "Runtime/dna/assembly-v1.bin",
+          "state": "Missing",
+          "required": true,
+          "expected_bytes": 2983390,
+          "expected_sha256": "e25fe50285a34c8c3775fbcda91b858fa454d0c45c5d236bfa44dcfd6b57d18e",
+          "actual_bytes": null,
+          "actual_sha256": null
+        },
+        {
+          "path": "Runtime/dna/face-v1.bin",
+          "state": "Missing",
+          "required": true,
+          "expected_bytes": 5939592,
+          "expected_sha256": "8990077734a3e4afc2de0a9a92ff79de5adbf5036b61ab85927abd75ddd7d5b6",
+          "actual_bytes": null,
+          "actual_sha256": null
+        },
+        {
+          "path": "Runtime/epic/form-v1.bin",
+          "state": "Missing",
+          "required": true,
+          "expected_bytes": 12991640,
+          "expected_sha256": "3e485db735cbdde60f1009b67c114332d5d1eb3a3d39ebff121d36af7db2cc90",
+          "actual_bytes": null,
+          "actual_sha256": null
+        },
+        {
+          "path": "Runtime/head/model-v1.bin",
+          "state": "Missing",
+          "required": true,
+          "expected_bytes": 29349117,
+          "expected_sha256": "07100d85b50ec776a8b155d73d1bef34561a1defb9ad3e034ea46bd50b069523",
+          "actual_bytes": null,
+          "actual_sha256": null
+        }
+      ]
+    },
+    {
+      "id": "sora-05-face",
+      "title": "Humanoit · Sora 05 脸型",
+      "publisher": "Humanoit",
+      "purpose": "启用随包提供的 Sora 05 脸型与外观设置。",
+      "version": "v1",
+      "source": "Humanoit Content Library",
+      "terms": {
+        "notice": "Humanoit-Content.md",
+        "digest": "e79c7b572edb97722a2e9f40ec567da597c8db0cefee86b2cfab8a48065496a8",
+        "digest_match": null
+      },
+      "required": false,
+      "local_state": "Unknown",
+      "confirmed": false,
+      "assets": [
+        {
+          "path": "Addons/faces/sora-05.face",
+          "state": "Verified",
+          "required": false,
+          "expected_bytes": 1306021,
+          "expected_sha256": "43ad0aec4daa8a5bb8655b1cc8e6df6561bc16a2746bcfce24f2e5e8861145e9",
+          "actual_bytes": 1306021,
+          "actual_sha256": "43ad0aec4daa8a5bb8655b1cc8e6df6561bc16a2746bcfce24f2e5e8861145e9"
+        }
+      ]
+    },
+    {
+      "id": "shadow-blonde-hair",
+      "title": "Humanoit · Shadow Blonde 发型",
+      "publisher": "Humanoit",
+      "purpose": "启用随包提供的 Shadow Blonde · Layered Waves 发型及配套预览图（两份文件成对校验、同时启用）。",
+      "version": "v1",
+      "source": "Humanoit Content Library",
+      "terms": {
+        "notice": "Humanoit-Content.md",
+        "digest": "e79c7b572edb97722a2e9f40ec567da597c8db0cefee86b2cfab8a48065496a8",
+        "digest_match": null
+      },
+      "required": false,
+      "local_state": "Unknown",
+      "confirmed": false,
+      "assets": [
+        {
+          "path": "Addons/hairstyles/shadow-blonde.hair",
+          "state": "Verified",
+          "required": false,
+          "expected_bytes": 5553027,
+          "expected_sha256": "75b6fc139b2ba68e9350be9cf3f634e2060e8794e64d955b5c3f4d6e162667cb",
+          "actual_bytes": 5553027,
+          "actual_sha256": "75b6fc139b2ba68e9350be9cf3f634e2060e8794e64d955b5c3f4d6e162667cb"
+        },
+        {
+          "path": "Addons/hairstyles/shadow-blonde.jpg",
+          "state": "Verified",
+          "required": false,
+          "expected_bytes": 12118,
+          "expected_sha256": "aeb2c7ec4e64f7e3839fb65baaf67c0c2af4b7292be24e8d0325f488c9035761",
+          "actual_bytes": 12118,
+          "actual_sha256": "aeb2c7ec4e64f7e3839fb65baaf67c0c2af4b7292be24e8d0325f488c9035761"
+        }
+      ]
+    }
+  ]
+}
