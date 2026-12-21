@@ -106,7 +106,6 @@ fn install_cjk_font(ctx: &egui::Context) -> String {
         "/usr/share/fonts/truetype/droid/DroidSansFallbackFull.ttf",
         "/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc",
         "/usr/share/fonts/truetype/Kaiti.ttf",
-        "C:\\Windows\\Fonts\\msyh.ttc",
         "C:\\Windows\\Fonts\\simhei.ttf",
     ];
     let mut fonts = egui::FontDefinitions::default();

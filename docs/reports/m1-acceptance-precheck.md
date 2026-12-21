@@ -26,3 +26,14 @@
 2. 在真机完成同会话两次 capture（复用身份/load_count=1）、motion 位移/高度/布料有限值、正背 PNG 与 A4 对照。
 3. 完成 A3 关闭重连 3 次 + 30 分钟、A5 Petite/故障注入、A6 残留端口/GPU/新运行目录重放、3 冷启 + 10 热抓图与计时落盘。
 4. 用真实会话运行 `studio-viewer --discovery ... --session s1 --metrics ...` 采集首次启动、重连与显示成本。
+---
+
+## 2026-12-21 修复后复测更新（BEAR m108）
+- 缺陷修复已入 main（60f43c0 / 0a0544e / 4ef27b0）：Windows worker 路径、Vite stdout、时间戳、Windows CLI 编译、motion/capture 配对与渲染、capture fault 快速失败、all_finite。
+- **A1 部分通过**：3 次冷启到 running；同会话 front/back capture 成功且解码 1770×1340，load_count=1；10/10 热抓图成功（389–635ms）；独立 CLI 进程顺序访问，但“两个独立终端严格同时并发”证据仍不足。
+- **A2 基本通过**：motion task-19 succeeded，ticks 12→3417、contact 7→355、all_finite=true、峰值高度 0.72558m、位移 z=-13.62466m、落地 height=0；未单独提交腾空帧 PNG。
+- **A4 仍部分**：正/背新 PNG 已取得且可解码，但未做与 02 基线图像差异对照。
+- **A3 未完成**：真实 viewer 仅完成握手与 latest 快照（connect 4.47ms），关闭后台继续、重连 3 次、30 分钟浸泡未测。
+- **A5 未完成**：Petite 换装与真实端口/GPU 故障注入未测。
+- **A6 部分**：原工程 SHA 前后一致、stop 早前验证 stopped=true；最终残留端口/GPU 未单独复测；Windows CLI 已可编译。
+- M1-09 总验收仍**未通过**，剩余项如上；不得把部分通过写成全通过。

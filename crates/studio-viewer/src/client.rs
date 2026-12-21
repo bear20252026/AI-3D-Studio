@@ -135,7 +135,12 @@ impl ViewerClient {
     pub fn disconnect(&mut self) {
         self.stop.store(true, Ordering::SeqCst);
         if let Some(h) = self.reader_handle.take() {
-            let _ = h.join();
+            // Windows 阻塞读取无法被 stop 标志中断；分离线程，进程退出时由 OS 回收，
+            // 避免关闭窗口后在 Drop/join 中永久挂起。Unix 侧有 300ms 读超时可安全 join。
+            #[cfg(unix)]
+            { let _ = h.join(); }
+            #[cfg(not(unix))]
+            { drop(h); }
         }
         self.mailbox.close("本地观察窗口断开订阅");
     }

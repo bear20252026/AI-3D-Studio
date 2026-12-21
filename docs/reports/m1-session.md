@@ -58,3 +58,27 @@
 
 ## 6. 状态
 **M1-07 真机部分执行：真实运行链打通（A1 身份/load_count 初步），A2/A4/双终端/3 冷启/10 热抓图未通过；不能合入为准通过。** BEAR 修复与真实缺陷需后续提交；M1-08 按 M1-11 结论以 egui/eframe 基线推进（不依赖 07 通过，可在 Linux 构建/测试，只订阅既有会话）；M1-09 仅做不依赖真机通过的预检。
+---
+
+## 7. 2026-12-21 修复后复测（BEAR m108，提交 60f43c0 / 0a0544e）
+
+### 7.1 入库修复
+- Windows worker 路径：`worker.mjs` isMain 与 `browser-runtime.mjs` 3 处动态 import 使用 `pathToFileURL`；Vite 使用 `customLogger` 全部导向 stderr，并在 main 把 `console.log/info/debug` 重定向到 stderr；Windows `studio-cli` 使用 `ClientOptions::new().open()` + `cfg(unix)` UnixStream 导入，**Windows 编译通过**。
+- 时间戳：`host/time.rs` 改用纯 Rust UTC 转换；BEAR `m108.json started_at="2026-12-21T15:36:17Z"`，不再 1970。
+- 配对：`capture_done`/`motion_done` 增加 `command_seq`（原命令 seq）；host 优先按 `command_seq` 配对并保留事件 seq 单调递增；motion 完成后及动作进度中回填 state 快照。
+- 抓帧：改为原版 `stage.render({studioOnly:true})`（不再把 `{studioOnly:true}` 传给 `renderer.render`），相机取 `stage.camera`，`render_backend` 规范化为 `webgl`；`side` 使用水平侧向相机；metadata 宽高记录实际画布尺寸。
+- 有限值：`state.mjs` 对 `Float32Array` 网格逐元素检查，修复 `all_finite:false`。
+- 故障快速失败：worker fault 立即失败等待中的 capture（不再等 30 秒超时），任务台账记录 worker_failed。
+- 测试：`cargo test --workspace -- --test-threads=1` 全绿（新增 capture_fault 快速失败用例、command_seq 断言、时间戳单测）；`node --test tests/worker/protocol.test.mjs` 11/11；`python3 scripts/verify.py` PASS。
+
+### 7.2 BEAR 复测实测（m108，session s1）
+- 3 次冷启动到 `running`：15:38:38Z（真实 `all_finite:true, ticks:12, contact_steps:7`，load_count=1）、15:41:20Z、15:45:05Z（worker pid 10696, browser-d50a8b7b26c0, page-1b70c2709651, gl-ctx-d66a8e943e52, load_count=1, cloth-22752）。每次首次就绪约 120s。
+- A1 抓图：独立 CLI 进程同会话顺序抓取 front/back 均成功：front 535ms / 1770×1340 / 949 KB / sha256 `aa168f5272f1a0adbcc459a8c9cdfc5861e917ed54edcd933c9d35fec54623f1`；back 386ms / 1770×1340 / 905 KB / sha256 `b198fdb14654f6393ffeb4b87875dd04508d752be79ac2fbbff0a4f76fc48ff1`；两者 System.Drawing 解码成功，相机 view 分别为 front / back，project_version 一致且 load_count 仍 1。
+- 10 次同会话热抓图全部 succeeded，耗时 ms：635,454,407,361,384,365,413,398,404,389；结束 status gen=1 load_count=1 phase=running。
+- A2 motion（req-b108-motion-1，task-19，walk/run/jump/land，seed 17，view side）：15:45:54 → 15:46:05（约 11s）succeeded；result `ticks:3417, contact_steps:355, all_finite:true`；采样峰值高度 0.72558 m，动作观察到 idle/walk/run/land（轮询未捕获 jump 标签）；落地后 position x=-0.38159, y=0, z=-13.62466, height=0.0；cloth ticks 由 12 → 3417、contact 7 → 355 且全有限。
+- 动作后再次抓 front/back 成功（sha256 `9e9cf29f...` / `ca924315...`）。
+- 原工程 SHA-256 运行前后均为 `4cd3e96b4fb3d62b1fb594d780a054740aa6598be720d965a37fbcd5d6e0a39a`。
+- 仍未完成：A4 与 02 基线图像差异对照（未做图像 diff）；专门腾空帧 PNG 未在 motion 内抓取（仅轮询高度峰值）；两个独立终端**同时并发**抓图未做并行脚本；最终 stop 后端口/GPU 残留未单独复测（上一次 stop 返回 stopped=true）。
+
+### 7.3 仍存在/新观察
+- BEAR 上 `studio-viewer` 首次运行可连接真实 m108 会话并读取 `latest` 快照（metrics：connect_ms=4.47、last_state.phase=Running、load_count=1），但首轮 5 秒窗口内无新帧事件（frames_shown=0）；Windows 关闭时曾因阻塞读线程 join 挂起，已在 main 修复为 Windows 分离读线程（见 M1-08 报告），完整关窗/重连/帧显示指标复测未完成。

@@ -43,3 +43,10 @@
 ## 5. 交接 M1-09
 - 复现命令：`cargo test -p studio-viewer --test viewer -- --test-threads=1`；真实会话时 `cargo run -p studio-viewer -- --discovery <runtime>/<instance>.json --session s1 --metrics <run>/viewer-metrics.json`。
 - 首次启动页与连接/重连证据（模拟）见 §3.1；真实首次启动/重连证据待真机。详见 `docs/reports/m1-acceptance-precheck.md`。
+---
+
+## 6. 2026-12-21 真实会话复测与 Windows 修复
+- `studio-viewer` 已在 Windows BEAR 编译成功（eframe 0.38.1，`studio-viewer.exe` 51 MB），修复 Windows 命名管道阻塞读线程在 Drop/join 导致关窗挂起：`client.rs` 在 `cfg(unix)` 才 join，Windows 分离读线程，由 OS 在进程退出时回收。
+- 真实 BEAR m108 session s1（M1-07 修复后）运行观察窗口，metrics `viewer-metrics.json`：`connect_count=1`、`connect_ms=4.47`、`last_state.phase=Running`、`last_state.load_count=1`、`font_cjk=C:\Windows\Fonts\msyh.ttc`；该次 5 秒窗口内 `received=0, frames_shown=0`，只验证了真实会话 `hello` + `subscribe` 握手与 `include_latest` 最新快照。
+- 真实会话的“关闭窗口后后台继续推进 / 重连 3 次不新增页面或布料进程 / 帧事件解码显示指标 / 慢消费者 skipped”**尚未完成真机实测**：需重新构建含 Windows 分离线程修复的 exe 后用 `--duration` 与并发 capture/motion 采集；Linux 模拟 IPC 单测 4/4 仍通过。
+- Linux Xvfb 冒烟与 4 项模拟测试结论不变；仍不得宣称真实原版观察窗口验收通过。
