@@ -1,0 +1,22 @@
+M1-04 真实原版运行记录
+时间: 2026-12-21T06:40:51.999Z
+状态: blocked
+工程: output/Lilia-Contact.humanoit
+
+环境事实:
+  - humanoitSubmodule: false
+  - nodeModulesDir: false
+  - vite: false
+  - ws: false
+  - playwright-core: false
+  - projectFile: true
+  - weightsBin: true
+  - bindingsJson: true
+  - chromium: /usr/local/bin/chromium
+  - platform: linux x64
+  - node: v22.24.0
+  - python: Python 3.12.11
+
+阻塞原因: ["vite（humanoit/node_modules/vite/dist/node/index.js 缺失）","ws（humanoit/node_modules/ws/wrapper.mjs 缺失）","playwright-core（humanoit/node_modules/playwright-core/index.mjs 缺失）"]
+
+诚实原则: 若本机缺少 Epic 资产 / node_modules / 硬件 GPU，本记录为 blocked；不得伪造截图或物理数据。
