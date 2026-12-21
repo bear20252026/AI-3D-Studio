@@ -273,3 +273,108 @@ fn load_phase_strings_are_stable() {
         assert_eq!(serde_json::to_string(&parsed).unwrap(), format!("\"{phase}\""));
     }
 }
+
+// —— 工程版本 / 目标对象 ID（Issue #1 补充项）——
+
+#[test]
+fn legacy_samples_without_new_fields_still_parse() {
+    // 旧版工程摘要：无 project_version，应解析为 None（v1 向后兼容）。
+    let legacy_digest: ProjectDigest = serde_json::from_value(serde_json::json!({
+        "path": "output/Lilia-Contact.humanoit",
+        "name": "Lilia-Contact.humanoit",
+        "bytes": 4821337,
+        "sha256": "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08"
+    }))
+    .unwrap();
+    assert!(legacy_digest.project_version.is_none());
+
+    // 旧版 capture 参数：无 target_object_ids，应解析为空列表。
+    let legacy_params: CaptureParams =
+        serde_json::from_value(serde_json::json!({ "view": "front" })).unwrap();
+    assert!(legacy_params.target_object_ids.is_empty());
+
+    // 旧版抓帧元数据：无 project_version / target_object_ids。
+    let legacy_meta: CaptureMetadata = serde_json::from_value(serde_json::json!({
+        "session_id": "demo",
+        "generation": 1,
+        "camera": { "view": "front" },
+        "width": 2880,
+        "height": 1800,
+        "format": "png",
+        "render_backend": "webgl",
+        "physics_sample_time": "2026-12-21T13:02:09Z",
+        "file_sha256": "3a7bd5f384c9f1b6e4f7b3c2d1e09876543210fedcba9876543210fedcba9876",
+        "bytes": 2914772
+    }))
+    .unwrap();
+    assert!(legacy_meta.project_version.is_none());
+    assert!(legacy_meta.target_object_ids.is_empty());
+}
+
+#[test]
+fn project_version_and_targets_roundtrip() {
+    let pv = ProjectVersion::from_content_sha256(
+        "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08",
+    )
+    .unwrap();
+    let targets = vec![TargetObjectId::try_from("obj:bone:hair-tail-01").unwrap()];
+    let meta = CaptureMetadata {
+        session_id: "demo".into(),
+        generation: 1,
+        action_frame: Some(412),
+        camera: CameraSpec {
+            view: "front".into(),
+            fov_degrees: None,
+            position: None,
+            target: None,
+        },
+        width: 2880,
+        height: 1800,
+        format: "png".into(),
+        render_backend: RenderBackend::Webgl,
+        physics_sample_time: "2026-12-21T13:02:09Z".into(),
+        project_version: Some(pv.clone()),
+        target_object_ids: targets.clone(),
+        file_sha256: "3a7bd5f384c9f1b6e4f7b3c2d1e09876543210fedcba9876543210fedcba9876".into(),
+        bytes: 2914772,
+    };
+    let value = serde_json::to_value(&meta).unwrap();
+    let back: CaptureMetadata = serde_json::from_value(value).unwrap();
+    assert_eq!(back.project_version, Some(pv));
+    assert_eq!(back.target_object_ids, targets);
+}
+
+#[test]
+fn hello_capabilities_declare_version_and_targets() {
+    let env: ResponseEnvelope = roundtrip(&read_json("responses/hello.response.json"));
+    let info: ServerInfo = env.parse_result().unwrap();
+    assert!(info.capabilities.contains(&"project-version".to_string()));
+    assert!(info.capabilities.contains(&"target-object-id".to_string()));
+}
+
+#[test]
+fn capture_targets_request_parses_typed() {
+    let value = read_json("requests/capture-targets.request.json");
+    let req: RequestEnvelope = roundtrip(&value);
+    validate_request(&req).unwrap();
+    let params: CaptureParams = req.parse_params().unwrap();
+    assert_eq!(params.target_object_ids.len(), 2);
+}
+
+#[test]
+fn capture_response_carries_project_version() {
+    let env: ResponseEnvelope = roundtrip(&read_json("responses/capture.response.json"));
+    let res: CaptureResult = env.parse_result().unwrap();
+    assert!(res.image.metadata.project_version.is_some());
+    assert!(!res.image.metadata.target_object_ids.is_empty());
+}
+
+#[test]
+fn invalid_version_and_target_ids_rejected() {
+    assert!(serde_json::from_value::<ProjectVersion>(serde_json::json!("pv1:short")).is_err());
+    assert!(
+        serde_json::from_value::<ProjectVersion>(serde_json::json!("sha256:9f86")).is_err()
+    );
+    assert!(serde_json::from_value::<TargetObjectId>(serde_json::json!("obj:Bad NS:x")).is_err());
+    assert!(serde_json::from_value::<TargetObjectId>(serde_json::json!("bone:hair-01")).is_err());
+}

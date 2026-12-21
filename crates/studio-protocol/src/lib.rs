@@ -56,7 +56,7 @@ pub use enums::{
 pub use envelope::{RequestEnvelope, ResponseEnvelope};
 pub use error::{AssetRequirement, ConsentRequirement, ErrorBody, ErrorDetails};
 pub use fingerprint::{classify, fingerprint, ReplayDecision};
-pub use ids::{Generation, RequestId, SessionId, TaskId};
+pub use ids::{Generation, ProjectVersion, RequestId, SessionId, TargetObjectId, TaskId};
 pub use payloads::{
     CaptureParams, CaptureResult, ClientInfo, HelloParams, MotionParams,
     MotionResult, MotionStep, OpenOptions, OpenParams, OpenResult, ResultParams,

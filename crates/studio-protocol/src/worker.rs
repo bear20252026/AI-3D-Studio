@@ -13,6 +13,7 @@ use serde_json::Value;
 
 use crate::capture::CaptureMetadata;
 use crate::enums::{ErrorCode, LoadPhase, TaskStatus};
+use crate::ids::TargetObjectId;
 use crate::payloads::MotionStep;
 use crate::state::SessionSnapshot;
 
@@ -43,6 +44,9 @@ pub struct WorkerCapture {
     pub width: Option<u32>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub height: Option<u32>,
+    /// 目标对象 ID（M1 仅透传记录，不实现过滤 / 写入）。
+    #[serde(default)]
+    pub target_object_ids: Vec<TargetObjectId>,
 }
 
 /// `status` 命令载荷（空）。

@@ -9,8 +9,9 @@
 use serde::{Deserialize, Serialize};
 
 use crate::enums::LoadPhase;
+use crate::ids::ProjectVersion;
 
-/// 工程摘要：路径、名称、字节数与 SHA-256。
+/// 工程摘要：路径、名称、字节数、SHA-256 与工程版本。
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct ProjectDigest {
     /// 请求时使用的工程路径（相对工作区或绝对路径，按调用原样记录）。
@@ -21,6 +22,10 @@ pub struct ProjectDigest {
     pub bytes: u64,
     /// 工程字节的 SHA-256（小写十六进制）。
     pub sha256: String,
+    /// 工程版本标识（`pv1:<sha256>`）。M1 起后端必须回填；
+    /// 缺省仅用于兼容旧客户端 / 旧样例解析。
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub project_version: Option<ProjectVersion>,
 }
 
 /// 角色位置（米，米制坐标；轴向与局部空间约定见 `PROTOCOL.md`）。
