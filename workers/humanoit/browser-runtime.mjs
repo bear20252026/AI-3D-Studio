@@ -17,7 +17,7 @@ import path from 'node:path'
 import crypto from 'node:crypto'
 import net from 'node:net'
 import { spawn } from 'node:child_process'
-import { fileURLToPath } from 'node:url'
+import { fileURLToPath, pathToFileURL } from 'node:url'
 
 import { PAGE_EXTRACTOR } from './state.mjs'
 import { MotionDriver } from './actions.mjs'
@@ -109,9 +109,9 @@ export class BrowserRuntime {
 
   async #dynamicDeps() {
     const [vite, ws, playwright] = await Promise.all([
-      import(path.join(HUMANOIT_DIR, 'node_modules', 'vite', 'dist', 'node', 'index.js').replace(/\\/g, '/')),
-      import(path.join(HUMANOIT_DIR, 'node_modules', 'ws', 'wrapper.mjs').replace(/\\/g, '/')),
-      import(path.join(HUMANOIT_DIR, 'node_modules', 'playwright-core', 'index.mjs').replace(/\\/g, '/')),
+      import(pathToFileURL(path.join(HUMANOIT_DIR, 'node_modules', 'vite', 'dist', 'node', 'index.js')).href),
+      import(pathToFileURL(path.join(HUMANOIT_DIR, 'node_modules', 'ws', 'wrapper.mjs')).href),
+      import(pathToFileURL(path.join(HUMANOIT_DIR, 'node_modules', 'playwright-core', 'index.mjs')).href),
     ])
     return { vite, ws, playwright }
   }
@@ -202,10 +202,21 @@ export class BrowserRuntime {
     }
 
     this.phase = 'opening_page'
+    // Vite 默认 logger 用 console.log 写 stdout，会污染 worker 的 NDJSON 协议流；
+    // 通过 customLogger 全部导向 stderr 诊断日志。
+    const viteLogger = {
+      hasWarned: false,
+      info: (...args) => this.logger('[vite]', ...args),
+      warn: (...args) => this.logger('[vite:warn]', ...args),
+      warnOnce: (...args) => this.logger('[vite:warn]', ...args),
+      error: (...args) => this.logger('[vite:error]', ...args),
+      clearScreen: () => {},
+    }
     this.vite = await vite.createServer({
       root: HUMANOIT_DIR,
       mode: 'backend',
       plugins: [gamePlugin],
+      customLogger: viteLogger,
       server: { host, port, strictPort: true, hmr: false, cors: false },
     })
     await this.vite.listen()
@@ -330,9 +341,9 @@ export class BrowserRuntime {
     return raw
   }
 
-  async motion(sequence) {
+  async motion(sequence, onProgress = null) {
     const driver = new MotionDriver({ runtime: this, logger: this.logger })
-    return driver.run(sequence)
+    return driver.run(sequence, onProgress)
   }
 
   async capture({ view, width, height, actionFrame, targetObjectIds, projectVersion }) {
@@ -343,15 +354,24 @@ export class BrowserRuntime {
     const result = await this.page.evaluate(async (view) => {
       const { game } = window
       const before = { ...game.view }
-      if (view) game.viewMode(view)
+      // 视角：back/front/face 走原版 viewMode；side 使用原版水平侧向相机参数。
+      if (view === 'side') {
+        Object.assign(game.view, { yaw: game.g.heading + Math.PI / 2, pitch: 0.105, dist: 4.12, focus: 0.91 })
+      } else if (view) {
+        game.viewMode(view)
+      }
+      // 等原版渲染循环应用相机参数（camera() 在 rAF 中调用）。
       await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)))
-      const renderer = game.c.stage.renderer
-      renderer.render({ studioOnly: true })
+      const stage = game.c.stage
+      const renderer = stage.renderer
+      // 必须调用原版 stage.render 包装（设置 scene/camera），不能把
+      // {studioOnly:true} 直接传给 THREE.WebGLRenderer.render(scene,camera)。
+      stage.render({ studioOnly: true })
       const canvas = renderer.domElement
       if (renderer.getContext().isContextLost()) throw new Error('WebGL 上下文丢失')
       const url = canvas.toDataURL('image/png')
       const cam = renderer.camera
-      const target = game.c.stage.orbit.target.toArray()
+      const target = stage.orbit.target.toArray()
       Object.assign(game.view, before)
       return {
         url,
@@ -381,8 +401,11 @@ export class BrowserRuntime {
       generation: this.generation,
       action_frame: result.frame ?? actionFrame ?? null,
       camera,
-      width: width ?? result.width,
-      height: height ?? result.height,
+      width: result.width,
+      height: result.height,
+      ...(width !== undefined || height !== undefined
+        ? { requested_width: width ?? null, requested_height: height ?? null }
+        : {}),
       format: 'png',
       render_backend: this.lastGpu ?? this.lastBackend ?? 'unknown',
       physics_sample_time: sampleTime,

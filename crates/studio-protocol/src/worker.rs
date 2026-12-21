@@ -120,6 +120,9 @@ pub struct StateEvent {
 pub struct CaptureDoneEvent {
     pub png_path: String,
     pub metadata: CaptureMetadata,
+    /// 原 `capture` 命令的 seq（用于与 host 待配对任务精确关联；缺省回退事件 seq）。
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub command_seq: Option<u64>,
 }
 
 /// `motion_done` 事件：运动任务完成，附物理统计。
@@ -130,6 +133,9 @@ pub struct MotionDoneEvent {
     pub contact_steps: u64,
     pub all_finite: bool,
     pub finished_at: String,
+    /// 原 `motion` 命令的 seq（用于与 host 待配对任务精确关联；缺省回退事件 seq）。
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub command_seq: Option<u64>,
 }
 
 /// `fault` 事件：故障（崩溃 / 上下文丢失 / 工作进程退出）。

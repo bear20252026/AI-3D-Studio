@@ -9,7 +9,7 @@ use std::sync::{Arc, Mutex};
 
 use tokio::sync::oneshot;
 
-use studio_protocol::{CaptureImage, SessionId};
+use studio_protocol::{CaptureImage, ErrorBody, SessionId};
 
 use super::diagnostics::Diagnostics;
 use super::state_cache::SessionState;
@@ -28,8 +28,8 @@ pub struct Session {
     pub diagnostics: Arc<Diagnostics>,
     /// 命令序号 → 任务号（配对 `capture_done` / `motion_done`）。
     pub pending: Mutex<HashMap<u64, String>>,
-    /// 抓帧任务等待通道：任务号 → 完成时回传的图片引用。
-    pub capture_waiters: Mutex<HashMap<String, oneshot::Sender<CaptureImage>>>,
+    /// 抓帧任务等待通道：任务号 → 完成时回传图片引用或结构化失败。
+    pub capture_waiters: Mutex<HashMap<String, oneshot::Sender<Result<CaptureImage, ErrorBody>>>>,
 }
 
 impl Session {
@@ -57,7 +57,11 @@ impl Session {
     }
 
     /// 登记抓帧等待通道。
-    pub fn register_capture_waiter(&self, task_id: String, tx: oneshot::Sender<CaptureImage>) {
+    pub fn register_capture_waiter(
+        &self,
+        task_id: String,
+        tx: oneshot::Sender<Result<CaptureImage, ErrorBody>>,
+    ) {
         self.capture_waiters
             .lock()
             .unwrap()
@@ -72,7 +76,15 @@ impl Session {
             .unwrap()
             .remove(task_id)
         {
-            let _ = tx.send(image);
+            let _ = tx.send(Ok(image));
+        }
+    }
+
+    /// 故障时立即唤醒并失败所有等待中的抓帧，避免客户端空等 30 秒超时。
+    pub fn fail_all_capture_waiters(&self, error: ErrorBody) {
+        let waiters = std::mem::take(&mut *self.capture_waiters.lock().unwrap());
+        for (_, tx) in waiters {
+            let _ = tx.send(Err(error.clone()));
         }
     }
 

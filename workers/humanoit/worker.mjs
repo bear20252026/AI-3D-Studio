@@ -11,7 +11,7 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import crypto from 'node:crypto'
-import { fileURLToPath } from 'node:url'
+import { fileURLToPath, pathToFileURL } from 'node:url'
 
 import { MAX_LINE_BYTES, formatProjectVersion, makeEvent, parseCommandLine } from './protocol.mjs'
 import { buildSnapshot } from './state.mjs'
@@ -89,6 +89,7 @@ export class Worker {
   }
 
   #fault(code, message, { fatal = false, diagnostic } = {}) {
+    if (fatal) this.phase = 'fault'
     let diagnosticPath = null
     if (diagnostic) {
       diagnosticPath = writeDiagnostic(this.runDir, code.replace(/[^a-z0-9]+/gi, '-').replace(/^-|-$/g, ''), diagnostic)
@@ -253,13 +254,25 @@ export class Worker {
       return
     }
     this.#emit('progress', { phase: this.phase, message: '执行动作序列' })
-    const result = await this.engine.motion(payload.sequence)
+    let lastProgressAt = 0
+    const onProgress = async () => {
+      const now = Date.now()
+      if (now - lastProgressAt < 200) return
+      lastProgressAt = now
+      try {
+        this.#emit('state', { snapshot: await this.#statusSnapshot() })
+      } catch { /* 进度采样失败不终止动作 */ }
+    }
+    const result = await this.engine.motion(payload.sequence, onProgress)
+    // 动作结束后的最新位置 / 动作 / 布料统计必须回填快照，供独立终端查询。
+    this.#emit('state', { snapshot: await this.#statusSnapshot() })
     this.#emit('motion_done', {
       status: result.status ?? 'succeeded',
       ticks: result.ticks ?? 0,
       contact_steps: result.contact_steps ?? 0,
       all_finite: result.all_finite ?? false,
       finished_at: result.finished_at ?? ISO(),
+      command_seq: seq,
     })
   }
 
@@ -289,7 +302,7 @@ export class Worker {
     fs.writeFileSync(pngPath, captured.pngBytes)
     fs.writeFileSync(metaPath, JSON.stringify(captured.metadata, null, 2), 'utf8')
 
-    this.#emit('capture_done', { png_path: pngPath, metadata: captured.metadata })
+    this.#emit('capture_done', { png_path: pngPath, metadata: captured.metadata, command_seq: seq })
   }
 
   async #cmdStatus(seq) {
@@ -400,6 +413,11 @@ function parseArgs(argv) {
 }
 
 export async function main() {
+  // 保护协议 stdout：任何第三方依赖的 console.log/info 都改写到 stderr。
+  const diagLog = createStderrLogger(process.stderr)
+  console.log = (...args) => diagLog('[stdout->stderr]', ...args)
+  console.info = (...args) => diagLog('[stdout->stderr]', ...args)
+  console.debug = (...args) => diagLog('[stdout->stderr]', ...args)
   const opts = parseArgs(process.argv)
   const sessionId = opts.sessionId || 'studio-session'
   const generation = Number.isFinite(opts.generation) && opts.generation > 0 ? opts.generation : 1
@@ -423,7 +441,7 @@ export async function main() {
 }
 
 // 仅在作为入口直接运行时启动。
-const isMain = process.argv[1] && fileURLToPath(new URL(process.argv[1], 'file://')) === fileURLToPath(new URL(import.meta.url))
+const isMain = Boolean(process.argv[1]) && pathToFileURL(process.argv[1]).href === import.meta.url
 if (isMain) {
   void main()
 }

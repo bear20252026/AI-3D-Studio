@@ -134,6 +134,7 @@ test('motion 进行中 status 立即返回 state 事件（不被运动任务阻�
   const motionIdx = all.findIndex((e) => e.event === 'motion_done')
   assert.ok(stateIdx >= 0 && motionIdx > stateIdx, 'state 必须先于 motion_done')
   assert.equal(events[0].payload.status, 'succeeded')
+  assert.equal(typeof events[0].payload.command_seq, 'number', 'motion_done 必须回带命令 seq 供 host 配对')
   assert.equal(engine.motions.length, 1)
 })
 
@@ -222,7 +223,9 @@ test('capture_done 元数据同批携带工程版本、动作帧、相机与物�
     target_object_ids: ['obj:bone:hair-tail-01', 'obj:cloth:skirt-layer-03'],
   })
   const first = await waitForLines(lines, (e) => e.event === 'capture_done')
-  const meta = first.find((e) => e.event === 'capture_done').payload.metadata
+  const firstDone = first.find((e) => e.event === 'capture_done')
+  assert.equal(typeof firstDone.payload.command_seq, 'number', 'capture_done 必须回带命令 seq 供 host 配对')
+  const meta = firstDone.payload.metadata
 
   assert.match(meta.project_version, /^pv1:[0-9a-f]{64}$/)
   assert.deepEqual(meta.target_object_ids, ['obj:bone:hair-tail-01', 'obj:cloth:skirt-layer-03'])

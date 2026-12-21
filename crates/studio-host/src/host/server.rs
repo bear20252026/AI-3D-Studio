@@ -447,8 +447,15 @@ impl ServiceInner {
             .map_err(|e| worker_failed(&format!("命令发送失败: {e}")))?;
 
         let image = match tokio::time::timeout(CAPTURE_TIMEOUT, rx).await {
-            Ok(Ok(image)) => image,
+            Ok(Ok(Ok(image))) => image,
+            Ok(Ok(Err(err))) => {
+                // 故障事件已把 pending 任务记为对应的 fault 错误；这里把同一错误
+                // 立即返回给 capture 调用方，而不是继续等待直到 30 秒超时。
+                session.take_pending(seq);
+                return Err(err);
+            }
             _ => {
+                session.take_pending(seq);
                 self.ledger
                     .lock()
                     .unwrap()
@@ -737,7 +744,8 @@ impl ServiceInner {
                 self.subs.publish_snapshot(&snapshot);
             }
             WorkerEvent::CaptureDone(done) => {
-                let task_id = session.take_pending(event.seq);
+                let pair_seq = done.command_seq.unwrap_or(event.seq);
+                let task_id = session.take_pending(pair_seq);
                 let image = self.assemble_capture_image(&done);
                 if let Some(task_id) = &task_id {
                     self.ledger.lock().unwrap().complete_success(
@@ -755,7 +763,8 @@ impl ServiceInner {
                 });
             }
             WorkerEvent::MotionDone(done) => {
-                let task_id = session.take_pending(event.seq);
+                let pair_seq = done.command_seq.unwrap_or(event.seq);
+                let task_id = session.take_pending(pair_seq);
                 let result = json!({
                     "ticks": done.ticks,
                     "contact_steps": done.contact_steps,
@@ -795,6 +804,7 @@ impl ServiceInner {
                     ..Default::default()
                 });
                 drop(state);
+                session.fail_all_capture_waiters(error.clone());
                 self.subs.publish_fault(
                     session.id.as_str(),
                     session.state.lock().unwrap().generation,

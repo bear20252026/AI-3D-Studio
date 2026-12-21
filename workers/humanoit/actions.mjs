@@ -93,11 +93,15 @@ export class MotionDriver {
    * 执行整条动作序列。
    * @param {Array<{action:string,duration_ms:number,blend_ms?:number}>} sequence
    */
-  async run(sequence) {
+  async run(sequence, onProgress = null) {
     const startedAt = new Date().toISOString().replace(/\.\d{3}Z$/, 'Z')
     const baseline = await this.#sample()
     const stages = []
     let airborneEvent = null
+    const emitProgress = async () => {
+      if (!onProgress) return
+      try { await onProgress() } catch { /* 进度回调失败不影响动作 */ }
+    }
 
     const POLL_MS = 60
     for (const step of sequence) {
@@ -105,14 +109,20 @@ export class MotionDriver {
       await this.#applyStep(step)
       let peak = stepStart?.height ?? 0
       let elapsed = 0
+      let lastProgress = 0
       while (elapsed < step.duration_ms) {
         const slice = Math.min(POLL_MS, step.duration_ms - elapsed)
         await sleep(slice)
         elapsed += slice
         const s = await this.#sample()
         if (s) peak = Math.max(peak, s.height)
+        if (elapsed - lastProgress >= 240) {
+          lastProgress = elapsed
+          await emitProgress()
+        }
       }
       if (step.blend_ms) await sleep(step.blend_ms)
+      await emitProgress()
       const stepEnd = await this.#sample()
 
       let peakHeight = 0
@@ -131,6 +141,13 @@ export class MotionDriver {
       await this.#waitGround(baseline)
     }
 
+    // 结束动作时确保松开移动键，避免动作序列结束后角色仍在走。
+    try {
+      await this.runtime.keyUp('KeyW')
+      await this.runtime.keyUp('ShiftLeft')
+      await this.runtime.keyUp('KeyA')
+      await this.runtime.keyUp('KeyD')
+    } catch { /* 忽略按键清理失败 */ }
     const final = await this.#sample()
     const allFinite = Boolean(final?.allFinite)
     const ticks = final?.ticks ?? 0

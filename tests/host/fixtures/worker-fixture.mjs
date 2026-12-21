@@ -39,8 +39,11 @@ process.stderr.write(`[fixture] mode=${mode} session=${sessionId} gen=${generati
 
 const iso = () => new Date().toISOString();
 
-function emit(event, payload) {
-  const line = JSON.stringify({ seq: lastSeq, ts: iso(), event, payload });
+let eventSeq = 0;
+function emit(event, payload, commandSeq = null) {
+  eventSeq += 1;
+  const body = commandSeq == null ? payload : { ...payload, command_seq: commandSeq };
+  const line = JSON.stringify({ seq: eventSeq, ts: iso(), event, payload: body });
   process.stdout.write(`${line}\n`);
 }
 
@@ -101,6 +104,16 @@ function handleCommand(envelope) {
     return;
   }
 
+  if (mode === 'capture_fault' && cmd === 'capture') {
+    emit('fault', {
+      code: 'worker_failed',
+      message: 'fixture: simulated capture failure',
+      diagnostic_path: null,
+      fatal: true,
+    });
+    return;
+  }
+
   if (mode === 'webgl' && cmd === 'open') {
     sendReady();
     emit('fault', {
@@ -128,7 +141,7 @@ function handleCommand(envelope) {
         contact_steps: 3,
         all_finite: true,
         finished_at: iso(),
-      });
+      }, lastSeq);
       break;
     case 'capture': {
       const width = payload.width || 320;
@@ -154,7 +167,7 @@ function handleCommand(envelope) {
       };
       const metadataPath = join(runDir, 'capture.json');
       writeFileSync(metadataPath, JSON.stringify(metadata, null, 2));
-      emit('capture_done', { png_path: pngPath, metadata });
+      emit('capture_done', { png_path: pngPath, metadata }, lastSeq);
       break;
     }
     case 'stop':

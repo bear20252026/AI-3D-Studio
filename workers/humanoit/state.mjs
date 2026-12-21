@@ -28,7 +28,15 @@ export const PAGE_EXTRACTOR = `(() => {
     const solver = a.solver?.stats ?? {}
     const contacts = a.contacts?.stats ?? {}
     const meshes = a.meshes ?? []
-    const finite = meshes.length === 0 || meshes.every((m) => m.p && Array.isArray(m.p) && m.p.every(Number.isFinite))
+    // m.p 为 Float32Array（不是 Array）；逐元素检查所有网格数值有限。
+    const finite = meshes.every((m) => {
+      const p = m && m.p
+      if (!p || typeof p.length !== 'number') return false
+      for (let i = 0; i < p.length; i += 1) {
+        if (!Number.isFinite(p[i])) return false
+      }
+      return true
+    })
     const renderer = c.stage?.renderer
     const canvas = renderer?.domElement
     let backend = 'unknown'

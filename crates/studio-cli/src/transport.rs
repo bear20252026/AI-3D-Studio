@@ -13,6 +13,7 @@ use std::time::Duration;
 
 use serde_json::Value;
 use tokio::io::{AsyncBufReadExt, AsyncRead, AsyncWrite, AsyncWriteExt, BufReader};
+#[cfg(unix)]
 use tokio::net::UnixStream;
 
 use studio_protocol::envelope::ResponseEnvelope;
@@ -89,7 +90,7 @@ impl RawStream {
             Endpoint::Unix { path } => Ok(RawStream::Unix(UnixStream::connect(path).await?)),
             #[cfg(windows)]
             Endpoint::NamedPipe { name } => {
-                let client = tokio::net::windows::named_pipe::NamedPipeClient::open(name)?;
+                let client = tokio::net::windows::named_pipe::ClientOptions::new().open(name)?;
                 Ok(RawStream::Windows(client))
             }
             other => Err(std::io::Error::new(

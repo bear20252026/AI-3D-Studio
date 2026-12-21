@@ -597,6 +597,36 @@ async fn capture_returns_image_after_done() {
     assert!(cap.image.width > 0 && cap.image.height > 0);
 }
 
+#[tokio::test]
+async fn capture_fault_returns_immediately_with_worker_error() {
+    // 故障事件必须立即失败等待中的 capture（而非空等 30 秒超时），且任务台账
+    // 记录 worker_failed。
+    let h = harness("capture_fault", 8).await;
+    let p = project_file("capture-fault", b"capture-fault-project");
+    do_open(&h.svc, "s1", "req-open-capfault", &p).await;
+    wait_running(&h.svc, "s1").await;
+
+    let t0 = std::time::Instant::now();
+    let resp = h
+        .svc
+        .dispatch(make_request(
+            "req-cap-fault-1",
+            Method::Capture,
+            Some("s1"),
+            json!({"view": "front"}),
+        ))
+        .await;
+    assert!(!resp.ok, "capture should fail on worker fault");
+    assert!(
+        t0.elapsed() < Duration::from_secs(3),
+        "capture must fail fast on fault, took {:?}",
+        t0.elapsed()
+    );
+    let err = resp.error.expect("error body");
+    assert_eq!(err.code, ErrorCode::WorkerFailed, "error={:?}", err);
+    assert!(err.message.contains("simulated capture failure"));
+}
+
 // —— 套接字 / 发现 / 锁 / 畸形帧 ——
 
 fn socket_path(runtime: &Path, instance: &str) -> PathBuf {
