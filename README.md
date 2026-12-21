@@ -4,6 +4,10 @@
 
 [技术方案与里程碑](docs/PLAN.md) · [制作教程](制作教程.md) · [资源获取和校验](docs/ASSETS.md) · [游戏操作](云上花庭-使用与开发.md) · [主工程](output/Lilia-Contact.humanoit)
 
+**参与 Rust 开发**　[多 AI 任务表与分支分工](docs/TASKS.md) · [M1 常驻会话与验收](docs/M1-RUST.md) · [9 个开源项目的源码索引](docs/RESEARCH.md) · [GitHub Issues](https://github.com/bear20252026/AI-3D-Studio/issues)
+
+首轮可并行认领 [01 协议](https://github.com/bear20252026/AI-3D-Studio/issues/1)、[02 原型基线](https://github.com/bear20252026/AI-3D-Studio/issues/2)、[03 本机资源](https://github.com/bear20252026/AI-3D-Studio/issues/3) 和 [04 无头运行](https://github.com/bear20252026/AI-3D-Studio/issues/4)。第一轮集成要证明两个独立终端能操作同一个持续运动的霜翎场景，工程只加载一次。
+
 > **可选资源镜像 · 原始发布方 Humanoit**　[Sora 05 脸型](resources/Addons/faces/sora-05.face) · [Shadow Blonde 发型](resources/Addons/hairstyles/shadow-blonde.hair) · [发型预览](resources/Addons/hairstyles/shadow-blonde.jpg)
 >
 > 这三份原始文件由 Humanoit 发布，适用独立内容条款。请在使用前阅读并同意[来源与许可说明](notices/Humanoit-Content.md)中的适用条款。Epic 人体资源需单独获取。[首次启动与用户确认方案](docs/RESOURCE-PLAN.md)处于规划阶段。

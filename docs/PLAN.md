@@ -2,6 +2,8 @@
 
 [返回首页](../README.md) · [资源和校验](ASSETS.md) · [原型教程](../制作教程.md) · [游戏验证](../云上花庭-使用与开发.md)
 
+**开发起点**　先看[多 AI 任务表与 GitHub Issues](TASKS.md)，按依赖认领任务。[Rust 第一步策略](M1-RUST.md)定义会话、接口及 A1–A6 验收。[开源调研](RESEARCH.md)列出九个项目的源码行号和对应任务。
+
 **M1 资源任务**　参见[首次启动、来源提示与用户确认](RESOURCE-PLAN.md)及 [Epic 固定版本来源清单](../resources/epic-sources.json)。开发前先区分仓库内的可选原件与需在用户本机准备的角色底包。
 
 **状态 · 待实现的架构设计**  
@@ -65,8 +67,8 @@ flowchart TD
 所有入口使用相同的命令定义、类型检查、错误码、任务队列与撤销记录。CLI 提供 JSON 输入输出，MCP 提供功能发现、图片和资源句柄，Python SDK 提供数组批处理。运行时可查询功能列表和版本。
 
 ```sh
-# 计划中的接口示例，当前原型请按首页运行
-studio project open output/Lilia-Contact.humanoit --read-only
+# M1 打开原工程，后续场景与版本命令为 M3 以后的草案
+studio open output/Lilia-Contact.humanoit --session demo --json
 studio scene inspect --json
 studio revision fork --name wing-clearance
 studio run scripts/adjust_wing.py

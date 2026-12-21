@@ -2,6 +2,8 @@
 
 [总体计划](PLAN.md) · [资源说明](ASSETS.md) · [文件校验清单](../resources/manifest.json)
 
+[M1-03 本机资源](https://github.com/bear20252026/AI-3D-Studio/issues/3)负责资源状态和缓存，[M1-08 观察窗口](https://github.com/bear20252026/AI-3D-Studio/issues/8)负责首次启动与用户选择，[M1-09 总验收](https://github.com/bear20252026/AI-3D-Studio/issues/9)复测拒绝、重启与异常。其他接口见[多 AI 任务表](TASKS.md)。
+
 **交接状态**　仓库提供 Epic 下载清单和两项 Humanoit 内容的原件镜像。下文的安装包、首次启动向导、授权记录和缓存管理均为待开发功能。
 
 ## 交付范围
