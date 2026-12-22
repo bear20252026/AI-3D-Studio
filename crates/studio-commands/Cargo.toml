@@ -20,6 +20,7 @@ sha2.workspace = true
 studio-geometry = { path = "../studio-geometry" }
 studio-revisions = { path = "../studio-revisions" }
 studio-script = { path = "../studio-script" }
+studio-validation = { path = "../studio-validation" }
 
 [[test]]
 name = "mcp"

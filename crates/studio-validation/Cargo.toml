@@ -1,0 +1,14 @@
+[package]
+name = "studio-validation"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "M4 反馈循环：相机对齐、多视角软件渲染、网格相交/穿透检测、图像/网格/碰撞 diff、视觉评审接口与候选回退闭环。"
+
+[dependencies]
+serde.workspace = true
+serde_json.workspace = true
+sha2.workspace = true
+image = { version = "0.25", default-features = false, features = ["png"] }
+studio-geometry = { path = "../studio-geometry" }
+studio-revisions = { path = "../studio-revisions" }

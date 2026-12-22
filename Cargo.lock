@@ -3229,6 +3229,7 @@ dependencies = [
  "studio-geometry",
  "studio-revisions",
  "studio-script",
+ "studio-validation",
 ]
 
 [[package]]
@@ -3278,6 +3279,18 @@ dependencies = [
  "libc",
  "serde",
  "serde_json",
+]
+
+[[package]]
+name = "studio-validation"
+version = "0.1.0"
+dependencies = [
+ "image",
+ "serde",
+ "serde_json",
+ "sha2",
+ "studio-geometry",
+ "studio-revisions",
 ]
 
 [[package]]

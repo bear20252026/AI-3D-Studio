@@ -19,6 +19,10 @@ use serde_json::{json, Value};
 use studio_geometry::{demo_character_document, make_sword_mesh, GeometryDocument};
 use studio_revisions::{RevisionManager, RevisionStore};
 use studio_script::{run_python_script, ScriptPolicy};
+use studio_validation::{
+    canonical_views, evaluate_feedback_round, report_summary, save_round_report, ActionSpec, CameraSpec,
+    FeedbackConfig, StaticVisualReviewer, UnconfiguredVisualReviewer, VisualIssue, VisualReviewer,
+};
 
 /// 内嵌命令清单（CLI / MCP / Python SDK 共用）。
 pub const COMMANDS_JSON: &str = include_str!("../commands.json");
@@ -249,8 +253,141 @@ pub fn execute_local(work_root: &Path, name: &str, params: &Value) -> Result<Val
             Ok(serde_json::to_value(result).unwrap_or(Value::Null))
         }
         "demo.sword_lifecycle" => demo_sword_lifecycle(work_root, params),
+        "feedback.round" => feedback_round(work_root, params),
+        "feedback.render" => feedback_render(work_root, params),
+        "visual.status" => visual_status(),
         other => Err(CommandError::new("unknown_command", format!("未知本地命令: {other}"))),
     }
+}
+
+
+fn feedback_cameras(params: &Value) -> (Vec<CameraSpec>, Vec<CameraSpec>) {
+    let w = params.get("width").and_then(Value::as_u64).unwrap_or(256) as u32;
+    let h = params.get("height").and_then(Value::as_u64).unwrap_or(256) as u32;
+    let refs = canonical_views(w, h);
+    let cams = refs.clone();
+    let _ = params;
+    (cams, refs)
+}
+
+fn parse_camera_specs(params: &Value) -> Vec<CameraSpec> {
+    let (cams, _) = feedback_cameras(params);
+    if let Some(arr) = params.get("art_reference").and_then(Value::as_array) {
+        let mut out = cams.clone();
+        for (i, v) in arr.iter().enumerate() {
+            if let Ok(spec) = serde_json::from_value::<CameraSpec>(v.clone()) { if i < out.len() { out[i] = spec; } else { out.push(spec); } }
+        }
+        return out;
+    }
+    cams
+}
+
+fn visual_status() -> Result<Value, CommandError> {
+    let endpoint = std::env::var("STUDIO_VISUAL_REVIEW_ENDPOINT").ok();
+    let r = UnconfiguredVisualReviewer::from_env();
+    let executed = endpoint.as_deref().map(|e| !e.trim().is_empty()).unwrap_or(false);
+    // 离线构建不执行外部调用；即使配置了端点也如实返回 not_executed。
+    Ok(json!({"status": "not_executed", "executed": false, "provider": r.provider, "reason": r.reason, "endpoint_configured": executed, "endpoint": endpoint}))
+}
+
+fn feedback_render(work_root: &Path, params: &Value) -> Result<Value, CommandError> {
+    let path = resolve_path(work_root, &req_str(params, "geometry_path")?);
+    let out_dir = resolve_path(work_root, &req_str(params, "output_dir")?);
+    std::fs::create_dir_all(&out_dir).map_err(|e| CommandError::new("io", e.to_string()))?;
+    let doc = GeometryDocument::read(&path).map_err(|e| CommandError::new("geometry_invalid", e))?;
+    let (cams, refs) = feedback_cameras(params);
+    let tol = params.get("camera_tolerance").and_then(Value::as_f64).unwrap_or(0.01) as f32;
+    let art = parse_camera_specs(params);
+    let mut renders = Vec::new();
+    let mut alignments = Vec::new();
+    for cam in &cams {
+        let reference = art.iter().find(|r| r.name == cam.name).or_else(|| refs.iter().find(|r| r.name == cam.name)).cloned().unwrap_or_else(|| cam.clone());
+        alignments.push(studio_validation::align_camera(&reference, cam, tol));
+        let p = out_dir.join(format!("{}.png", cam.name));
+        let out = studio_validation::render_document_png(cam, &doc, &p).map_err(|e| CommandError::new("render_failed", e))?;
+        renders.push(out);
+    }
+    Ok(json!({"geometry_path": path.display().to_string(), "cameras": cams, "camera_alignments": alignments, "renders": renders, "all_aligned": alignments.iter().all(|a| a.aligned)}))
+}
+
+fn feedback_round(work_root: &Path, params: &Value) -> Result<Value, CommandError> {
+    let revisions = match (opt_str(params, "revisions_path"), opt_str(params, "store")) {
+        (Some(p), _) | (None, Some(p)) => resolve_path(work_root, &p),
+        (None, None) => store_path(work_root, params),
+    };
+    let out_dir = resolve_path(work_root, &req_str(params, "output_dir")?);
+    let mgr = RevisionManager::new(&revisions);
+    let round = params.get("round").and_then(Value::as_u64).unwrap_or(1) as u32;
+    let (cams, refs) = feedback_cameras(params);
+    let mut cfg = FeedbackConfig::new(&out_dir);
+    cfg.round = round;
+    cfg.cameras = cams;
+    cfg.art_reference_cameras = parse_camera_specs(params);
+    let _ = refs;
+    if let Some(v) = params.get("camera_tolerance").and_then(Value::as_f64) { cfg.camera_tolerance = v as f32; }
+    if let Some(arr) = params.get("pairs").and_then(Value::as_array) {
+        for p in arr {
+            let pair = if let Some(a) = p.as_array() {
+                if a.len() >= 2 { (a[0].as_str().unwrap_or("").to_string(), a[1].as_str().unwrap_or("").to_string()) } else { continue; }
+            } else if let (Some(a), Some(b)) = (p.get("a").and_then(Value::as_str), p.get("b").and_then(Value::as_str)) {
+                (a.to_string(), b.to_string())
+            } else { continue; };
+            if !pair.0.is_empty() && !pair.1.is_empty() { cfg.pairs.push(pair); }
+        }
+    }
+    if let Some(arr) = params.get("actions").and_then(Value::as_array) {
+        for a in arr {
+            let name = a.get("name").and_then(Value::as_str).unwrap_or("action").to_string();
+            let frames = a.get("frames").and_then(Value::as_u64).unwrap_or(1) as u32;
+            let moving_object = a.get("moving_object").and_then(Value::as_str).map(|s| s.to_string());
+            let mut total_offset = [0.0f32; 3];
+            if let Some(o) = a.get("total_offset").and_then(Value::as_array) {
+                for i in 0..3.min(o.len()) { total_offset[i] = o[i].as_f64().unwrap_or(0.0) as f32; }
+            }
+            let retained = a.get("retained").and_then(Value::as_bool).unwrap_or(false);
+            cfg.actions.push(ActionSpec { name, frames, moving_object, total_offset, retained });
+        }
+    }
+    if let Some(v) = params.get("max_intersecting_triangles").and_then(Value::as_u64) { cfg.max_intersecting_triangles = v as usize; }
+    if let Some(v) = params.get("max_persistent_frames").and_then(Value::as_u64) { cfg.max_persistent_frames = v as usize; }
+    if let Some(v) = params.get("max_penetration_depth").and_then(Value::as_f64) { cfg.max_penetration_depth = v as f32; }
+    if let Some(v) = params.get("retained_must_not_regress").and_then(Value::as_bool) { cfg.retained_must_not_regress = v; }
+    if let Some(v) = params.get("require_visual_review").and_then(Value::as_bool) { cfg.require_visual_review = v; }
+    cfg.visual_prompt = params.get("visual_prompt").and_then(Value::as_str).map(|s| s.to_string());
+
+    let static_reviewer: Option<StaticVisualReviewer> = match params.get("visual_issues") {
+        Some(v) if v.is_array() => {
+            let issues: Vec<VisualIssue> = serde_json::from_value(v.clone()).map_err(|e| CommandError::new("invalid_argument", format!("visual_issues 无效: {e}")))?;
+            Some(StaticVisualReviewer::new(issues))
+        }
+        _ => None,
+    };
+    let reviewer: Option<&dyn VisualReviewer> = static_reviewer.as_ref().map(|r| r as &dyn VisualReviewer);
+    let candidate_id = opt_str(params, "candidate_id");
+    let rep = evaluate_feedback_round(&mgr, candidate_id.as_deref(), reviewer, &cfg)
+        .map_err(|e| CommandError::new("feedback_failed", e))?;
+    let report_path = out_dir.join(format!("feedback-report-round{:02}.json", round));
+    save_round_report(&rep, &report_path).map_err(|e| CommandError::new("io", e))?;
+    let mut out = report_summary(&rep);
+    if let Some(o) = out.as_object_mut() {
+        o.insert("report_path".into(), json!(report_path.display().to_string()));
+        o.insert("output_dir".into(), json!(out_dir.display().to_string()));
+        o.insert("candidate_geometry_path".into(), json!(rep.candidate_geometry_path));
+        o.insert("renders_candidate".into(), json!(rep.renders_candidate));
+        o.insert("image_diff_totals".into(), json!(rep.image_diff_totals));
+        o.insert("mesh_diff".into(), json!(rep.mesh_diff));
+        o.insert("camera_alignments".into(), json!(rep.camera_alignments));
+        o.insert("geometry_detection".into(), json!(rep.geometry_detection));
+        o.insert("visual_review".into(), json!(rep.visual_review));
+        o.insert("action_results".into(), json!(rep.action_results.iter().map(|a| json!({
+            "action": a.action, "retained": a.retained, "frames": a.frames,
+            "baseline": {"intersecting_triangles_peak": a.baseline.intersecting_triangles_peak, "persistent_frames_max": a.baseline.persistent_frames_max, "max_penetration_depth": a.baseline.max_penetration_depth, "affected_vertices_peak": a.baseline.affected_vertices_peak},
+            "candidate": {"intersecting_triangles_peak": a.candidate.intersecting_triangles_peak, "persistent_frames_max": a.candidate.persistent_frames_max, "max_penetration_depth": a.candidate.max_penetration_depth, "affected_vertices_peak": a.candidate.affected_vertices_peak, "worst_frame_path": a.candidate.worst_frame_path},
+            "delta": a.delta,
+        })).collect::<Vec<_>>()));
+        o.insert("rollback_revision".into(), json!(rep.rollback_revision));
+    }
+    Ok(out)
 }
 
 fn store_summary(store: &RevisionStore) -> Value {

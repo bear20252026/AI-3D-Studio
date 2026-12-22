@@ -1,5 +1,5 @@
 
-# AI-3D-Studio · M1–M3 Cargo workspace
+# AI-3D-Studio · M1–M4 Cargo workspace
 #
 # 成员包：
 #   - crates/studio-protocol  会话协议 v1 的类型、Serde 序列化、校验与错误码
@@ -10,6 +10,7 @@
 #   - crates/studio-revisions M3 revision fork / candidate / commit / rollback 与冲突检查
 #   - crates/studio-script    M3 独立进程脚本执行与权限 / 资源限制
 #   - crates/studio-commands  M3 统一命令注册表（CLI / MCP / Python SDK 共用）与 studio-mcp
+#   - crates/studio-validation M4 反馈循环：相机对齐 / 软件渲染 / 碰撞检测 / diff / 视觉评审
 
 [workspace]
 resolver = "2"
@@ -22,6 +23,7 @@ members = [
     "crates/studio-revisions",
     "crates/studio-script",
     "crates/studio-commands",
+    "crates/studio-validation",
 ]
 
 [workspace.package]

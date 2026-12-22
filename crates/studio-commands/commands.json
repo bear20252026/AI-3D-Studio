@@ -608,6 +608,149 @@
           }
         }
       }
+    },
+    {
+      "name": "feedback.round",
+      "description": "M4 反馈循环：加载最新候选几何→机位对齐→多视角无头渲染→PNG/网格对比→原动作+保留动作碰撞复测→视觉评审（未配置为 not_executed+reason）→接受或回退候选。",
+      "transport": "local",
+      "requires_session": false,
+      "mutating": true,
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "revisions_path": {
+            "type": "string"
+          },
+          "candidate_id": {
+            "type": "string"
+          },
+          "output_dir": {
+            "type": "string"
+          },
+          "round": {
+            "type": "integer"
+          },
+          "width": {
+            "type": "integer"
+          },
+          "height": {
+            "type": "integer"
+          },
+          "pairs": {
+            "type": "array",
+            "items": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          "actions": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string"
+                },
+                "frames": {
+                  "type": "integer"
+                },
+                "moving_object": {
+                  "type": "string"
+                },
+                "total_offset": {
+                  "type": "array",
+                  "items": {
+                    "type": "number"
+                  }
+                },
+                "retained": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "name"
+              ]
+            }
+          },
+          "max_intersecting_triangles": {
+            "type": "integer"
+          },
+          "max_persistent_frames": {
+            "type": "integer"
+          },
+          "max_penetration_depth": {
+            "type": "number"
+          },
+          "retained_must_not_regress": {
+            "type": "boolean"
+          },
+          "require_visual_review": {
+            "type": "boolean"
+          },
+          "visual_prompt": {
+            "type": "string"
+          },
+          "visual_issues": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "store": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "output_dir"
+        ]
+      }
+    },
+    {
+      "name": "feedback.render",
+      "description": "M4 多视角无头软件渲染 + 原画机位对齐检查：把几何文档渲染为正/背/侧视图 PNG 并返回对齐结果。",
+      "transport": "local",
+      "requires_session": false,
+      "mutating": false,
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "geometry_path": {
+            "type": "string"
+          },
+          "output_dir": {
+            "type": "string"
+          },
+          "width": {
+            "type": "integer"
+          },
+          "height": {
+            "type": "integer"
+          },
+          "camera_tolerance": {
+            "type": "number"
+          },
+          "art_reference": {
+            "type": "object"
+          }
+        },
+        "required": [
+          "geometry_path",
+          "output_dir"
+        ]
+      }
+    },
+    {
+      "name": "visual.status",
+      "description": "M4 视觉评审接口状态：返回 status=executed|not_executed 与 reason（不调用外部服务）。",
+      "transport": "local",
+      "requires_session": false,
+      "mutating": false,
+      "input_schema": {
+        "type": "object",
+        "properties": {}
+      }
     }
   ]
 }
