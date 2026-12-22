@@ -1,0 +1,16 @@
+# Blender extension manifest (Blender 4.2+).
+# Legacy add-on installs on Blender 4.0–4.1 read `bl_info` from
+# `studio_addon/__init__.py` instead.
+
+schema_version = "1.0.0"
+id = "ai3d_studio_bridge"
+name = "AI-3D Studio Bridge"
+version = "0.1.0"
+tagline = "Send selected objects to and pull host results from the local AI-3D-Studio daemon."
+maintainer = "AI-3D-Studio contributors"
+type = "addon"
+blender_version_min = "4.0.0"
+license = ["SPDX:GPL-3.0-or-later"]
+# The add-on talks only to the local daemon over its public IPC protocol;
+# it does not bundle or link any Rust crate.
+website = "https://github.com/bear20252026/AI-3D-Studio"

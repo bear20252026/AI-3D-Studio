@@ -1,0 +1,33 @@
+AI-3D-Studio Blender Add-on
+Copyright (c) 2026 AI-3D-Studio contributors
+
+This add-on is licensed under the GNU General Public License v3.0 or later
+(SPDX-License-Identifier: GPL-3.0-or-later).
+
+The full license text is published by the Free Software Foundation:
+  - GNU GPL v3.0:  https://www.gnu.org/licenses/gpl-3.0.html
+  - License list:  https://spdx.org/licenses/GPL-3.0-or-later.html
+
+You may redistribute and/or modify this add-on under the terms of the GNU
+General Public License as published by the Free Software Foundation, either
+version 3 of the License, or (at your option) any later version.
+
+This add-on is distributed in the hope that it will be useful, but WITHOUT ANY
+WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A
+PARTICULAR PURPOSE. See the GNU General Public License for more details.
+
+## License boundary
+
+This directory (`integrations/blender-addon/`) is a **standalone GPL
+component** of the AI-3D-Studio project:
+
+* It contains only Python Blender integration code and its tests.
+* It does **not** bundle, vendor, statically link, or otherwise redistribute
+  any Rust crate from `crates/`, `sdk/`, `experiments/`, or the `vendor/`
+  submodules.
+* It communicates with the local `studiod` host solely over the public
+  protocol v1 NDJSON IPC channel (Unix domain socket / Windows named pipe).
+* The Rust core of the project is distributed under its own license (see the
+  root `Cargo.toml` workspace `license` field). Aggregation of a GPL add-on
+  with the independent Rust core in the same product does not by itself
+  create a derivative work of the Rust core.

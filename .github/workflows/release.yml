@@ -1,0 +1,142 @@
+# Release workflow: cross-platform binaries + assets, add-on zip, GitHub Release.
+#
+# This workflow is intentionally separate from `ci.yml` (which the CI
+# workstream owns). It builds release artifacts on tag `v*` or on manual
+# dispatch, and publishes a GitHub Release when triggered by a tag (or when
+# "Create release" is checked on dispatch).
+#
+# Scope notes (Phase 4):
+#   * Cargo packages built: studio-cli (`studio`), studio-host (`studio-host`,
+#     planned daemon name `studiod` after the Phase 0/4 refactor),
+#     studio-viewer (`studio-viewer`). The packaging scripts accept either
+#     host binary name.
+#   * ThreadFit dynamic library and studio HDRI assets are bundled only when
+#     present in the checkout; their build/tracking belongs to other
+#     workstreams. `examples/ac03/sample/` is never packaged.
+#   * The Blender add-on zip is published as a separate GPL-licensed asset.
+#   * This workflow has not yet been executed on GitHub Actions; script
+#     paths and binary names are written against the current Cargo.toml layout
+#     and are expected to be adjusted as Phase 0–3 land.
+
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      create_release:
+        type: boolean
+        default: false
+        description: "Create a GitHub Release from the produced artifacts"
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            platform: linux
+            artifact: studio-linux-x64
+          - os: windows-latest
+            platform: windows
+            artifact: studio-windows-x64
+          - os: macos-latest
+            platform: macos
+            artifact: studio-macos-arm64
+    runs-on: ${{ matrix.os }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Snapshot integrity check
+        run: python3 scripts/verify.py
+
+      - name: Build release binaries
+        run: cargo build --release -p studio-cli -p studio-host -p studio-viewer
+
+      - name: Package Linux / macOS archive
+        if: matrix.platform != 'windows'
+        shell: bash
+        run: |
+          VERSION="${GITHUB_REF_NAME#v}"
+          [ -z "$VERSION" ] && VERSION="0.1.0"
+          bash scripts/package_release.sh "${{ matrix.platform }}" "$VERSION" dist
+
+      - name: Package Windows portable archive
+        if: matrix.platform == 'windows'
+        shell: pwsh
+        run: |
+          $Version = if ($env:GITHUB_REF_NAME -match '^v(.*)$') { $Matches[1] } else { "0.1.0" }
+          pwsh scripts/package_release.ps1 -Version $Version -DistDir dist
+
+      - name: Upload release artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.artifact }}
+          path: |
+            dist/*.tar.gz
+            dist/*.dmg
+            dist/*.zip
+          retention-days: 14
+
+  blender-addon:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Blender add-on unit tests
+        run: python3 -m unittest discover -s integrations/blender-addon/tests -v
+
+      - name: Build add-on distributable zip
+        run: python3 integrations/blender-addon/scripts/build_addon.py
+
+      - name: Upload add-on artifact (GPL)
+        uses: actions/upload-artifact@v4
+        with:
+          name: blender-addon
+          path: integrations/blender-addon/dist/*.zip
+          retention-days: 14
+
+  publish-release:
+    needs: [build, blender-addon]
+    if: startsWith(github.ref, 'refs/tags/v') || (github.event_name == 'workflow_dispatch' && inputs.create_release)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download all artifacts
+        uses: actions/download-artifact@v4
+        with:
+          path: release-artifacts
+
+      - name: Stage assets
+        run: |
+          mkdir -p assets
+          find release-artifacts -type f \
+            \( -name "*.tar.gz" -o -name "*.dmg" -o -name "*.zip" \) -exec cp {} assets/ \;
+          ls -la assets/
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: assets/*
+          generate_release_notes: true
+          fail_on_unmatched_files: false
