@@ -11,7 +11,7 @@ use serde::{Deserialize, Serialize};
 use serde_json::json;
 
 use studio_geometry::{Bone, GeometryDocument, GeometryObject, Material, Skin};
-use studio_validation::{evaluate_sequence, mesh::{translate_object, translate_object_in_place}, FrameScene, SequenceCollisionReport};
+use studio_validation::{evaluate_sequence, mesh::translate_object_in_place, FrameScene, SequenceCollisionReport};
 
 pub const FINGERS: [&str; 5] = ["thumb", "index", "middle", "ring", "pinky"];
 pub const HANDS: [&str; 2] = ["l", "r"];
@@ -597,6 +597,7 @@ pub fn report_json_summary(report: &CharacterStressReport) -> serde_json::Value 
 #[cfg(test)]
 mod tests {
     use super::*;
+    use studio_validation::mesh::translate_object;
 
     fn tmp(name: &str) -> std::path::PathBuf {
         std::env::temp_dir().join(format!("studio-char-{name}-{}-{}", std::process::id(), std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap().as_nanos()))

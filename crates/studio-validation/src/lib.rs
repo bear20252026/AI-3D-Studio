@@ -29,5 +29,5 @@ pub use mesh::{
 };
 pub use visual::{
     VisualIssue, VisualReviewReport, VisualReviewStatus, VisualReviewer, UnconfiguredVisualReviewer,
-    StaticVisualReviewer,
+    StaticVisualReviewer, HttpVisualReviewer, visual_endpoint_configured, visual_reviewer_from_env,
 };

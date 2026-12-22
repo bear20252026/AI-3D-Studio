@@ -66,3 +66,54 @@ fn mcp_stdio_lists_tools_and_calls_local_command() {
     assert_eq!(lines[4]["error"]["code"], -32601);
     let _ = std::fs::remove_dir_all(root);
 }
+
+#[cfg(unix)]
+#[test]
+fn mcp_tools_call_forwards_host_command_over_unix_socket_end_to_end() {
+    use std::os::unix::net::UnixListener;
+    let root = std::env::temp_dir().join(format!("studio-mcp-host-{}-{}", std::process::id(), SystemTime::now().duration_since(UNIX_EPOCH).unwrap().as_nanos()));
+    std::fs::create_dir_all(&root).unwrap();
+    let sock = root.join("host.sock");
+    let listener = UnixListener::bind(&sock).unwrap();
+    let seen = std::sync::Arc::new(std::sync::Mutex::new(Vec::<Value>::new()));
+    let seen_srv = seen.clone();
+    let server = std::thread::spawn(move || {
+        let (mut stream, _) = listener.accept().unwrap();
+        let mut reader = BufReader::new(stream.try_clone().unwrap());
+        let mut line = String::new();
+        reader.read_line(&mut line).unwrap();
+        let req: Value = serde_json::from_str(line.trim()).unwrap();
+        seen_srv.lock().unwrap().push(req.clone());
+        let resp = json!({"protocol_version": 1, "request_id": req["request_id"], "ok": true,
+            "result": {"server_version": "mock-host-0.1", "protocol_version": 1}});
+        stream.write_all(format!("{resp}\n").as_bytes()).unwrap();
+    });
+    let mut child = Command::new(env!("CARGO_BIN_EXE_studio-mcp"))
+        .args(["--root", root.to_str().unwrap(), "--endpoint", sock.to_str().unwrap()])
+        .stdin(Stdio::piped()).stdout(Stdio::piped()).stderr(Stdio::piped()).spawn().unwrap();
+    {
+        let stdin = child.stdin.as_mut().unwrap();
+        writeln!(stdin, "{}", json!({"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2024-11-05","capabilities":{},"clientInfo":{"name":"test","version":"1"}}})).unwrap();
+        writeln!(stdin, "{}", json!({"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"hello","arguments":{"session_id":"s-mcp","client_protocol_version":1}}})).unwrap();
+    }
+    let mut reader = BufReader::new(child.stdout.take().unwrap());
+    let mut lines = Vec::new();
+    for _ in 0..2 {
+        let mut line = String::new();
+        reader.read_line(&mut line).unwrap();
+        lines.push(serde_json::from_str::<Value>(line.trim()).unwrap());
+    }
+    drop(child.stdin.take());
+    let _ = child.wait();
+    assert_eq!(lines[1]["result"]["isError"], false, "{:?}", lines[1]);
+    assert_eq!(lines[1]["result"]["structuredContent"]["server_version"], "mock-host-0.1");
+    server.join().unwrap();
+    let reqs = seen.lock().unwrap();
+    assert_eq!(reqs.len(), 1);
+    assert_eq!(reqs[0]["protocol_version"], 1);
+    assert_eq!(reqs[0]["method"], "hello");
+    assert_eq!(reqs[0]["session_id"], "s-mcp");
+    assert_eq!(reqs[0]["params"]["client_protocol_version"], 1);
+    let _ = std::fs::remove_dir_all(root);
+}
+

@@ -12,7 +12,7 @@ use studio_revisions::{CandidateStatus, RevisionManager, RevisionState};
 use crate::camera::{align_camera, canonical_views, render_document_png, CameraAlignment, CameraSpec, RenderOutput};
 use crate::diff::{collision_delta, diff_images, diff_mesh, CollisionDelta, ImageDiff, MeshDiff};
 use crate::mesh::{evaluate_sequence, translate_object, FrameScene, SequenceCollisionReport};
-use crate::visual::{UnconfiguredVisualReviewer, VisualIssue, VisualReviewReport, VisualReviewRequest, VisualReviewStatus, VisualReviewer};
+use crate::visual::{visual_reviewer_from_env, VisualIssue, VisualReviewReport, VisualReviewRequest, VisualReviewStatus, VisualReviewer};
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct ActionSpec {
@@ -368,7 +368,7 @@ pub fn evaluate_feedback_round(
     };
     let visual_review = match reviewer {
         Some(r) => r.review(&request),
-        None => UnconfiguredVisualReviewer::from_env().review(&request),
+        None => visual_reviewer_from_env().review(&request),
     };
     let visual_pass: Option<bool> = if visual_review.status == VisualReviewStatus::Executed {
         let blocking = visual_review.issues.iter().any(|i| matches!(i.severity.to_ascii_lowercase().as_str(), "high" | "critical" | "blocking"));

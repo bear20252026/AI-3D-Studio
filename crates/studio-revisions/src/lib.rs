@@ -19,7 +19,7 @@ use std::collections::BTreeMap;
 use std::fs::OpenOptions;
 use std::io::Write;
 use std::path::{Path, PathBuf};
-use std::time::{Duration, SystemTime, UNIX_EPOCH};
+use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
@@ -552,25 +552,29 @@ impl RevisionManager {
     fn acquire_lock(&self) -> Result<LockGuard, RevisionError> {
         if let Some(parent) = self.path.parent() { std::fs::create_dir_all(parent).map_err(|e| RevisionError::new("io", format!("创建目录失败: {e}"), json!({})))?; }
         let lp = self.lock_path();
-        match OpenOptions::new().write(true).create_new(true).open(&lp) {
-            Ok(mut f) => {
-                let _ = write!(f, "pid={}\nat_ms={}", std::process::id(), now_unix_ms());
-                Ok(LockGuard { path: lp })
-            }
-            Err(e) if e.kind() == std::io::ErrorKind::AlreadyExists => {
-                // 陈旧锁回收：超过 60 秒视为崩溃残留（正常临界区为毫秒级）。
-                let stale = std::fs::metadata(&lp).ok().and_then(|m| m.modified().ok())
-                    .and_then(|t| t.elapsed().ok()).map(|d| d > Duration::from_secs(60)).unwrap_or(false);
-                if stale {
-                    let _ = std::fs::remove_file(&lp);
-                    if let Ok(mut f) = OpenOptions::new().write(true).create_new(true).open(&lp) {
-                        let _ = write!(f, "pid={}\nat_ms={}", std::process::id(), now_unix_ms());
-                        return Ok(LockGuard { path: lp });
-                    }
+        let deadline = Instant::now() + Duration::from_secs(5);
+        loop {
+            match OpenOptions::new().write(true).create_new(true).open(&lp) {
+                Ok(mut f) => {
+                    let _ = write!(f, "pid={}\nat_ms={}", std::process::id(), now_unix_ms());
+                    let _ = f.sync_all();
+                    return Ok(LockGuard { path: lp });
                 }
-                Err(RevisionError::busy("revision store is busy: 另一写入者正在修改（单写端）"))
+                Err(e) if e.kind() == std::io::ErrorKind::AlreadyExists => {
+                    // 陈旧锁回收：超过 60 秒视为崩溃残留（正常临界区为毫秒级）。
+                    let stale = std::fs::metadata(&lp).ok().and_then(|m| m.modified().ok())
+                        .and_then(|t| t.elapsed().ok()).map(|d| d > Duration::from_secs(60)).unwrap_or(false);
+                    if stale {
+                        let _ = std::fs::remove_file(&lp);
+                        continue;
+                    }
+                    if Instant::now() >= deadline {
+                        return Err(RevisionError::busy("revision store is busy: 另一写入者正在修改（单写端）"));
+                    }
+                    std::thread::sleep(Duration::from_millis(10));
+                }
+                Err(e) => return Err(RevisionError::new("io", format!("获取写锁失败: {e}"), json!({}))),
             }
-            Err(e) => Err(RevisionError::new("io", format!("获取写锁失败: {e}"), json!({}))),
         }
     }
 
@@ -585,10 +589,19 @@ impl RevisionManager {
     }
 
     fn save(&self, store: &RevisionStore) -> Result<(), RevisionError> {
-        let tmp = self.path.with_extension(format!("tmp-{}", std::process::id()));
+        let tmp = self.path.with_extension(format!("tmp-{}-{}", std::process::id(), now_unix_ms()));
         let bytes = serde_json::to_vec(store).map_err(|e| RevisionError::new("internal", format!("序列化失败: {e}"), json!({})))?;
-        std::fs::write(&tmp, bytes).map_err(|e| RevisionError::new("io", format!("写临时文件失败: {e}"), json!({})))?;
+        let mut f = OpenOptions::new().write(true).create(true).truncate(true).open(&tmp)
+            .map_err(|e| RevisionError::new("io", format!("写临时文件失败: {e}"), json!({})))?;
+        f.write_all(&bytes).map_err(|e| RevisionError::new("io", format!("写临时文件失败: {e}"), json!({})))?;
+        f.sync_all().map_err(|e| RevisionError::new("io", format!("fsync 临时文件失败: {e}"), json!({})))?;
+        drop(f);
         std::fs::rename(&tmp, &self.path).map_err(|e| RevisionError::new("io", format!("原子替换 revision 文件失败: {e}"), json!({})))?;
+        #[cfg(unix)]
+        if let Some(parent) = self.path.parent().filter(|p| !p.as_os_str().is_empty()) {
+            let dir = if parent.as_os_str().is_empty() { Path::new(".") } else { parent };
+            if let Ok(df) = std::fs::File::open(dir) { let _ = df.sync_all(); }
+        }
         Ok(())
     }
 
@@ -770,4 +783,64 @@ mod tests {
         let _ = base_hash;
         let _ = std::fs::remove_dir_all(dir);
     }
+
+    #[test]
+    fn concurrent_multi_writer_serializes_without_lost_updates() {
+        use std::sync::{Arc, Barrier};
+        let (mgr, dir) = tmp_mgr("concurrent");
+        let mgr = Arc::new(mgr);
+        let barrier = Arc::new(Barrier::new(4));
+        let mut handles = Vec::new();
+        for i in 0..4 {
+            let m = mgr.clone();
+            let b = barrier.clone();
+            handles.push(std::thread::spawn(move || {
+                b.wait();
+                m.fork(&format!("cand-{i}"), None, "worker").unwrap();
+                m.edit_object(&format!("cand-{i}"), &format!("obj:concurrent:{i}"), json!({"i": i}), None, vec![]).unwrap();
+                m.commit(&format!("cand-{i}")).unwrap().revision.id
+            }));
+        }
+        let ids: Vec<String> = handles.into_iter().map(|h| h.join().unwrap()).collect();
+        let store = mgr.load_store().unwrap();
+        for i in 0..4 {
+            assert!(store.revisions.values().any(|r| r.state.objects.contains_key(&format!("obj:concurrent:{i}"))), "丢失对象 {i}");
+        }
+        assert_eq!(store.write_log.iter().filter(|w| w.action == "commit").count(), 4, "应产生 4 次提交");
+        let uniq: std::collections::BTreeSet<_> = ids.iter().collect();
+        assert_eq!(uniq.len(), 4);
+        let _ = std::fs::remove_dir_all(dir);
+    }
+
+    #[test]
+    fn corrupt_store_stray_temp_and_stale_lock_recovery() {
+        // 1) 截断/损坏的 store 必须明确报 store_corrupt，不静默当空库
+        let dir = std::env::temp_dir().join(format!("studio-rev-corrupt-{}-{}", std::process::id(), now_unix_ms()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let mgr = RevisionManager::new(dir.join("revisions.json"));
+        std::fs::write(dir.join("revisions.json"), b"{\"schema_version\":1,").unwrap();
+        let err = mgr.load_store().unwrap_err();
+        assert_eq!(err.code, "store_corrupt");
+
+        // 2) 遗留的损坏临时文件不影响后续原子保存/读取
+        let (mgr2, dir2) = tmp_mgr("straytmp");
+        std::fs::write(dir2.join("revisions.json.tmp-999999-1"), b"not-json").unwrap();
+        mgr2.fork("cand-temp", None, "test").unwrap();
+        mgr2.edit_object("cand-temp", "obj:temp", json!({"ok": true}), None, vec![]).unwrap();
+        let c = mgr2.commit("cand-temp").unwrap();
+        assert_eq!(c.revision.id, "rev-1");
+        assert!(mgr2.status(Some("rev-1")).unwrap().state.objects.contains_key("obj:temp"));
+
+        // 3) 超过 60 秒的旧锁应被回收并继续写入
+        let lp = mgr2.lock_path();
+        let lf = OpenOptions::new().write(true).create(true).truncate(true).open(&lp).unwrap();
+        lf.set_modified(SystemTime::now() - Duration::from_secs(120)).unwrap();
+        drop(lf);
+        mgr2.fork("cand-after-stale-lock", None, "test").unwrap();
+        assert!(!lp.exists(), "临界区结束应清理锁文件");
+        assert!(mgr2.load_store().unwrap().candidates.contains_key("cand-after-stale-lock"));
+        let _ = std::fs::remove_dir_all(dir);
+        let _ = std::fs::remove_dir_all(dir2);
+    }
+
 }

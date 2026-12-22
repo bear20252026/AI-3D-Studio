@@ -3,7 +3,7 @@
 //! 所有时间单位均为毫秒/操作（ms/op），记录中位数 / P95 / 均值。
 
 use std::collections::BTreeMap;
-use std::path::{Path, PathBuf};
+use std::path::PathBuf;
 use std::process::Command;
 use std::time::Instant;
 
@@ -29,6 +29,10 @@ struct Stats {
     max_ms: f64,
     #[serde(skip_serializing_if = "Option::is_none")]
     note: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    runs: Option<usize>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    run_medians_ms: Option<Vec<f64>>,
 }
 
 fn summarize(name: &str, unit: &'static str, samples_ms: &mut [f64], note: Option<String>) -> Stats {
@@ -41,6 +45,7 @@ fn summarize(name: &str, unit: &'static str, samples_ms: &mut [f64], note: Optio
         name: name.to_string(), unit, iterations: n, value: median_ms,
         median_ms: round6(median_ms), p95_ms: round6(samples_ms[p95_idx]), mean_ms: round6(mean_ms),
         min_ms: round6(samples_ms[0]), max_ms: round6(samples_ms[n - 1]), note,
+        runs: None, run_medians_ms: None,
     }
 }
 
@@ -477,17 +482,14 @@ print(f"{(t1-t0)*1000:.6f} {(t2-t0)*1000:.6f}")
         }
     }
     if import_samples.is_empty() { return None; }
-    let mut a = summarize("python_sdk.import_time", "ms/op", &mut import_samples, Some("python3 子进程内 sys.path 注入后 import ai3d_studio".into()));
+    let a = summarize("python_sdk.import_time", "ms/op", &mut import_samples, Some("python3 子进程内 sys.path 注入后 import ai3d_studio".into()));
     let mut b = summarize("python_sdk.registry_and_validate", "ms/op", &mut registry_samples, Some("commands.registry() JSON 读取 + validate_arguments ×100 均值".into()));
     // 返回两个：把 import 存 note 里不优雅；这里返回合并为 import 的，同时通过 panic-free 方式忽略第二
     b.note = Some(format!("registry+validate 均值；import={}ms", a.value));
     Some(b)
 }
 
-fn main() {
-    let args: Vec<String> = std::env::args().collect();
-    let quick = args.iter().any(|a| a == "--quick");
-    let out_path = args.iter().position(|a| a == "--out").and_then(|i| args.get(i + 1)).cloned();
+fn run_all(quick: bool) -> Vec<Stats> {
     let mut results: Vec<Stats> = Vec::new();
     results.push(bench_protocol(quick));
     results.push(bench_protocol_response(quick));
@@ -500,10 +502,47 @@ fn main() {
     results.extend(bench_characters(quick));
     results.extend(bench_creators(quick));
     if let Some(s) = bench_python_sdk(quick) { results.push(s); }
+    results
+}
+
+fn aggregate_runs(runs: &[Vec<Stats>]) -> Vec<Stats> {
+    let first = &runs[0];
+    let repeat = runs.len();
+    let mut out = Vec::with_capacity(first.len());
+    for sample in first {
+        let mut values: Vec<f64> = runs.iter().filter_map(|r| r.iter().find(|x| x.name == sample.name)).map(|x| x.median_ms).collect();
+        let total_iters: usize = runs.iter().filter_map(|r| r.iter().find(|x| x.name == sample.name)).map(|x| x.iterations).sum();
+        let mut agg = summarize(&sample.name, sample.unit, &mut values, None);
+        agg.iterations = total_iters;
+        agg.note = Some(format!("repeat={repeat}：对 {repeat} 次完整运行的中位数取 median；P95 为各次运行中位数的 P95（样本量小，仅作稳定性参考）"));
+        agg.runs = Some(repeat);
+        agg.run_medians_ms = Some(runs.iter().filter_map(|r| r.iter().find(|x| x.name == sample.name)).map(|x| x.median_ms).collect());
+        out.push(agg);
+    }
+    out
+}
+
+fn main() {
+    let args: Vec<String> = std::env::args().collect();
+    if args.iter().any(|a| a == "--help" || a == "-h") {
+        println!("用法: studio-bench [--out results.json] [--quick] [--repeat N]");
+        println!("  --quick      降低采样迭代数（冒烟/CI）");
+        println!("  --repeat N   顺序执行 N 次完整基准（默认 1），按每个基准的各次中位数再取 median/P95，降低单次小值噪声误判");
+        println!("  --out PATH   写出 JSON；默认 schema 与历史一致，--repeat>1 时额外写 runs/run_medians_ms 字段");
+        return;
+    }
+    let quick = args.iter().any(|a| a == "--quick");
+    let out_path = args.iter().position(|a| a == "--out").and_then(|i| args.get(i + 1)).cloned();
+    let repeat = args.iter().position(|a| a == "--repeat")
+        .and_then(|i| args.get(i + 1)).and_then(|v| v.parse::<usize>().ok()).unwrap_or(1).clamp(1, 50);
+    let mut all_runs: Vec<Vec<Stats>> = Vec::with_capacity(repeat);
+    for _ in 0..repeat { all_runs.push(run_all(quick)); }
+    let results = if repeat == 1 { all_runs.remove(0) } else { aggregate_runs(&all_runs) };
     let mut map = BTreeMap::new();
     for r in &results { map.insert(r.name.clone(), r.clone()); }
     let doc = json!({
-        "schema_version": 1, "quick": quick,
+        "schema_version": 1, "quick": quick, "repeat": repeat,
+        "aggregation": if repeat > 1 { Some("median_of_run_medians") } else { None },
         "cargo_profile": if cfg!(debug_assertions) { "debug" } else { "release" },
         "host": std::env::var("HOSTNAME").ok(),
         "timestamp_utc": std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap().as_secs(),

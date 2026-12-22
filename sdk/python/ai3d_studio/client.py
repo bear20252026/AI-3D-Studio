@@ -1,9 +1,11 @@
-"""Minimal protocol v1 client for AI-3D-Studio host (Unix domain socket)."""
+"""Minimal protocol v1 client for AI-3D-Studio host (Unix domain socket / Windows named pipe)."""
 
 from __future__ import annotations
 
+import builtins
 import json
 import os
+import re
 import socket
 import subprocess
 import time
@@ -22,20 +24,45 @@ class StudioError(RuntimeError):
         self.details = details or {}
 
 
+def is_named_pipe(endpoint: str) -> bool:
+    """与 Rust studio-transport / CLI 一致：Windows named pipe 前缀视为命名管道。"""
+    s = (endpoint or "").strip()
+    return s.startswith("\\\\.\\pipe\\") or s.startswith("\\\\?\\pipe\\")
+
+
+def sanitize_pipe_component(name: str) -> str:
+    mapped = re.sub(r"[^A-Za-z0-9]", "-", name or "").lower()
+    return mapped if mapped.strip("-") else "user"
+
+
+def named_pipe_name(user: str, instance: str = "default") -> str:
+    inst = re.sub(r"[^A-Za-z0-9_-]", "", instance or "") or "default"
+    return r"\\.\pipe\ai3d-studio-%s-%s" % (sanitize_pipe_component(user), inst)
+
+
+def default_endpoint(instance: str = "default") -> str:
+    if os.name == "nt":
+        return named_pipe_name(os.environ.get("USERNAME", "user"), instance)
+    if os.environ.get("STUDIO_RUNTIME_DIR"):
+        runtime = os.environ["STUDIO_RUNTIME_DIR"]
+    elif os.environ.get("XDG_RUNTIME_DIR"):
+        runtime = os.path.join(os.environ["XDG_RUNTIME_DIR"], "ai3d-studio")
+    else:
+        runtime = f"/tmp/ai3d-studio-{os.getuid()}"
+    return os.path.join(runtime, f"{instance}.sock")
+
+
 class StudioClient:
     """Synchronous NDJSON protocol v1 client.
 
-    Each call opens a fresh Unix socket connection (except callers may hold one
-    connection explicitly with ``connect``). Windows named pipes are handled by
-    the Rust CLI today; this SDK targets Linux/macOS automation.
+    Each call opens a fresh connection. Linux/macOS uses Unix domain socket;
+    Windows named-pipe endpoint uses the Win32 named-pipe path
+    named-pipe filesystem path. Timeout is enforced by socket on Unix; named
+    pipe reads use the OS pipe handle (Windows runtime verification pending).
     """
 
     def __init__(self, endpoint: Optional[str] = None, timeout: float = 10.0):
-        self.endpoint = endpoint or os.environ.get("STUDIO_ENDPOINT")
-        if not self.endpoint:
-            runtime = os.environ.get("XDG_RUNTIME_DIR") or f"/tmp/ai3d-studio-{os.getuid()}"
-            instance = os.environ.get("STUDIO_INSTANCE", "default")
-            self.endpoint = os.path.join(runtime, "ai3d-studio", f"{instance}.sock")
+        self.endpoint = endpoint or os.environ.get("STUDIO_ENDPOINT") or default_endpoint(os.environ.get("STUDIO_INSTANCE", "default"))
         self.timeout = timeout
 
     @staticmethod
@@ -53,6 +80,21 @@ class StudioClient:
         if session_id is not None:
             env["session_id"] = session_id
         return env
+
+    def _decode_response(self, buf: bytes) -> Dict[str, Any]:
+        line = buf.split(b"\n", 1)[0].strip()
+        if not line:
+            raise StudioError("daemon_unavailable", "empty response from host")
+        try:
+            resp = json.loads(line.decode("utf-8"))
+        except (ValueError, UnicodeDecodeError) as exc:
+            raise StudioError("malformed_response", f"host response is not valid JSON: {exc}") from exc
+        if resp.get("protocol_version") != PROTOCOL_VERSION:
+            raise StudioError("protocol_version_mismatch", f"unsupported protocol {resp.get('protocol_version')}")
+        if not resp.get("ok"):
+            err = resp.get("error") or {}
+            raise StudioError(err.get("code", "internal"), err.get("message", "host error"), err.get("details"))
+        return resp.get("result")
 
     def _unix_request(self, envelope: Dict[str, Any]) -> Dict[str, Any]:
         if not self.endpoint:
@@ -72,20 +114,32 @@ class StudioClient:
                     buf += chunk
         except OSError as exc:
             raise StudioError("daemon_unavailable", f"cannot connect {self.endpoint}: {exc}") from exc
-        line = buf.split(b"\n", 1)[0].strip()
-        if not line:
-            raise StudioError("daemon_unavailable", "empty response from host")
-        resp = json.loads(line.decode("utf-8"))
-        if resp.get("protocol_version") != PROTOCOL_VERSION:
-            raise StudioError("protocol_version_mismatch", f"unsupported protocol {resp.get('protocol_version')}")
-        if not resp.get("ok"):
-            err = resp.get("error") or {}
-            raise StudioError(err.get("code", "internal"), err.get("message", "host error"), err.get("details"))
-        return resp.get("result")
+        return self._decode_response(buf)
+
+    def _pipe_request(self, envelope: Dict[str, Any]) -> Dict[str, Any]:
+        if not self.endpoint:
+            raise StudioError("daemon_unavailable", "no endpoint configured")
+        try:
+            with builtins.open(self.endpoint, "r+b", buffering=0) as pipe:
+                pipe.write((json.dumps(envelope, ensure_ascii=False) + "\n").encode("utf-8"))
+                buf = b""
+                while b"\n" not in buf:
+                    chunk = pipe.read(65536)
+                    if not chunk:
+                        break
+                    buf += chunk
+        except OSError as exc:
+            raise StudioError("daemon_unavailable", f"cannot connect named pipe {self.endpoint}: {exc}") from exc
+        return self._decode_response(buf)
+
+    def _request_envelope(self, envelope: Dict[str, Any]) -> Dict[str, Any]:
+        if is_named_pipe(self.endpoint or ""):
+            return self._pipe_request(envelope)
+        return self._unix_request(envelope)
 
     def request(self, method: str, params: Optional[Dict[str, Any]] = None,
                 session_id: Optional[str] = None, request_id: Optional[str] = None) -> Any:
-        return self._unix_request(self.build_envelope(method, params, session_id, request_id))
+        return self._request_envelope(self.build_envelope(method, params, session_id, request_id))
 
     def hello(self) -> Any:
         return self.request("hello", {"client_protocol_version": PROTOCOL_VERSION,

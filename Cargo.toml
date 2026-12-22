@@ -30,6 +30,8 @@ members = [
     "crates/studio-characters",
     "crates/studio-creators",
     "crates/studio-bench",
+    "crates/studio-transport",
+    "crates/studio-project",
 ]
 
 [workspace.package]

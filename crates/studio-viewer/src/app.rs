@@ -574,6 +574,17 @@ impl ViewerApp {
                 if self.paused {
                     ui.colored_label(egui::Color32::YELLOW, "已暂停显示（后台仍在推进）");
                 }
+                ui.checkbox(&mut self.show_metrics_panel, "指标面板");
+                if self.show_metrics_panel {
+                    if let Some(st) = &stats { self.shown_skipped_last = st.skipped; }
+                    ui.label(format!(
+                        "指标：shown_skipped_last={} skipped={} out_of_order={} frame_events={}",
+                        self.shown_skipped_last,
+                        stats.as_ref().map(|s| s.skipped).unwrap_or(0),
+                        stats.as_ref().map(|s| s.out_of_order).unwrap_or(0),
+                        stats.as_ref().map(|s| s.frame_events).unwrap_or(0),
+                    ));
+                }
             });
             ui.horizontal(|ui| {
                 ui.label(format!("显示视角（偏好）：{}", self.view_pref.label()));

@@ -2,13 +2,23 @@ import json
 import subprocess
 import sys
 import tempfile
+import io
+import json
+import os
+import socket
+import subprocess
+import sys
+import tempfile
+import threading
+import time
 import unittest
 from pathlib import Path
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT / "sdk" / "python"))
 
-from ai3d_studio import COMMANDS, COMMANDS_PATH, StudioClient  # noqa: E402
+from ai3d_studio import COMMANDS, COMMANDS_PATH, StudioClient, default_endpoint, is_named_pipe, named_pipe_name  # noqa: E402
 from ai3d_studio.commands import command_names, local_commands, validate_arguments  # noqa: E402
 
 
@@ -78,6 +88,76 @@ class CommandDefinitionTests(unittest.TestCase):
             client = StudioClient(endpoint="/nonexistent")
             out = client.run_tool("geometry.list_objects", {"path": "character.geom.json"}, root=tmp, studio_bin=str(studio))
             self.assertTrue(any(o["id"] == "obj:weapon:sword" for o in out["objects"]))
+
+
+class TransportTests(unittest.TestCase):
+    def test_named_pipe_endpoint_naming(self):
+        self.assertTrue(is_named_pipe(r"\\.\pipe\ai3d-studio-user-default"))
+        self.assertTrue(is_named_pipe(r"\\?\pipe\x"))
+        self.assertFalse(is_named_pipe("/tmp/ai3d-studio-1000/default.sock"))
+        self.assertEqual(named_pipe_name("Alice_99", "default"), r"\\.\pipe\ai3d-studio-alice-99-default")
+        self.assertEqual(named_pipe_name(" 张 三 ", "default"), r"\\.\pipe\ai3d-studio-user-default")
+        with mock.patch.dict(os.environ, {"STUDIO_RUNTIME_DIR": "/tmp/studio-rt", "STUDIO_INSTANCE": "inst"}, clear=False):
+            if os.name != "nt":
+                self.assertEqual(default_endpoint("inst"), "/tmp/studio-rt/inst.sock")
+
+    def test_unix_socket_end_to_end_hello(self):
+        if not hasattr(socket, "AF_UNIX"):
+            self.skipTest("AF_UNIX unavailable")
+        with tempfile.TemporaryDirectory() as tmp:
+            sock_path = os.path.join(tmp, "host.sock")
+            server = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
+            server.bind(sock_path)
+            server.listen(1)
+            seen = {}
+
+            def run_server():
+                conn, _ = server.accept()
+                with conn:
+                    buf = b""
+                    while b"\n" not in buf:
+                        buf += conn.recv(65536)
+                    seen["req"] = json.loads(buf.split(b"\n", 1)[0])
+                    resp = {"protocol_version": 1, "request_id": seen["req"]["request_id"], "ok": True,
+                            "result": {"server_version": "mock-0.1", "protocol_version": 1}}
+                    conn.sendall((json.dumps(resp) + "\n").encode("utf-8"))
+
+            th = threading.Thread(target=run_server, daemon=True)
+            th.start()
+            try:
+                client = StudioClient(endpoint=sock_path, timeout=2)
+                out = client.hello()
+                self.assertEqual(out["server_version"], "mock-0.1")
+                self.assertEqual(seen["req"]["method"], "hello")
+                self.assertEqual(seen["req"]["protocol_version"], 1)
+            finally:
+                th.join(timeout=2)
+                server.close()
+
+    def test_windows_named_pipe_branch_uses_pipe_path(self):
+        endpoint = r"\\.\pipe\ai3d-studio-test-default"
+        seen = {}
+
+        class FakePipe:
+            def __init__(self):
+                self.read_buf = io.BytesIO((json.dumps({"protocol_version": 1, "ok": True, "result": {"ok": True, "via": "pipe"}}) + "\n").encode())
+            def __enter__(self): return self
+            def __exit__(self, *args): return False
+            def write(self, data):
+                seen["written"] = data
+                return len(data)
+            def read(self, n):
+                return self.read_buf.read(n)
+
+        fake = FakePipe()
+        with mock.patch("builtins.open", return_value=fake) as patched:
+            client = StudioClient(endpoint=endpoint, timeout=2)
+            out = client.status("sess-1")
+            self.assertEqual(out["via"], "pipe")
+            self.assertEqual(patched.call_args[0][0], endpoint)
+            req = json.loads(seen["written"].split(b"\n", 1)[0])
+            self.assertEqual(req["method"], "status")
+            self.assertEqual(req["session_id"], "sess-1")
 
 
 if __name__ == "__main__":

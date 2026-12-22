@@ -23,7 +23,7 @@ use studio_characters::{build_character, run_character_stress, report_json_summa
 use studio_creators::{default_registry, pipeline_summary, run_creation_pipeline};
 use studio_validation::{
     canonical_views, evaluate_feedback_round, report_summary, save_round_report, ActionSpec, CameraSpec,
-    FeedbackConfig, StaticVisualReviewer, UnconfiguredVisualReviewer, VisualIssue, VisualReviewer,
+    FeedbackConfig, StaticVisualReviewer, VisualIssue, VisualReviewer,
 };
 
 /// 内嵌命令清单（CLI / MCP / Python SDK 共用）。
@@ -310,11 +310,18 @@ fn parse_camera_specs(params: &Value) -> Vec<CameraSpec> {
 }
 
 fn visual_status() -> Result<Value, CommandError> {
-    let endpoint = std::env::var("STUDIO_VISUAL_REVIEW_ENDPOINT").ok();
-    let r = UnconfiguredVisualReviewer::from_env();
-    let executed = endpoint.as_deref().map(|e| !e.trim().is_empty()).unwrap_or(false);
-    // 离线构建不执行外部调用；即使配置了端点也如实返回 not_executed。
-    Ok(json!({"status": "not_executed", "executed": false, "provider": r.provider, "reason": r.reason, "endpoint_configured": executed, "endpoint": endpoint}))
+    let configured = studio_validation::visual_endpoint_configured();
+    let (provider, reason) = if configured {
+        ("http-json", "已配置 HTTP JSON 视觉评审端点；仅在 feedback.round 调用时发起请求，未在状态查询中执行评审")
+    } else {
+        ("unconfigured", "未配置视觉评审服务：STUDIO_VISUAL_REVIEW_ENDPOINT 未设置或为空；视觉评审未执行")
+    };
+    // 不返回 endpoint 字符串，避免其中可能携带的 key / query 泄露。
+    Ok(json!({
+        "status": "not_executed", "executed": false, "provider": provider, "reason": reason,
+        "endpoint_configured": configured, "transport": if configured { Some("http-json") } else { None },
+        "credential_configured": std::env::var("STUDIO_VISUAL_REVIEW_API_KEY").map(|v| !v.trim().is_empty()).unwrap_or(false),
+    }))
 }
 
 fn feedback_render(work_root: &Path, params: &Value) -> Result<Value, CommandError> {
@@ -505,12 +512,8 @@ fn demo_sword_lifecycle(work_root: &Path, params: &Value) -> Result<Value, Comma
     }))
 }
 
-/// 调用 host 协议命令（Unix domain socket；Windows 命名管道由 CLI 处理）。
-#[cfg(unix)]
+/// 调用 host 协议命令（Unix socket 或 Windows named pipe；统一通过 `studio-transport`）。
 pub fn host_call(endpoint: &str, name: &str, args: &Value) -> Result<Value, CommandError> {
-    use std::io::{BufRead, BufReader, Write};
-    use std::os::unix::net::UnixStream;
-
     let spec = find(name).ok_or_else(|| CommandError::new("unknown_command", format!("未知命令: {name}")))?;
     let method = spec.method.clone().ok_or_else(|| CommandError::new("invalid_command", format!("命令 {name} 未声明 method")))?;
     let mut params = args.clone();
@@ -527,15 +530,10 @@ pub fn host_call(endpoint: &str, name: &str, args: &Value) -> Result<Value, Comm
         "method": method,
         "params": params,
     });
-    let mut stream = UnixStream::connect(endpoint).map_err(|e| CommandError::new("daemon_unavailable", format!("无法连接 host 端点 {endpoint}: {e}")))?;
-    stream.set_read_timeout(Some(Duration::from_secs(10))).ok();
-    stream.set_write_timeout(Some(Duration::from_secs(10))).ok();
-    stream.write_all(format!("{}\n", envelope).as_bytes()).map_err(|e| CommandError::new("daemon_unavailable", format!("写入 host 失败: {e}")))?;
-    stream.flush().ok();
-    let mut reader = BufReader::new(stream);
-    let mut line = String::new();
-    reader.read_line(&mut line).map_err(|e| CommandError::new("daemon_unavailable", format!("读取 host 响应失败: {e}")))?;
-    let resp: Value = serde_json::from_str(line.trim()).map_err(|e| CommandError::new("malformed_response", format!("host 响应不是合法 JSON: {e}")))?;
+    let line = serde_json::to_string(&envelope).map_err(|e| CommandError::new("internal", e.to_string()))?;
+    let raw = studio_transport::roundtrip_ndjson(endpoint, &line, Duration::from_secs(10))
+        .map_err(|e| CommandError::new("daemon_unavailable", format!("host 端点 {endpoint} 通信失败: {e}")))?;
+    let resp: Value = serde_json::from_str(raw.trim()).map_err(|e| CommandError::new("malformed_response", format!("host 响应不是合法 JSON: {e}")))?;
     if resp.get("ok").and_then(Value::as_bool) == Some(true) {
         Ok(resp.get("result").cloned().unwrap_or(Value::Null))
     } else {
@@ -548,16 +546,11 @@ pub fn host_call(endpoint: &str, name: &str, args: &Value) -> Result<Value, Comm
     }
 }
 
-#[cfg(not(unix))]
-pub fn host_call(_endpoint: &str, _name: &str, _args: &Value) -> Result<Value, CommandError> {
-    Err(CommandError::new("unsupported_platform", "MCP host 转发当前仅实现 Unix socket；Windows 请使用 studio CLI"))
-}
-
 /// 统一执行入口：本地命令直接执行；host 命令在提供 endpoint 时转发。
 pub fn execute_tool(work_root: &Path, endpoint: Option<&str>, name: &str, args: &Value) -> Result<Value, CommandError> {
     let spec = find(name).ok_or_else(|| CommandError::new("unknown_command", format!("未知命令: {name}")))?;
     if spec.transport == "host" {
-        let ep = endpoint.ok_or_else(|| CommandError::new("host_endpoint_missing", format!("命令 {name} 需要 --endpoint 指向 studiod 的 Unix socket")))?;
+        let ep = endpoint.ok_or_else(|| CommandError::new("host_endpoint_missing", format!("命令 {name} 需要 --endpoint 指向 studiod 的 Unix socket 或 Windows named pipe")))?;
         host_call(ep, name, args)
     } else {
         execute_local(work_root, name, args)
@@ -686,5 +679,18 @@ mod tests {
         assert_eq!(res["exit_code"], 0);
         assert_eq!(res["policy"]["process_isolated"], true);
         let _ = std::fs::remove_dir_all(root);
+    }
+
+    #[test]
+    fn visual_status_reports_configuration_without_leaking_endpoint_or_key() {
+        let st = visual_status().unwrap();
+        assert_eq!(st["status"], "not_executed");
+        assert_eq!(st["executed"], false);
+        let configured = st["endpoint_configured"].as_bool().unwrap();
+        assert_eq!(st["provider"], if configured { "http-json" } else { "unconfigured" });
+        assert!(st.get("endpoint").is_none(), "must not expose endpoint string");
+        assert!(st.get("api_key").is_none(), "must not expose api key");
+        let text = st.to_string();
+        assert!(!text.contains("STUDIO_VISUAL_REVIEW_API_KEY="));
     }
 }

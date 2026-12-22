@@ -1,0 +1,49 @@
+name: CI
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+
+jobs:
+  linux:
+    runs-on: ubuntu-latest
+    env:
+      CARGO_BUILD_JOBS: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Snapshot integrity
+        run: python3 scripts/verify.py
+      - name: Cargo check
+        run: cargo check --workspace --all-targets
+      - name: Workspace tests (serial, excluding viewer)
+        run: cargo test --workspace --exclude studio-viewer -- --test-threads=1
+      - name: Viewer test (serial, separate)
+        run: cargo test -p studio-viewer --test viewer -- --test-threads=1
+      - name: Python SDK tests
+        run: python3 -m unittest discover -s sdk/python/tests -v
+      - name: Worker protocol tests
+        run: node --test tests/worker/protocol.test.mjs
+      - name: Release bench smoke
+        run: |
+          cargo build --release -p studio-bench -p studio-cli
+          ./target/release/studio-bench --quick --repeat 1 --out /tmp/bench-smoke.json
+
+  windows-check:
+    runs-on: windows-latest
+    env:
+      CARGO_BUILD_JOBS: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Cargo check (Windows; viewer excluded to keep CI focused)
+        run: cargo check --workspace --exclude studio-viewer --all-targets

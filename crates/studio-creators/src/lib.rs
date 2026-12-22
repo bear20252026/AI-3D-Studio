@@ -6,7 +6,7 @@
 //! → 报告落盘。另演示非法候选被几何校验拒绝并保留可追溯。
 
 use std::collections::BTreeMap;
-use std::path::{Path, PathBuf};
+use std::path::Path;
 use std::sync::Arc;
 use std::time::Instant;
 
@@ -366,7 +366,7 @@ pub fn run_creation_pipeline(registry: &CreatorRegistry, generator_id: &str, par
     if let Some(first) = bad_obj.indices.first_mut() { *first = 999_999; }
     let bad_payload = serde_json::to_value(&bad_obj).map_err(|e| e.to_string())?;
     let invalid_candidate_rejected;
-    let mut invalid_candidate_error = None;
+    let invalid_candidate_error;
     let mut invalid_candidate_retained = false;
     // 如果 revision 层接受写入，则由几何校验拒绝后回退候选编辑（候选记录保留）。
     match mgr.edit_object(&invalid_candidate, &object_id, bad_payload, None, deps.clone()) {
@@ -446,6 +446,7 @@ pub fn pipeline_summary(r: &CreationPipelineReport) -> Value {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use std::path::PathBuf;
     use std::sync::atomic::{AtomicUsize, Ordering};
 
     struct TestPyramid { counter: Arc<AtomicUsize> }

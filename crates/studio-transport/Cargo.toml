@@ -1,0 +1,9 @@
+[package]
+name = "studio-transport"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "共享 host 端点解析与同步 NDJSON 传输：Unix domain socket + Windows named pipe。"
+
+[dev-dependencies]
+serde_json = { workspace = true }

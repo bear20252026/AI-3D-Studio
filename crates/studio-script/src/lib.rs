@@ -18,7 +18,7 @@ use std::io::Read;
 use std::path::PathBuf;
 use std::process::{Command, Stdio};
 use std::sync::atomic::{AtomicBool, Ordering};
-use std::sync::{Arc, Mutex};
+use std::sync::{Arc, Mutex, OnceLock};
 use std::time::{Duration, Instant};
 
 use serde::{Deserialize, Serialize};
@@ -89,6 +89,24 @@ pub struct PolicySummary {
     pub timeout_ms: u64,
     pub process_isolated: bool,
     pub os_user_separated: bool,
+    /// 实际生效的隔离等级，例如 `os_userns_netns_mountns+python_policy+rlimit` 或 `python_policy+rlimit`。
+    #[serde(default)]
+    pub sandbox_level: String,
+    /// 实际使用的 OS 机制（`unshare` / `bwrap` / `none`）。
+    #[serde(default)]
+    pub mechanism: String,
+    #[serde(default)]
+    pub os_network_isolated: bool,
+    #[serde(default)]
+    pub os_mount_namespace: bool,
+    #[serde(default)]
+    pub os_user_namespace: bool,
+    #[serde(default)]
+    pub os_fs_readonly_root: bool,
+    #[serde(default)]
+    pub cgroup_v2_writable: bool,
+    #[serde(default)]
+    pub cgroup_limited: bool,
 }
 
 #[derive(Debug, Clone)]
@@ -150,13 +168,23 @@ def _hook(event, args):
         if isinstance(flags, int) and (flags & (os.O_WRONLY | os.O_RDWR | os.O_CREAT | os.O_TRUNC | os.O_APPEND)):
             write = True
         _check_path(path, write)
-    elif event in ("os.remove", "os.unlink", "os.rmdir", "os.mkdir", "os.rename", "os.replace", "shutil.rmtree"):
+    elif event in ("os.listdir", "os.scandir", "os.chdir"):
+        for a in args:
+            _check_path(a, False)
+    elif event in ("os.remove", "os.unlink", "os.rmdir", "os.mkdir", "os.rename", "os.replace", "shutil.rmtree", "os.truncate", "os.chmod", "os.chown", "os.utime"):
+        for a in args:
+            _check_path(a, True)
+    elif event == "os.symlink":
+        # 目标路径必须可写；源目标可以是任意字符串，但随后 open 会 realpath 校验。
+        if len(args) >= 2:
+            _check_path(args[1], True)
+    elif event == "os.link":
         for a in args:
             _check_path(a, True)
     elif event.startswith("socket") or event.startswith("urllib") or event.startswith("http.client"):
         if not allow_net:
             raise PermissionError("sandbox_network_denied: " + event)
-    elif event in ("subprocess.Popen", "os.system", "os.exec", "os.spawn", "ctypes.dlopen"):
+    elif event in ("subprocess.Popen", "os.system", "os.exec", "os.spawn", "os.posix_spawn", "os.posix_spawnp", "os.fork", "os.forkpty", "pty.spawn") or event.startswith("ctypes.dl"):
         raise PermissionError("sandbox_exec_denied: " + event)
 sys.addaudithook(_hook)
 script_path = os.environ["STUDIO_SANDBOX_SCRIPT"]
@@ -166,6 +194,53 @@ with open(script_path, "r", encoding="utf-8") as f:
 code = compile(source, script_path, "exec")
 exec(code, {"__name__": "__main__", "__file__": script_path})
 "#;
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum OsSandboxKind { None, Unshare, Bwrap }
+
+#[derive(Debug, Clone)]
+struct OsSandboxInfo {
+    kind: OsSandboxKind,
+    mechanism: &'static str,
+    os_network_isolated: bool,
+    os_mount_namespace: bool,
+    os_user_namespace: bool,
+    os_fs_readonly_root: bool,
+    cgroup_v2_writable: bool,
+}
+
+fn probe_command_ok(program: &str, args: &[&str]) -> bool {
+    Command::new(program).args(args).stdin(Stdio::null()).stdout(Stdio::null()).stderr(Stdio::null())
+        .status().map(|s| s.success()).unwrap_or(false)
+}
+
+fn os_sandbox_info() -> &'static OsSandboxInfo {
+    static INFO: OnceLock<OsSandboxInfo> = OnceLock::new();
+    INFO.get_or_init(|| {
+        // 仅检查 cgroup v2 挂载，并用写打开 cgroup.procs 实际验证当前进程是否有写权限；
+        // 不创建/移动 cgroup，避免探针本身带来副作用。当前实现不会启用 cgroup 限制。
+        let cgroup_v2_writable = std::fs::metadata("/sys/fs/cgroup/cgroup.controllers").is_ok()
+            && std::fs::OpenOptions::new().write(true).open("/sys/fs/cgroup/cgroup.procs").is_ok();
+        let bwrap = probe_command_ok("bwrap", &["--ro-bind", "/", "/", "--dev", "/dev", "--proc", "/proc", "--unshare-all", "true"]);
+        if bwrap {
+            return OsSandboxInfo {
+                kind: OsSandboxKind::Bwrap, mechanism: "bwrap", os_network_isolated: true,
+                os_mount_namespace: true, os_user_namespace: true, os_fs_readonly_root: true, cgroup_v2_writable,
+            };
+        }
+        let unshare = probe_command_ok("unshare", &["--user", "--net", "--mount", "--map-root-user", "--fork", "--kill-child", "true"]);
+        if unshare {
+            return OsSandboxInfo {
+                kind: OsSandboxKind::Unshare, mechanism: "unshare", os_network_isolated: true,
+                os_mount_namespace: true, os_user_namespace: true, os_fs_readonly_root: false, cgroup_v2_writable,
+            };
+        }
+        OsSandboxInfo {
+            kind: OsSandboxKind::None, mechanism: "none", os_network_isolated: false,
+            os_mount_namespace: false, os_user_namespace: false, os_fs_readonly_root: false, cgroup_v2_writable,
+        }
+    })
+}
 
 /// 在独立子进程中执行 Python 脚本。
 pub fn run_python_script(policy: &ScriptPolicy, script: &str) -> Result<ScriptResult, ScriptError> {
@@ -179,9 +254,26 @@ pub fn run_python_script(policy: &ScriptPolicy, script: &str) -> Result<ScriptRe
     std::fs::write(&wrapper_path, WRAPPER).map_err(|e| ScriptError { code: "sandbox_io".into(), message: e.to_string() })?;
 
     let python = std::env::var("STUDIO_PYTHON").unwrap_or_else(|_| "python3".to_string());
-    let mut cmd = Command::new(&python);
-    cmd.arg("-I").arg("-S").arg(&wrapper_path)
-        .current_dir(&root)
+    let os_info = os_sandbox_info();
+    let mut cmd;
+    match os_info.kind {
+        OsSandboxKind::Bwrap => {
+            cmd = Command::new("bwrap");
+            cmd.args(["--unshare-all", "--die-with-parent", "--ro-bind", "/", "/", "--dev", "/dev", "--proc", "/proc", "--tmpfs", "/tmp", "--bind"])
+                .arg(&root).arg(&root).arg("--chdir").arg(&root)
+                .arg(&python).arg("-I").arg("-S").arg(&wrapper_path);
+        }
+        OsSandboxKind::Unshare => {
+            cmd = Command::new("unshare");
+            cmd.args(["--user", "--net", "--mount", "--map-root-user", "--fork", "--kill-child"])
+                .arg(&python).arg("-I").arg("-S").arg(&wrapper_path);
+        }
+        OsSandboxKind::None => {
+            cmd = Command::new(&python);
+            cmd.arg("-I").arg("-S").arg(&wrapper_path);
+        }
+    }
+    cmd.current_dir(&root)
         .env_clear()
         .env("PATH", "/usr/bin:/bin")
         .env("HOME", &work)
@@ -267,8 +359,22 @@ pub fn run_python_script(policy: &ScriptPolicy, script: &str) -> Result<ScriptRe
             allowed_paths: policy.allowed_paths.clone(), writable_paths: policy.writable_paths.clone(),
             allow_network: policy.allow_network, memory_mb: policy.memory_mb, timeout_ms: policy.timeout_ms,
             process_isolated: true,
-            // 无 root 权限无法 setuid 到独立 OS 用户；当前采用进程 + 策略 + rlimit 隔离。
+            // 无 root 权限无法 setuid 到独立 OS 用户；user namespace 不等同于独立 OS 账户。
             os_user_separated: false,
+            sandbox_level: if os_info.kind == OsSandboxKind::None {
+                "python_policy+rlimit".to_string()
+            } else if os_info.os_fs_readonly_root {
+                "os_bwrap_ro_root+python_policy+rlimit".to_string()
+            } else {
+                "os_userns_netns_mountns+python_policy+rlimit".to_string()
+            },
+            mechanism: os_info.mechanism.to_string(),
+            os_network_isolated: os_info.os_network_isolated,
+            os_mount_namespace: os_info.os_mount_namespace,
+            os_user_namespace: os_info.os_user_namespace,
+            os_fs_readonly_root: os_info.os_fs_readonly_root,
+            cgroup_v2_writable: os_info.cgroup_v2_writable,
+            cgroup_limited: false,
         },
     })
 }
@@ -350,4 +456,63 @@ mod tests {
         assert!(mem.stderr.contains("MemoryError") || mem.stderr.contains("Killed"), "stderr={}", mem.stderr);
         let _ = std::fs::remove_dir_all(root);
     }
+
+    #[test]
+    fn blocks_symlink_dir_fd_ctypes_and_listdir_escape() {
+        let root = sandbox("adversarial");
+        let outside = root.parent().unwrap().join(format!("studio-script-outside-{}-{}.txt", std::process::id(), unix_nanos()));
+        std::fs::write(&outside, "secret").unwrap();
+        let link = root.join("escape_link");
+        #[cfg(unix)]
+        std::os::unix::fs::symlink(&outside, &link).unwrap();
+        let policy = ScriptPolicy::new(&root).writable(&["."]).timeout_ms(2000);
+        let r_sym = run_python_script(&policy, "open('escape_link','r').read()\n").unwrap();
+        assert_ne!(r_sym.exit_code, Some(0));
+        assert!(r_sym.stderr.contains("sandbox_read_denied"), "stderr={}", r_sym.stderr);
+
+        let r_dirfd = run_python_script(&policy, "import os\nfd=os.open('.', os.O_RDONLY)\nos.open('../etc/hostname', os.O_RDONLY, dir_fd=fd)\n").unwrap();
+        assert_ne!(r_dirfd.exit_code, Some(0));
+        assert!(r_dirfd.stderr.contains("sandbox_read_denied"), "stderr={}", r_dirfd.stderr);
+
+        let r_osopen = run_python_script(&policy, "import os\nos.open('/etc/hostname', os.O_RDONLY)\n").unwrap();
+        assert_ne!(r_osopen.exit_code, Some(0));
+        assert!(r_osopen.stderr.contains("sandbox_read_denied"), "stderr={}", r_osopen.stderr);
+
+        let r_list = run_python_script(&policy, "import os\nos.listdir('/etc')\n").unwrap();
+        assert_ne!(r_list.exit_code, Some(0));
+        assert!(r_list.stderr.contains("sandbox_read_denied"), "stderr={}", r_list.stderr);
+
+        let r_ctypes = run_python_script(&policy, "import ctypes\nctypes.CDLL('libc.so.6')\n").unwrap();
+        assert_ne!(r_ctypes.exit_code, Some(0));
+        assert!(r_ctypes.stderr.contains("sandbox_exec_denied") || r_ctypes.stderr.contains("ModuleNotFoundError"), "stderr={}", r_ctypes.stderr);
+
+        let r_spawn = run_python_script(&policy, "import os\nos.posix_spawn('/bin/true', ['true'], {})\n").unwrap();
+        assert_ne!(r_spawn.exit_code, Some(0));
+        assert!(r_spawn.stderr.contains("sandbox_exec_denied"), "stderr={}", r_spawn.stderr);
+
+        let _ = std::fs::remove_file(&outside);
+        let _ = std::fs::remove_dir_all(root);
+    }
+
+    #[test]
+    fn reports_actual_os_sandbox_level_and_blocks_network_namespace_when_available() {
+        let root = sandbox("oslevel");
+        let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+        let port = listener.local_addr().unwrap().port();
+        let policy = ScriptPolicy::new(&root).timeout_ms(3000).allow_network(true);
+        let script = format!("import socket\ns=socket.create_connection(('127.0.0.1',{port}),timeout=0.3)\nprint('CONNECTED')\n");
+        let r = run_python_script(&policy, &script).unwrap();
+        assert!(r.policy.process_isolated);
+        assert!(!r.policy.sandbox_level.is_empty());
+        if r.policy.os_network_isolated {
+            assert!(!r.stdout.contains("CONNECTED"), "OS netns 应阻断 loopback 连接: stdout={} stderr={}", r.stdout, r.stderr);
+        }
+        // 未指定 writable 时写 root 内文件仍被策略拒绝
+        let rw = run_python_script(&ScriptPolicy::new(&root).timeout_ms(2000), "open('x','w').write('x')\n").unwrap();
+        assert_ne!(rw.exit_code, Some(0));
+        assert!(rw.stderr.contains("sandbox_write_denied"), "stderr={}", rw.stderr);
+        drop(listener);
+        let _ = std::fs::remove_dir_all(root);
+    }
+
 }
