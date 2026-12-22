@@ -878,3 +878,192 @@ async fn real_worker_fault_path() {
     .unwrap();
     eprintln!("real worker 记录: {record}");
 }
+
+// —— M2 指标 / 复用 / 慢消费者 / 检查点恢复 ——
+
+async fn metrics_result(svc: &Service, req_id: &str) -> studio_protocol::MetricsSnapshot {
+    let resp = svc
+        .dispatch(make_request(req_id, Method::Metrics, None, json!({})))
+        .await;
+    assert!(resp.ok, "metrics failed: {:?}", resp.error);
+    resp.parse_result::<studio_protocol::MetricsSnapshot>().unwrap()
+}
+
+#[tokio::test]
+async fn m2_metrics_are_persisted_and_queryable() {
+    let h = harness("normal", 2).await;
+    let p = project_file("m2-metrics", b"metrics-project");
+    assert!(do_open(&h.svc, "s1", "req-m2-open-1", &p).await.ok);
+    wait_running(&h.svc, "s1").await;
+    // 同会话同工程：复用 worker 与摘要缓存。
+    assert!(do_open(&h.svc, "s1", "req-m2-open-2", &p).await.ok);
+
+    let cap = h
+        .svc
+        .dispatch(make_request(
+            "req-m2-cap",
+            Method::Capture,
+            Some("s1"),
+            json!({"view": "front", "width": 160, "height": 120, "target_object_ids": []}),
+        ))
+        .await;
+    assert!(cap.ok, "{:?}", cap.error);
+
+    let m = metrics_result(&h.svc, "req-m2-metrics").await;
+    assert_eq!(m.queue.capacity, 2);
+    assert!(m.queue.accepted >= 2);
+    assert_eq!(m.frames.succeeded, 1);
+    assert_eq!(m.frames.failed, 0);
+    assert!(m.frames.last_latency_ms.is_some());
+    assert!(m.frames.total_bytes > 0);
+    assert!(m.frames.last_png_path.is_some());
+    assert!(m.cache.digest_misses >= 1);
+    assert!(m.cache.digest_hits >= 1);
+    assert!(m.cache.session_reuses >= 1);
+    assert_eq!(m.cache.worker_spawns, 1);
+    assert!(m.tasks.succeeded >= 2);
+    assert!(m.tasks.timings.iter().any(|t| t.method.as_deref() == Some("capture")));
+    assert!(m.process.pid > 0);
+    assert_eq!(m.process.session_count, 1);
+    assert!(m.process.worker_count >= 1);
+    #[cfg(target_os = "linux")]
+    assert!(m.process.rss_bytes > 0);
+
+    let latest = h.run_root.join("metrics").join("latest.json");
+    assert!(latest.is_file(), "metrics latest.json 未落盘");
+    let disk: studio_protocol::MetricsSnapshot =
+        serde_json::from_slice(&std::fs::read(&latest).unwrap()).unwrap();
+    assert_eq!(disk.frames.succeeded, 1);
+    assert!(disk.tasks.submitted >= m.tasks.submitted);
+
+    let _ = h.svc.dispatch(make_request("req-m2-stop", Method::Stop, Some("s1"), json!({}))).await;
+}
+
+#[tokio::test]
+async fn m2_queue_rejection_and_peak_are_counted() {
+    let h = harness("normal", 1).await;
+    let p = project_file("m2-queue", b"queue-metrics-project");
+    assert!(do_open(&h.svc, "s1", "req-m2-q-open", &p).await.ok);
+    wait_running(&h.svc, "s1").await;
+    assert!(do_motion(&h.svc, "s1", "req-m2-q-m1").await.ok);
+    let m2 = do_motion(&h.svc, "s1", "req-m2-q-m2").await;
+    assert_eq!(m2.error.as_ref().unwrap().code, ErrorCode::QueueFull);
+
+    let m = metrics_result(&h.svc, "req-m2-q-metrics").await;
+    assert_eq!(m.queue.capacity, 1);
+    assert!(m.queue.rejected_full >= 1);
+    assert!(m.queue.peak_depth >= 1);
+    let _ = h.svc.dispatch(make_request("req-m2-q-stop", Method::Stop, Some("s1"), json!({}))).await;
+}
+
+#[test]
+fn m2_slow_consumer_drops_events_without_blocking() {
+    use std::sync::Arc;
+    use studio_host::host::subscriptions::Subscriptions;
+    use studio_protocol::ErrorBody;
+    let subs = Arc::new(Subscriptions::default());
+    let (_sub, _rx) = subs.register("sub-slow".into(), vec![studio_protocol::Topic::Fault]);
+    // 不读取 _rx，填满有界队列后继续推送必须立即返回并计数丢弃。
+    for _ in 0..(studio_host::host::subscriptions::SUB_QUEUE_CAPACITY + 5) {
+        subs.publish_fault("s1", 1, ErrorBody::new(ErrorCode::Internal, "slow-test"));
+    }
+    let (_active, delivered, dropped, by_topic) = subs.stats();
+    assert!(delivered >= 1);
+    assert!(dropped >= 5, "dropped={dropped}");
+    assert_eq!(dropped, by_topic, "故障事件丢包单独计数");
+}
+
+#[tokio::test]
+async fn m2_checkpoint_recovers_results_state_and_generation_after_crash() {
+    let runtime = unique_root("runtime-m2-recovery");
+    let run_root = unique_root("runs-m2-recovery");
+    std::fs::create_dir_all(&runtime).unwrap();
+    let config = HostConfig {
+        instance: "test".into(),
+        runtime_dir: runtime.clone(),
+        endpoint: Endpoint::Unix(runtime.join("test.sock")),
+        run_root: run_root.clone(),
+        worker_command: Some(worker_argv("normal", &fixture_script())),
+        queue_capacity: 8,
+        asset_config: build_asset_config(true, true),
+    };
+    let svc1 = ServiceInner::new(config.clone()).unwrap();
+    let p = project_file("m2-recovery", b"recovery-project");
+    let r1 = do_open(&svc1, "s1", "req-m2-r-open1", &p).await;
+    assert!(r1.ok, "{:?}", r1.error);
+    let o1 = r1.parse_result::<OpenResult>().unwrap();
+    wait_running(&svc1, "s1").await;
+    let cap = svc1
+        .dispatch(make_request(
+            "req-m2-r-cap",
+            Method::Capture,
+            Some("s1"),
+            json!({"view": "front", "width": 160, "height": 120, "target_object_ids": []}),
+        ))
+        .await;
+    assert!(cap.ok, "{:?}", cap.error);
+    let cap_task = cap.parse_result::<CaptureResult>().unwrap().task_id;
+    let checkpoint_path = run_root.join("s1").join("checkpoint.json");
+    assert!(checkpoint_path.is_file());
+    let cp: serde_json::Value =
+        serde_json::from_slice(&std::fs::read(&checkpoint_path).unwrap()).unwrap();
+    assert_eq!(cp["generation"], 1);
+    assert!(cp["requests"].as_array().unwrap().len() >= 2);
+
+    // 模拟 host 崩溃：强杀 worker（不调用 stop，避免把检查点标为 stopped），随后丢弃服务对象。
+    let status = status_result(&svc1, "s1", "req-m2-r-status-pid").await;
+    let pid = status.snapshot.worker.pid.unwrap_or(0);
+    #[cfg(unix)]
+    {
+        let _ = std::process::Command::new("kill")
+            .args(["-9", &pid.to_string()])
+            .status();
+        let deadline = std::time::Instant::now() + Duration::from_secs(5);
+        let mut n = 0u64;
+        while std::time::Instant::now() < deadline {
+            n += 1;
+            let s = status_result(&svc1, "s1", &format!("req-m2-r-fault-{n}")).await;
+            if s.snapshot.phase == LoadPhase::Fault { break; }
+            tokio::time::sleep(Duration::from_millis(50)).await;
+        }
+    }
+    drop(svc1);
+
+    // 重启 host（同一 run_root）：检查点恢复台账结果与旧快照。
+    let svc2 = ServiceInner::new(config).unwrap();
+    let m = metrics_result(&svc2, "req-m2-r-metrics").await;
+    assert!(m.recovery.checkpoints_loaded >= 1);
+    assert!(m.recovery.recovered_tasks >= 2);
+    assert!(m.recovery.recovered_sessions >= 1);
+
+    let old_result = svc2
+        .dispatch(make_request(
+            "req-m2-r-result-old",
+            Method::Result,
+            None,
+            json!({"task_id": cap_task}),
+        ))
+        .await;
+    assert!(old_result.ok, "崩溃后旧任务结果应可恢复: {:?}", old_result.error);
+    let rec = old_result.parse_result::<studio_protocol::TaskRecord>().unwrap();
+    assert_eq!(rec.status, TaskStatus::Succeeded);
+
+    let recovered_status = status_result(&svc2, "s1", "req-m2-r-status-recovered").await;
+    assert!(recovered_status.stale);
+    assert_eq!(recovered_status.generation, o1.generation);
+    assert_eq!(
+        recovered_status.snapshot.stale_reason.as_deref(),
+        Some("recovered_from_checkpoint")
+    );
+
+    // 再次 open：generation 基于检查点递增，旧 worker 不被复用。
+    let r2 = do_open(&svc2, "s1", "req-m2-r-open2", &p).await;
+    assert!(r2.ok, "{:?}", r2.error);
+    let o2 = r2.parse_result::<OpenResult>().unwrap();
+    assert_eq!(o2.generation, o1.generation + 1);
+    wait_running(&svc2, "s1").await;
+    let m2 = metrics_result(&svc2, "req-m2-r-metrics2").await;
+    assert!(m2.recovery.resumed_generations >= 1);
+    assert!(m2.cache.worker_restarts >= 1);
+    let _ = svc2.dispatch(make_request("req-m2-r-stop", Method::Stop, Some("s1"), json!({}))).await;
+}

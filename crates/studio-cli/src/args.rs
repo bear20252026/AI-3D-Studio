@@ -138,6 +138,15 @@ pub enum Command {
     },
     /// 握手 / 版本协商与服务信息。
     Hello,
+    /// 读取 host 性能 / 稳定性指标快照（M2：任务耗时、队列、帧、内存、恢复统计）。
+    Metrics {
+        /// 是否包含逐任务耗时明细（默认包含）。
+        #[arg(long = "no-tasks", action = clap::ArgAction::SetFalse, default_value_t = true)]
+        include_tasks: bool,
+        /// 返回的耗时明细上限（默认 100）。
+        #[arg(long)]
+        history_limit: Option<usize>,
+    },
     /// 订阅状态 / 最新帧 / 故障事件；保持连接直到 Ctrl-C 或对端关闭。
     Subscribe {
         /// 会话名（环境变量 STUDIO_SESSION）。

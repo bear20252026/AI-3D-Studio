@@ -173,6 +173,12 @@ pub struct ViewerApp {
     last_connect_attempt: Option<Instant>,
     reconnects: u64,
     connect_ms: Option<f64>,
+    connect_samples_ms: Vec<f64>,
+    disconnect_count: u64,
+    last_disconnect_at: Option<Instant>,
+    reconnect_delay_ms: Vec<f64>,
+    frames_since_connect: u64,
+    frames_after_reconnect: u64,
     last_state: Option<SessionSnapshot>,
     frame: Option<FrameDisplay>,
     last_fault: Option<SubscribeFaultEvent>,
@@ -226,6 +232,12 @@ impl ViewerApp {
             last_connect_attempt: None,
             reconnects: 0,
             connect_ms: None,
+            connect_samples_ms: Vec::new(),
+            disconnect_count: 0,
+            last_disconnect_at: None,
+            reconnect_delay_ms: Vec::new(),
+            frames_since_connect: 0,
+            frames_after_reconnect: 0,
             last_state: None,
             frame: None,
             last_fault: None,
@@ -304,8 +316,14 @@ impl ViewerApp {
         let t0 = Instant::now();
         match connect_viewer(&endpoint, &self.config.session_id, self.serial_counter.clone()) {
             Ok(client) => {
-                self.connect_ms = Some(t0.elapsed().as_secs_f64() * 1000.0);
+                let ms = t0.elapsed().as_secs_f64() * 1000.0;
+                self.connect_ms = Some(ms);
+                self.connect_samples_ms.push(ms);
+                if let Some(last) = self.last_disconnect_at {
+                    self.reconnect_delay_ms.push(last.elapsed().as_secs_f64() * 1000.0);
+                }
                 self.reconnects += 1;
+                self.frames_since_connect = 0;
                 self.connect_error = None;
                 self.last_fault = None;
                 // 最新快照由 include_latest 播种到邮箱，下一帧 poll 时取走。
@@ -352,6 +370,9 @@ impl ViewerApp {
             if let Some(mut c) = self.client.take() {
                 c.disconnect();
             }
+            self.disconnect_count += 1;
+            self.last_disconnect_at = Some(Instant::now());
+            self.last_connect_attempt = Some(Instant::now());
         }
     }
 
@@ -383,6 +404,10 @@ impl ViewerApp {
                     offline_test: false,
                 });
                 self.frames_shown += 1;
+                self.frames_since_connect += 1;
+                if self.reconnects > 1 {
+                    self.frames_after_reconnect += 1;
+                }
                 self.frame_decode_samples.push(png.decode_ms);
                 self.first_frame.get_or_insert_with(Instant::now);
             }
@@ -405,6 +430,8 @@ impl ViewerApp {
         if closed {
             if let Some(mut c) = self.client.take() {
                 c.disconnect();
+                self.disconnect_count += 1;
+                self.last_disconnect_at = Some(Instant::now());
             }
             self.last_connect_attempt = Some(Instant::now());
         }
@@ -752,6 +779,13 @@ impl ViewerApp {
             "session_id": self.config.session_id,
             "connect_count": self.reconnects,
             "connect_ms": self.connect_ms,
+            "connect_samples_ms": self.connect_samples_ms,
+            "reconnect_count": self.reconnects.saturating_sub(1),
+            "disconnect_count": self.disconnect_count,
+            "reconnect_delay_ms": self.reconnect_delay_ms,
+            "frames_since_connect": self.frames_since_connect,
+            "frames_after_reconnect": self.frames_after_reconnect,
+            "connection_uptime_ms": self.client.as_ref().map(|c| c.mailbox().stats().received).map(|_| self.started.elapsed().as_secs_f64()*1000.0),
             "first_state_ms": self.first_state.map(|t| t.duration_since(self.started).as_secs_f64()*1000.0),
             "first_frame_ms": self.first_frame.map(|t| t.duration_since(self.started).as_secs_f64()*1000.0),
             "first_input_ms": self.first_input.map(|t| t.duration_since(self.started).as_secs_f64()*1000.0),

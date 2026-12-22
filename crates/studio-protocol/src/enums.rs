@@ -23,12 +23,14 @@ pub enum Method {
     Result,
     /// 订阅状态 / 最新帧 / 故障事件（最新值语义，慢客户端丢弃过期展示帧）。
     Subscribe,
+    /// M2：读取性能 / 稳定性指标快照（任务耗时、队列、帧、内存与恢复统计）。
+    Metrics,
 }
 
 impl Method {
     /// 该方法是否要求信封携带 `session_id`。
     pub fn requires_session(&self) -> bool {
-        !matches!(self, Method::Hello | Method::Result)
+        !matches!(self, Method::Hello | Method::Result | Method::Metrics)
     }
 }
 

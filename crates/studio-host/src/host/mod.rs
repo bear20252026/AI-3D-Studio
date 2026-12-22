@@ -18,7 +18,10 @@
 //! | [`server`] | 服务核心：请求分发、事件循环、监听 / 退出清理主流程 |
 //! | [`time`] | UTC RFC3339 时间戳辅助 |
 
+pub mod checkpoint;
 pub mod config;
+pub mod incremental;
+pub mod metrics;
 pub mod diagnostics;
 pub mod discovery;
 pub mod ledger;

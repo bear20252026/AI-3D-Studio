@@ -224,6 +224,17 @@ async fn dispatch(cli: &Cli, request_id: RequestId) -> Result<PreparedRequest, C
             Ok(prepare(Method::Result, None, params, request_id, false))
         }
 
+        Command::Metrics {
+            include_tasks,
+            history_limit,
+        } => {
+            let mut params = json!({ "include_tasks": include_tasks });
+            if let Some(limit) = history_limit {
+                params["history_limit"] = json!(limit);
+            }
+            Ok(prepare(Method::Metrics, None, params, request_id, false))
+        }
+
         Command::Subscribe {
             session,
             topics,

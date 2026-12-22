@@ -11,7 +11,7 @@ use std::collections::HashMap;
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Arc, Mutex};
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
 use serde::Serialize;
 use serde_json::json;
@@ -20,23 +20,26 @@ use thiserror::Error;
 
 use studio_protocol::{
     validate_request, CaptureImage, CaptureParams, CaptureResult, ErrorBody, ErrorCode,
-    ErrorDetails, FrameEvent, HelloParams, LoadPhase, Method, MotionParams, MotionResult,
-    OpenParams, OpenResult, ProjectDigest, ProjectVersion, PROTOCOL_VERSION, RequestEnvelope,
-    RequestId, ResponseEnvelope, ResultParams, ServerInfo, SessionId, SessionSnapshot, StatusParams,
-    StatusResult, StopParams, StopResult, SubscribeParams, SubscribeResult,
-    SubscriptionEventEnvelope, TaskRecord, TaskStatus, Topic, WorkerCapture, WorkerCommand,
-    WorkerEvent, WorkerEventEnvelope, WorkerIdentity, WorkerMotion, WorkerOpen, WorkerStop,
-    MAX_LINE_BYTES,
+    ErrorDetails, FrameEvent, HelloParams, LoadPhase, Method, MetricsParams, MetricsSnapshot,
+    MotionParams, MotionResult, OpenParams, OpenResult, ProjectDigest, ProjectVersion,
+    PROTOCOL_VERSION, RequestEnvelope, RequestId, ResponseEnvelope, ResultParams, ServerInfo,
+    SessionId, SessionSnapshot, StatusParams, StatusResult, StopParams, StopResult, SubscribeParams,
+    SubscribeResult, SubscriptionEventEnvelope, TaskRecord, TaskStatus, Topic, WorkerCapture,
+    WorkerCommand, WorkerEvent, WorkerEventEnvelope, WorkerIdentity, WorkerMotion, WorkerOpen,
+    WorkerStop, MAX_LINE_BYTES,
 };
 
 use super::subscriptions::Subscription;
 
 use crate::assets::{check, ConsentStore};
 
+use super::checkpoint::SessionCheckpoint;
 use super::config::HostConfig;
 use super::diagnostics::Diagnostics;
 use super::discovery::Discovery;
+use super::incremental::{key_for_path, DigestCache};
 use super::ledger::{Admission, Ledger};
+use super::metrics::{atomic_write_json, process_metrics, MetricsCollector};
 use super::lock::{LockError, StartupLock};
 use super::session::Session;
 use super::state_cache::SessionState;
@@ -71,6 +74,13 @@ pub struct ServiceInner {
     asset_store: Mutex<ConsentStore>,
     task_seq: AtomicU64,
     sub_seq: AtomicU64,
+    perf: Arc<MetricsCollector>,
+    digest_cache: Mutex<DigestCache>,
+    recovery: Mutex<HashMap<String, SessionCheckpoint>>,
+    checkpoints_loaded: usize,
+    recovered_tasks: usize,
+    resumed_generations: AtomicU64,
+    last_checkpoint_at: Mutex<Option<String>>,
 }
 
 /// 服务句柄。
@@ -82,14 +92,38 @@ impl ServiceInner {
         let store = ConsentStore::load(&config.asset_config)
             .map_err(|e| RunError::Internal(format!("加载确认记录失败: {e}")))?;
         std::fs::create_dir_all(&config.run_root)?;
+        std::fs::create_dir_all(config.run_root.join("metrics"))?;
+        let checkpoints = SessionCheckpoint::load_all(&config.run_root);
+        let checkpoints_loaded = checkpoints.len();
+        let mut ledger = Ledger::default();
+        let mut recovery = HashMap::new();
+        let mut recovered_tasks = 0usize;
+        let mut last_checkpoint_at: Option<String> = None;
+        for cp in checkpoints {
+            for entry in cp.requests.iter().cloned() {
+                ledger.restore_entry(entry);
+                recovered_tasks += 1;
+            }
+            if last_checkpoint_at.as_deref().map(|cur| cp.updated_at.as_str() > cur).unwrap_or(true) {
+                last_checkpoint_at = Some(cp.updated_at.clone());
+            }
+            recovery.insert(cp.session_id.clone(), cp);
+        }
         Ok(Arc::new(Self {
             config,
-            ledger: Mutex::new(Ledger::default()),
+            ledger: Mutex::new(ledger),
             sessions: RwLock::new(HashMap::new()),
             subs: Arc::new(Subscriptions::default()),
             asset_store: Mutex::new(store),
             task_seq: AtomicU64::new(0),
             sub_seq: AtomicU64::new(0),
+            perf: Arc::new(MetricsCollector::new()),
+            digest_cache: Mutex::new(DigestCache::default()),
+            recovery: Mutex::new(recovery),
+            checkpoints_loaded,
+            recovered_tasks,
+            resumed_generations: AtomicU64::new(0),
+            last_checkpoint_at: Mutex::new(last_checkpoint_at),
         }))
     }
 
@@ -214,6 +248,11 @@ impl ServiceInner {
                 let record = self.result(params)?;
                 Ok(to_value(&record)?)
             }
+            Method::Metrics => {
+                let params: MetricsParams = req.parse_params()?;
+                let snapshot = self.metrics(params).await?;
+                Ok(to_value(&snapshot)?)
+            }
             Method::Subscribe => {
                 // 订阅需要把事件通道交给连接处理器，单独走 `dispatch_subscribe`。
                 Err(ErrorBody::new(
@@ -239,6 +278,10 @@ impl ServiceInner {
                 "idempotent-replay".to_string(),
                 "project-version".to_string(),
                 "target-object-id".to_string(),
+                "metrics".to_string(),
+                "metrics-persist".to_string(),
+                "checkpoint-recovery".to_string(),
+                "slow-consumer-metrics".to_string(),
             ],
             session_count,
         }
@@ -253,6 +296,7 @@ impl ServiceInner {
             .session_id
             .clone()
             .ok_or_else(|| ErrorBody::new(ErrorCode::InvalidArgument, "缺少 session_id"))?;
+        self.perf.open_request();
         let digest = self.read_project_digest(&params.project_path)?;
 
         // 03 资源检查：确认与资源不满足时不启动 worker / 页面。
@@ -278,6 +322,8 @@ impl ServiceInner {
                         .unwrap_or(false)
             };
             if reuse {
+                self.perf.session_reuse();
+                self.perf.worker_reuse();
                 let state = session.state.lock().unwrap();
                 let task_id = state.open_task_id.clone().unwrap_or_default();
                 return Ok(OpenResult {
@@ -320,8 +366,18 @@ impl ServiceInner {
         let prev_generation = map
             .get(&session_id)
             .map(|s| s.state.lock().unwrap().generation)
+            .or_else(|| {
+                let recovery = self.recovery.lock().unwrap();
+                recovery
+                    .get(session_id.as_str())
+                    .filter(|cp| !cp.stopped)
+                    .map(|cp| cp.generation)
+            })
             .unwrap_or(0);
         let generation = prev_generation + 1;
+        if prev_generation > 0 {
+            self.resumed_generations.fetch_add(1, Ordering::Relaxed);
+        }
 
         self.ensure_queue_capacity(req.request_id.as_str())?;
         let session = self
@@ -356,10 +412,39 @@ impl ServiceInner {
             .clone()
             .ok_or_else(|| ErrorBody::new(ErrorCode::InvalidArgument, "缺少 session_id"))?;
         let map = self.sessions.read().await;
-        let session = map
-            .get(&session_id)
-            .cloned()
-            .ok_or_else(|| session_not_found(&session_id))?;
+        let Some(session) = map.get(&session_id).cloned() else {
+            // host 崩溃 / 重启后：从检查点返回旧代次快照（标记 stale + recovered）。
+            let cp = self.recovery.lock().unwrap().get(session_id.as_str()).cloned();
+            if let Some(cp) = cp {
+                if !cp.stopped {
+                    let mut snap = cp.snapshot.unwrap_or_else(|| SessionSnapshot {
+                        session_id: session_id.to_string(),
+                        generation: cp.generation,
+                        worker: WorkerIdentity::default(),
+                        project: cp.project.clone(),
+                        phase: LoadPhase::Fault,
+                        collected_at: cp.updated_at.clone(),
+                        latest_valid_frame_at: cp.latest_frame_at.clone(),
+                        ready_at: None,
+                        action: None,
+                        position: None,
+                        cloth: None,
+                        stale: true,
+                        stale_reason: Some("recovered_from_checkpoint".to_string()),
+                    });
+                    snap.stale = true;
+                    snap.stale_reason = Some("recovered_from_checkpoint".to_string());
+                    return Ok(StatusResult {
+                        session_id: session_id.to_string(),
+                        generation: cp.generation,
+                        snapshot: snap.clone(),
+                        stale: true,
+                        collected_at: cp.updated_at.clone(),
+                    });
+                }
+            }
+            return Err(session_not_found(&session_id));
+        };
         let state = session.state.lock().unwrap();
         if state.stopped {
             return Err(session_not_found(&session_id));
@@ -423,6 +508,8 @@ impl ServiceInner {
         self.ensure_queue_capacity(req.request_id.as_str())?;
         let task_id = self.next_task_id();
 
+        let capture_started = Instant::now();
+        self.perf.capture_requested();
         let (tx, rx) = oneshot::channel();
         session.register_capture_waiter(task_id.clone(), tx);
 
@@ -451,10 +538,12 @@ impl ServiceInner {
             Ok(Ok(Err(err))) => {
                 // 故障事件已把 pending 任务记为对应的 fault 错误；这里把同一错误
                 // 立即返回给 capture 调用方，而不是继续等待直到 30 秒超时。
+                self.perf.capture_failed();
                 session.take_pending(seq);
                 return Err(err);
             }
             _ => {
+                self.perf.capture_failed();
                 session.take_pending(seq);
                 self.ledger
                     .lock()
@@ -464,6 +553,11 @@ impl ServiceInner {
             }
         };
 
+        self.perf.capture_succeeded(
+            capture_started.elapsed(),
+            image.metadata.bytes,
+            image.png_path.as_str(),
+        );
         Ok(CaptureResult {
             task_id,
             status: TaskStatus::Succeeded,
@@ -621,11 +715,13 @@ impl ServiceInner {
     fn ensure_queue_capacity(&self, request_id: &str) -> Result<(), ErrorBody> {
         let ledger = self.ledger.lock().unwrap();
         if ledger.active_count_excluding(request_id) >= self.config.queue_capacity {
+            self.perf.queue_rejected_full();
             return Err(ErrorBody::new(
                 ErrorCode::QueueFull,
                 "命令有界队列已满，请稍后重试",
             ));
         }
+        self.perf.queue_accepted();
         Ok(())
     }
 
@@ -659,6 +755,11 @@ impl ServiceInner {
             run_dir: session.run_dir.clone(),
             worker_command: self.config.worker_command.clone(),
         };
+        if generation > 1 {
+            self.perf.worker_restart();
+        } else {
+            self.perf.worker_spawn();
+        }
         let worker = WorkerProcess::spawn(
             spawn_args,
             session.diagnostics.clone(),
@@ -686,6 +787,7 @@ impl ServiceInner {
             .await
             .map_err(|e| worker_failed(&format!("open 命令发送失败: {e}")))?;
         session.pending.lock().unwrap().insert(seq, task_id);
+        self.persist_checkpoint(&session);
 
         let svc = self.clone();
         let sess = session.clone();
@@ -734,6 +836,7 @@ impl ServiceInner {
                 if let Some(snap) = session.state.lock().unwrap().snapshot.clone() {
                     self.subs.publish_snapshot(&snap);
                 }
+                self.persist_checkpoint(&session);
             }
             WorkerEvent::Progress(progress) => {
                 session.state.lock().unwrap().phase = progress.phase;
@@ -742,6 +845,7 @@ impl ServiceInner {
                 let snapshot = state_ev.snapshot;
                 session.state.lock().unwrap().apply_snapshot(snapshot.clone());
                 self.subs.publish_snapshot(&snapshot);
+                self.persist_checkpoint(&session);
             }
             WorkerEvent::CaptureDone(done) => {
                 let pair_seq = done.command_seq.unwrap_or(event.seq);
@@ -761,6 +865,12 @@ impl ServiceInner {
                     latest_png_path: Some(image.png_path.clone()),
                     snapshot: None,
                 });
+                {
+                    let mut st = session.state.lock().unwrap();
+                    st.latest_frame_at = Some(image.metadata.physics_sample_time.clone());
+                    st.latest_png_path = Some(image.png_path.clone());
+                }
+                self.persist_checkpoint(&session);
             }
             WorkerEvent::MotionDone(done) => {
                 let pair_seq = done.command_seq.unwrap_or(event.seq);
@@ -776,6 +886,7 @@ impl ServiceInner {
                 if let Some(snap) = session.state.lock().unwrap().snapshot.clone() {
                     self.subs.publish_snapshot(&snap);
                 }
+                self.persist_checkpoint(&session);
             }
             WorkerEvent::Fault(fault) => {
                 let pending = session.clear_pending();
@@ -810,6 +921,7 @@ impl ServiceInner {
                     session.state.lock().unwrap().generation,
                     error,
                 );
+                self.persist_checkpoint(&session);
             }
         }
     }
@@ -840,6 +952,18 @@ impl ServiceInner {
                 format!("工程文件不存在: {path}"),
             ));
         }
+        let (len, modified_ns) = key_for_path(p).map_err(|msg| {
+            ErrorBody::new(ErrorCode::InvalidArgument, msg)
+        })?;
+        if let Some(digest) = self.digest_cache.lock().unwrap().get_fresh(path, len, modified_ns) {
+            self.perf.digest_hit();
+            return Ok(digest);
+        }
+        let had_old = self.digest_cache.lock().unwrap().contains(path);
+        if had_old {
+            self.perf.digest_invalidation();
+        }
+        self.perf.digest_miss();
         let bytes = std::fs::read(p).map_err(|e| {
             ErrorBody::new(ErrorCode::Internal, format!("工程读取失败: {e}"))
         })?;
@@ -850,13 +974,130 @@ impl ServiceInner {
             .unwrap_or_else(|| path.to_string());
         let project_version = ProjectVersion::from_content_sha256(&sha)
             .map_err(|_| ErrorBody::new(ErrorCode::Internal, "工程摘要非法"))?;
-        Ok(ProjectDigest {
+        let digest = ProjectDigest {
             path: path.to_string(),
             name,
             bytes: bytes.len() as u64,
             sha256: sha,
             project_version: Some(project_version),
-        })
+        };
+        self.digest_cache
+            .lock()
+            .unwrap()
+            .insert(path, len, modified_ns, digest.clone());
+        Ok(digest)
+    }
+
+    /// 保存该会话的检查点（状态快照 + 工程摘要 + 台账结果）。
+    fn persist_checkpoint(&self, session: &Arc<Session>) {
+        let (
+            generation,
+            project,
+            phase,
+            snapshot,
+            open_task_id,
+            stopped,
+            latest_frame_at,
+            latest_png_path,
+        ) = {
+            let st = session.state.lock().unwrap();
+            (
+                st.generation,
+                st.project.clone(),
+                st.phase,
+                st.snapshot.clone(),
+                st.open_task_id.clone(),
+                st.stopped,
+                st.latest_frame_at.clone(),
+                st.latest_png_path.clone(),
+            )
+        };
+        let requests = self.ledger.lock().unwrap().export_session(session.id.as_str());
+        let updated_at = now_rfc3339();
+        let cp = SessionCheckpoint {
+            version: 1,
+            session_id: session.id.to_string(),
+            generation,
+            project,
+            phase,
+            snapshot,
+            open_task_id,
+            stopped,
+            latest_frame_at,
+            latest_png_path,
+            updated_at: updated_at.clone(),
+            requests,
+        };
+        let path = SessionCheckpoint::path_for(&self.config.run_root, session.id.as_str());
+        if let Err(err) = atomic_write_json(&path, &cp) {
+            let _ = session
+                .diagnostics
+                .append_stderr(&format!("检查点写入失败: {err}"));
+        } else {
+            *self.last_checkpoint_at.lock().unwrap() = Some(updated_at);
+            self.recovery
+                .lock()
+                .unwrap()
+                .insert(session.id.to_string(), cp);
+        }
+    }
+
+    /// M2：汇总并落盘性能 / 稳定性指标。
+    async fn metrics(&self, params: MetricsParams) -> Result<MetricsSnapshot, ErrorBody> {
+        let include_tasks = params.include_tasks.unwrap_or(true);
+        let limit = params.history_limit.unwrap_or(100).min(1000);
+        let (queue, tasks) = {
+            let ledger = self.ledger.lock().unwrap();
+            let depth = ledger.active_count();
+            let queue = self.perf.queue_metrics(
+                self.config.queue_capacity,
+                depth,
+                ledger.peak_depth(),
+            );
+            let tasks = ledger.task_metrics(include_tasks, limit);
+            (queue, tasks)
+        };
+        let (active_subs, delivered, dropped_slow, dropped_by_topic) = self.subs.stats();
+        let subscriptions = studio_protocol::SubscriptionMetrics {
+            active: active_subs,
+            delivered,
+            dropped_slow,
+            dropped_by_topic,
+        };
+        let map = self.sessions.read().await;
+        let mut worker_pids = Vec::new();
+        for session in map.values() {
+            if let Some(worker) = session.worker.lock().unwrap().as_ref() {
+                worker_pids.push(worker.pid());
+            }
+        }
+        let process = process_metrics(map.len(), worker_pids, active_subs);
+        drop(map);
+        let (recovered_sessions, last_checkpoint_at) = {
+            let recovery = self.recovery.lock().unwrap();
+            let sessions = recovery.values().filter(|cp| !cp.stopped).count();
+            let last = self.last_checkpoint_at.lock().unwrap().clone();
+            (sessions, last)
+        };
+        let recovery = studio_protocol::RecoveryMetrics {
+            checkpoints_loaded: self.checkpoints_loaded,
+            recovered_sessions,
+            recovered_tasks: self.recovered_tasks,
+            resumed_generations: self.resumed_generations.load(Ordering::Relaxed),
+            last_checkpoint_at,
+        };
+        let snapshot = self.perf.build_snapshot(
+            queue,
+            tasks,
+            process,
+            subscriptions,
+            recovery,
+        );
+        // 落盘失败不应让指标查询失败；错误写入诊断流便于排查。
+        if let Err(err) = MetricsCollector::persist(&self.config.run_root, &snapshot) {
+            eprintln!("metrics persist failed: {err}");
+        }
+        Ok(snapshot)
     }
 
     fn synthetic_snapshot(&self, session_id: &SessionId, state: &SessionState) -> SessionSnapshot {
@@ -893,6 +1134,7 @@ impl ServiceInner {
             );
         }
         session.state.lock().unwrap().mark_stopped();
+        self.persist_checkpoint(session);
     }
 
     /// 停止全部会话并清理端点 / 发现文件 / 锁。

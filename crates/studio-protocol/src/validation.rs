@@ -92,6 +92,7 @@ pub fn validate_request(req: &RequestEnvelope) -> Result<(), ErrorBody> {
                 return Err(invalid("result.params 必须提供 task_id 或 request_id 之一"));
             }
         }
+        Method::Metrics => {}
         Method::Subscribe => {
             let Some(topics) = v.get("topics").and_then(Value::as_array) else {
                 return Err(invalid("subscribe.params.topics 必须是非空数组"));

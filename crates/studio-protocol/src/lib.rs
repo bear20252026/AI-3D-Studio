@@ -39,6 +39,7 @@ pub mod envelope;
 pub mod error;
 pub mod fingerprint;
 pub mod ids;
+pub mod metrics;
 pub mod payloads;
 pub mod state;
 pub mod subscription;
@@ -57,6 +58,10 @@ pub use envelope::{RequestEnvelope, ResponseEnvelope};
 pub use error::{AssetRequirement, ConsentRequirement, ErrorBody, ErrorDetails};
 pub use fingerprint::{classify, fingerprint, ReplayDecision};
 pub use ids::{Generation, ProjectVersion, RequestId, SessionId, TargetObjectId, TaskId};
+pub use metrics::{
+    CacheMetrics, FrameMetrics, MetricsParams, MetricsSnapshot, ProcessMetrics, QueueMetrics,
+    RecoveryMetrics, SubscriptionMetrics, TaskMetrics, TaskTiming,
+};
 pub use payloads::{
     CaptureParams, CaptureResult, ClientInfo, HelloParams, MotionParams,
     MotionResult, MotionStep, OpenOptions, OpenParams, OpenResult, ResultParams,

@@ -45,6 +45,9 @@ impl Subscription {
 #[derive(Debug, Default)]
 pub struct Subscriptions {
     inner: Mutex<HashMap<String, Arc<Subscription>>>,
+    delivered: AtomicU64,
+    dropped_slow: AtomicU64,
+    dropped_by_topic: AtomicU64,
 }
 
 impl Subscriptions {
@@ -73,6 +76,16 @@ impl Subscriptions {
     /// 当前订阅数。
     pub fn count(&self) -> usize {
         self.inner.lock().unwrap().len()
+    }
+
+    /// 推送统计（M2 慢消费者语义埋点）。
+    pub fn stats(&self) -> (usize, u64, u64, u64) {
+        (
+            self.count(),
+            self.delivered.load(Ordering::Relaxed),
+            self.dropped_slow.load(Ordering::Relaxed),
+            self.dropped_by_topic.load(Ordering::Relaxed),
+        )
     }
 
     /// 推送最新快照（`state` 主题）。
@@ -119,8 +132,17 @@ impl Subscriptions {
                 event: event.clone(),
             };
             // 有界队列：慢消费者满则丢弃（最新值语义），不阻塞服务端。
-            let _ = sub.tx.try_send(envelope);
-            let _ = topic;
+            match sub.tx.try_send(envelope) {
+                Ok(()) => {
+                    self.delivered.fetch_add(1, Ordering::Relaxed);
+                }
+                Err(_) => {
+                    self.dropped_slow.fetch_add(1, Ordering::Relaxed);
+                    if topic == Topic::Fault {
+                        self.dropped_by_topic.fetch_add(1, Ordering::Relaxed);
+                    }
+                }
+            }
         }
     }
 }

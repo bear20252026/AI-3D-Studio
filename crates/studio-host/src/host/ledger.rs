@@ -7,10 +7,13 @@
 //! - 任务结果按 `task_id` 或原 `request_id` 留存，客户端断线后仍可查询。
 
 use std::collections::HashMap;
+use std::time::Instant;
+
+use serde::{Deserialize, Serialize};
 
 use studio_protocol::{
     classify, fingerprint, ErrorBody, ErrorCode, ReplayDecision, RequestEnvelope,
-    ResponseEnvelope, TaskRecord, TaskStatus,
+    ResponseEnvelope, TaskMetrics, TaskRecord, TaskStatus, TaskTiming,
 };
 
 use super::time::now_rfc3339;
@@ -30,11 +33,27 @@ pub struct LedgerEntry {
     pub response: Option<ResponseEnvelope>,
 }
 
-/// 台账：按请求 ID 与任务号双索引。
+/// 可落盘 / 恢复的台账条目（检查点使用）。
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct CheckpointEntry {
+    pub envelope: RequestEnvelope,
+    pub fingerprint: String,
+    pub task_id: Option<String>,
+    pub record: TaskRecord,
+    pub response: Option<ResponseEnvelope>,
+}
+
+/// 台账：按请求 ID 与任务号双索引，并记录 M2 任务耗时 / 队列峰值。
 #[derive(Debug, Default)]
 pub struct Ledger {
     by_request: HashMap<String, LedgerEntry>,
     by_task: HashMap<String, String>,
+    submitted: u64,
+    succeeded: u64,
+    failed: u64,
+    peak_active: usize,
+    task_started: HashMap<String, Instant>,
+    timings: Vec<TaskTiming>,
 }
 
 /// 受理结果：是回放已有记录，还是新受理。
@@ -58,9 +77,15 @@ impl Ledger {
             Some(existing) => match classify(&existing.envelope, &envelope) {
                 ReplayDecision::Replay => Admission::Replay(Box::new(existing.clone())),
                 ReplayDecision::Conflict => Admission::Conflict,
-                ReplayDecision::New => Admission::New(self.insert(envelope, fp)),
+                ReplayDecision::New => {
+                    self.submitted += 1;
+                    Admission::New(self.insert(envelope, fp))
+                }
             },
-            None => Admission::New(self.insert(envelope, fp)),
+            None => {
+                self.submitted += 1;
+                Admission::New(self.insert(envelope, fp))
+            }
         }
     }
 
@@ -89,7 +114,10 @@ impl Ledger {
         if let Some(entry) = self.by_request.get_mut(request_id) {
             entry.task_id = Some(task_id.clone());
             entry.record.task_id = task_id.clone();
-            self.by_task.insert(task_id, request_id.to_string());
+            self.by_task.insert(task_id.clone(), request_id.to_string());
+            self.task_started.insert(task_id, Instant::now());
+            let active = self.active_count();
+            if active > self.peak_active { self.peak_active = active; }
         }
     }
 
@@ -133,6 +161,11 @@ impl Ledger {
             entry.record.completed_at = Some(now_rfc3339());
             entry.record.result = Some(result);
             entry.record.error = None;
+            let task_id = task_id.to_string();
+            let req_id = req.clone();
+            let method = entry.envelope.method;
+            self.finish_timing(&task_id, Some(req_id), method, "succeeded");
+            self.succeeded += 1;
         }
     }
 
@@ -145,6 +178,10 @@ impl Ledger {
             entry.record.status = TaskStatus::Failed;
             entry.record.completed_at = Some(now_rfc3339());
             entry.record.error = Some(error);
+            let task_id = task_id.to_string();
+            let method = entry.envelope.method;
+            self.finish_timing(&task_id, Some(req.clone()), method, "failed");
+            self.failed += 1;
         }
     }
 
@@ -162,6 +199,70 @@ impl Ledger {
         entry.record.status = TaskStatus::Failed;
         entry.record.completed_at = Some(now_rfc3339());
         entry.record.error = Some(ErrorBody::new(code, message.to_string()).with_details(details));
+    }
+
+    fn finish_timing(&mut self, task_id: &str, request_id: Option<String>, method: studio_protocol::Method, status: &str) {
+        let started = self.task_started.remove(task_id).unwrap_or_else(Instant::now);
+        if self.timings.len() >= 500 { self.timings.remove(0); }
+        self.timings.push(TaskTiming {
+            task_id: task_id.to_string(),
+            request_id,
+            method: Some(serde_json::to_string(&method).unwrap_or_default().trim_matches('"').to_string()),
+            status: status.to_string(),
+            duration_ms: started.elapsed().as_secs_f64() * 1000.0,
+            finished_at: now_rfc3339(),
+        });
+    }
+
+    /// M2 任务指标（含可选耗时明细）。
+    pub fn task_metrics(&self, include_tasks: bool, limit: usize) -> TaskMetrics {
+        let active = self.by_request.values().filter(|e| {
+            e.task_id.is_some() && matches!(e.record.status, TaskStatus::Queued | TaskStatus::Running)
+        }).count() as u64;
+        let timings = if include_tasks {
+            let n = limit.min(1000);
+            let skip = self.timings.len().saturating_sub(n);
+            self.timings[skip..].to_vec()
+        } else { Vec::new() };
+        TaskMetrics {
+            submitted: self.submitted,
+            succeeded: self.succeeded,
+            failed: self.failed,
+            active,
+            timings,
+        }
+    }
+
+    pub fn peak_depth(&self) -> usize { self.peak_active }
+
+    /// 导出某会话的台账条目，用于检查点落盘。
+    pub fn export_session(&self, session_id: &str) -> Vec<CheckpointEntry> {
+        self.by_request.values()
+            .filter(|e| e.envelope.session_id.as_ref().map(|s| s.as_str()) == Some(session_id))
+            .map(|e| CheckpointEntry {
+                envelope: e.envelope.clone(),
+                fingerprint: e.fingerprint.clone(),
+                task_id: e.task_id.clone(),
+                record: e.record.clone(),
+                response: e.response.clone(),
+            })
+            .collect()
+    }
+
+    /// 恢复检查点条目：重建请求 / 任务索引与幂等回放，不重复执行副作用。
+    pub fn restore_entry(&mut self, entry: CheckpointEntry) {
+        let req_id = entry.envelope.request_id.as_str().to_string();
+        let task_id = entry.task_id.clone();
+        self.by_request.insert(req_id.clone(), LedgerEntry {
+            envelope: entry.envelope,
+            fingerprint: entry.fingerprint,
+            task_id: task_id.clone(),
+            record: entry.record,
+            response: entry.response,
+        });
+        if let Some(tid) = task_id {
+            self.by_task.insert(tid, req_id);
+        }
     }
 
     /// 会话数（台账中尚在执行的任务归属，供 hello / 发现文件参考）。
