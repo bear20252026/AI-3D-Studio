@@ -14,6 +14,8 @@
 #   - crates/studio-characters M5 游戏角色：ThreadFit 接触 / 动态骨骼 / 独立穿脱 / 十指 / 穿透残留压力测试
 #   - crates/studio-creators M6 通用创作：可注册程序化生成器与非人物件端到端创作流程
 #   - crates/studio-bench    性能基准（release，固定输入/种子，输出中位数/P95/均值）
+#   - crates/studio-project 原版 .humanoit 只读归档适配层（保留兼容）
+#   - crates/studio-scene    Issue #13 Phase 1 原生快速场景加载器（humanoit/glTF/USD/Blender 桥接/缓存）
 
 [workspace]
 resolver = "2"
@@ -34,6 +36,7 @@ members = [
     "crates/studio-project",
     "crates/studio-physics",
     "crates/studio-render",
+    "crates/studio-scene",
 ]
 
 [workspace.package]
@@ -46,3 +49,7 @@ license = "MIT"
 serde = { version = "1.0", features = ["derive"] }
 serde_json = "1.0"
 sha2 = "0.10"
+gltf = "1.4"
+rayon = "1.12"
+memmap2 = "0.9"
+openusd = "0.9"

@@ -1,0 +1,30 @@
+[package]
+name = "studio-scene"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Issue #13 Phase 1 原生快速场景加载器：.humanoit / glTF(.glb) / OpenUSD(.usda,.usdc,.usdz) 只读导入与最小 .glb 导出、SHA-256 键控 mmap 缓存、分阶段进度回调；跨平台纯 Rust，core 不引入平台特定 cfg。"
+
+[features]
+default = ["usd-openusd"]
+# 通过纯 Rust MIT 的 `openusd`（mxpv/openusd）解析 OpenUSD；关闭后 USD 路径返回明确的未启用错误。
+usd-openusd = ["dep:openusd"]
+
+[dependencies]
+serde.workspace = true
+serde_json.workspace = true
+sha2.workspace = true
+gltf.workspace = true
+rayon.workspace = true
+memmap2.workspace = true
+openusd = { workspace = true, optional = true }
+studio-geometry = { path = "../studio-geometry" }
+studio-project = { path = "../studio-project" }
+clap = { version = "4.6", features = ["derive"] }
+
+[dev-dependencies]
+tempfile = "3"
+
+[[bin]]
+name = "studio-scene-bench"
+path = "src/bin/scene_bench.rs"
