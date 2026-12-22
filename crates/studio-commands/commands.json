@@ -787,6 +787,42 @@
           }
         }
       }
+    },
+    {
+      "name": "creation.generators",
+      "description": "M6 列出已注册的程序化生成器（内置 lantern 提灯 / chair 椅子等）。",
+      "transport": "local",
+      "requires_session": false,
+      "mutating": false,
+      "input_schema": {
+        "type": "object",
+        "properties": {}
+      }
+    },
+    {
+      "name": "creation.pipeline",
+      "description": "M6 通用创作端到端：选择生成器→生成并校验几何→保存重载→候选 revision 提交→variant 候选→回退校验→非法候选拒绝→多视角渲染与差异报告；需要全新工作目录。",
+      "transport": "local",
+      "requires_session": false,
+      "mutating": true,
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "generator_id": {
+            "type": "string"
+          },
+          "params": {
+            "type": "object"
+          },
+          "output_dir": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "generator_id",
+          "output_dir"
+        ]
+      }
     }
   ]
 }

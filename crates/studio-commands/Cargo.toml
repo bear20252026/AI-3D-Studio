@@ -22,6 +22,7 @@ studio-revisions = { path = "../studio-revisions" }
 studio-script = { path = "../studio-script" }
 studio-validation = { path = "../studio-validation" }
 studio-characters = { path = "../studio-characters" }
+studio-creators = { path = "../studio-creators" }
 
 [[test]]
 name = "mcp"

@@ -20,6 +20,7 @@ use studio_geometry::{demo_character_document, make_sword_mesh, GeometryDocument
 use studio_revisions::{RevisionManager, RevisionStore};
 use studio_script::{run_python_script, ScriptPolicy};
 use studio_characters::{build_character, run_character_stress, report_json_summary, ten_finger_action, BodyType};
+use studio_creators::{default_registry, pipeline_summary, run_creation_pipeline};
 use studio_validation::{
     canonical_views, evaluate_feedback_round, report_summary, save_round_report, ActionSpec, CameraSpec,
     FeedbackConfig, StaticVisualReviewer, UnconfiguredVisualReviewer, VisualIssue, VisualReviewer,
@@ -261,6 +262,19 @@ pub fn execute_local(work_root: &Path, name: &str, params: &Value) -> Result<Val
             let dir = resolve_path(work_root, &req_str(params, "output_dir")?);
             let rep = run_character_stress(&dir).map_err(|e| CommandError::new("character_stress_failed", e))?;
             Ok(report_json_summary(&rep))
+        }
+        "creation.generators" => {
+            let reg = default_registry().map_err(|e| CommandError::new("creator_registry_failed", e))?;
+            Ok(json!({"generators": reg.list()}))
+        }
+        "creation.pipeline" => {
+            let generator_id = req_str(params, "generator_id")?;
+            let out_dir = resolve_path(work_root, &req_str(params, "output_dir")?);
+            let gen_params = params.get("params").cloned().unwrap_or_else(|| json!({}));
+            let reg = default_registry().map_err(|e| CommandError::new("creator_registry_failed", e))?;
+            let rep = run_creation_pipeline(&reg, &generator_id, &gen_params, &out_dir)
+                .map_err(|e| CommandError::new("creation_failed", e))?;
+            Ok(pipeline_summary(&rep))
         }
         "character.ten_fingers" => {
             let frames = params.get("frames").and_then(Value::as_u64).unwrap_or(6) as u32;

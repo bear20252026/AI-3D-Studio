@@ -1,0 +1,14 @@
+[package]
+name = "studio-creators"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "M6 通用创作：可注册的程序化生成器（提灯 / 椅子等非人物件）、生成→校验→候选版本→回退→渲染/报告完整流程。"
+
+[dependencies]
+serde.workspace = true
+serde_json.workspace = true
+sha2.workspace = true
+studio-geometry = { path = "../studio-geometry" }
+studio-revisions = { path = "../studio-revisions" }
+studio-validation = { path = "../studio-validation" }

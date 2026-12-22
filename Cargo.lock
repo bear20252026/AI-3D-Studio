@@ -3238,9 +3238,22 @@ dependencies = [
  "serde_json",
  "sha2",
  "studio-characters",
+ "studio-creators",
  "studio-geometry",
  "studio-revisions",
  "studio-script",
+ "studio-validation",
+]
+
+[[package]]
+name = "studio-creators"
+version = "0.1.0"
+dependencies = [
+ "serde",
+ "serde_json",
+ "sha2",
+ "studio-geometry",
+ "studio-revisions",
  "studio-validation",
 ]
 
