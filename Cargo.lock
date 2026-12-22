@@ -3214,8 +3214,29 @@ dependencies = [
  "clap",
  "serde",
  "serde_json",
+ "studio-commands",
  "studio-protocol",
  "tokio",
+]
+
+[[package]]
+name = "studio-commands"
+version = "0.1.0"
+dependencies = [
+ "serde",
+ "serde_json",
+ "sha2",
+ "studio-geometry",
+ "studio-revisions",
+ "studio-script",
+]
+
+[[package]]
+name = "studio-geometry"
+version = "0.1.0"
+dependencies = [
+ "serde",
+ "serde_json",
 ]
 
 [[package]]
@@ -3239,6 +3260,24 @@ dependencies = [
  "serde",
  "serde_json",
  "sha2",
+]
+
+[[package]]
+name = "studio-revisions"
+version = "0.1.0"
+dependencies = [
+ "serde",
+ "serde_json",
+ "sha2",
+]
+
+[[package]]
+name = "studio-script"
+version = "0.1.0"
+dependencies = [
+ "libc",
+ "serde",
+ "serde_json",
 ]
 
 [[package]]

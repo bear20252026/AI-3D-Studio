@@ -1073,12 +1073,12 @@ impl ServiceInner {
         }
         let process = process_metrics(map.len(), worker_pids, active_subs);
         drop(map);
-        let (recovered_sessions, last_checkpoint_at) = {
+        let recovered_sessions = {
             let recovery = self.recovery.lock().unwrap();
-            let sessions = recovery.values().filter(|cp| !cp.stopped).count();
-            let last = self.last_checkpoint_at.lock().unwrap().clone();
-            (sessions, last)
+            recovery.values().filter(|cp| !cp.stopped).count()
         };
+        // 锁顺序：recovery 释放后再取 last_checkpoint_at，避免与 persist_checkpoint 相反顺序死锁。
+        let last_checkpoint_at = self.last_checkpoint_at.lock().unwrap().clone();
         let recovery = studio_protocol::RecoveryMetrics {
             checkpoints_loaded: self.checkpoints_loaded,
             recovered_sessions,

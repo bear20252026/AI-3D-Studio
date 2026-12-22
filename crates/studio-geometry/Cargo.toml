@@ -1,0 +1,10 @@
+[package]
+name = "studio-geometry"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "M3 底层几何读写：网格顶点 / 索引 / 法线 / UV、对象 / 骨骼 / 材质，支持新增网格与骨骼权重绑定。"
+
+[dependencies]
+serde.workspace = true
+serde_json.workspace = true

@@ -14,6 +14,7 @@ mod motion;
 mod request_id;
 mod transport;
 
+use std::path::PathBuf;
 use std::process::ExitCode;
 use std::time::Duration;
 
@@ -60,6 +61,11 @@ async fn main() -> ExitCode {
         }
     };
 
+    // M3：统一命令清单与本地命令不依赖 host 连接，直接输出机器可读 JSON 信封。
+    if let Some(code) = handle_local(&cli, &request_id) {
+        return code;
+    }
+
     let endpoint = resolve(cli.conn.endpoint.as_deref(), &cli.conn.instance);
     let timeout = resolve_timeout(&cli.conn);
 
@@ -81,9 +87,68 @@ async fn main() -> ExitCode {
     ExitCode::from(outcome.exit_code as u8)
 }
 
+/// M3 本地命令：`commands` 与 `tool`。返回 `Some(exit)` 表示已处理并输出 JSON。
+fn handle_local(cli: &Cli, request_id: &RequestId) -> Option<ExitCode> {
+    match &cli.command {
+        Command::Commands => {
+            let outcome = CliOutcome {
+                exit_code: EXIT_OK,
+                envelope: exit::success_envelope(request_id, studio_commands::registry_value()),
+                hint: None,
+            };
+            emit(&outcome);
+            Some(ExitCode::from(outcome.exit_code as u8))
+        }
+        Command::Tool { name, params, params_file, root } => {
+            let parsed = (|| -> Result<Value, String> {
+                match (params, params_file) {
+                    (Some(raw), None) => serde_json::from_str::<Value>(raw).map_err(|e| format!("--params 不是合法 JSON: {e}")),
+                    (None, Some(file)) => {
+                        let bytes = std::fs::read(file).map_err(|e| format!("读取参数文件失败: {e}"))?;
+                        serde_json::from_slice::<Value>(&bytes).map_err(|e| format!("参数文件不是合法 JSON: {e}"))
+                    }
+                    (None, None) => Ok(json!({})),
+                    (Some(_), Some(_)) => Err("--params 与 --params-file 不能同时使用".into()),
+                }
+            })();
+            let base = root.clone().unwrap_or_else(|| std::env::current_dir().unwrap_or_else(|_| PathBuf::from(".")));
+            let outcome = match parsed {
+                Err(message) => CliOutcome {
+                    exit_code: exit::EXIT_USAGE,
+                    envelope: error_envelope(Some(request_id), local_code::INVALID_ARGUMENT, &message, false, None),
+                    hint: Some(message),
+                },
+                Ok(params) => match studio_commands::execute_local(&base, name, &params) {
+                    Ok(result) => CliOutcome {
+                        exit_code: EXIT_OK,
+                        envelope: exit::success_envelope(request_id, result),
+                        hint: None,
+                    },
+                    Err(err) => {
+                        let envelope = error_envelope(Some(request_id), &err.code, &err.message, false, Some(err.details));
+                        CliOutcome {
+                            exit_code: exit::EXIT_SERVICE_ERROR,
+                            envelope,
+                            hint: Some(err.message),
+                        }
+                    }
+                },
+            };
+            emit(&outcome);
+            Some(ExitCode::from(outcome.exit_code as u8))
+        }
+        _ => None,
+    }
+}
+
 /// 构建待发请求；本地参数错误时直接返回失败信封。
 async fn dispatch(cli: &Cli, request_id: RequestId) -> Result<PreparedRequest, CliOutcome> {
     match &cli.command {
+        Command::Commands | Command::Tool { .. } => Err(usage_outcome(
+            Some(request_id.clone()),
+            "本地命令应已由 handle_local 处理",
+        )),
+
         Command::Hello => {
             let params = json!({
                 "client_protocol_version": PROTOCOL_VERSION,

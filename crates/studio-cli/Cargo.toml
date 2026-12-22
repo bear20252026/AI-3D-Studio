@@ -14,6 +14,7 @@ path = "src/main.rs"
 serde.workspace = true
 serde_json.workspace = true
 studio-protocol = { path = "../studio-protocol" }
+studio-commands = { path = "../studio-commands" }
 
 clap = { version = "4.6", features = ["derive", "wrap_help", "env"] }
 tokio = { version = "1.55", features = ["rt-multi-thread", "macros", "net", "time", "io-util"] }

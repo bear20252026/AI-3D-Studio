@@ -1,13 +1,15 @@
-# AI-3D-Studio · M1 Cargo workspace (M1-01: protocol v1)
+
+# AI-3D-Studio · M1–M3 Cargo workspace
 #
 # 成员包：
-#   - crates/studio-protocol  会话协议 v1 的类型、Serde 序列化、校验与错误码（本任务交付）
-#   - crates/studio-host      studiod 常驻服务骨架（M1-05 接管业务逻辑）
-#   - crates/studio-cli       studio 命令行骨架（M1-06 接管业务逻辑）
-#
-# 依赖版本统一在本文件 [workspace.dependencies] 声明，各包按需继承。
-# tokio / clap / tracing 为后续 05、06 预留，本任务没有包实际启用它们，
-# 因此初始 Cargo.lock 中不包含其传递依赖；05/06 启用时再随锁文件更新。
+#   - crates/studio-protocol  会话协议 v1 的类型、Serde 序列化、校验与错误码
+#   - crates/studio-host      studiod 常驻服务（M1-05；M2 指标/检查点/恢复）
+#   - crates/studio-cli       studio 命令行（M1-06；M2 metrics / M3 tool）
+#   - crates/studio-viewer    egui/eframe 观察窗口（M1-08）
+#   - crates/studio-geometry  M3 几何 / 骨骼 / 材质读写与剑网格生成
+#   - crates/studio-revisions M3 revision fork / candidate / commit / rollback 与冲突检查
+#   - crates/studio-script    M3 独立进程脚本执行与权限 / 资源限制
+#   - crates/studio-commands  M3 统一命令注册表（CLI / MCP / Python SDK 共用）与 studio-mcp
 
 [workspace]
 resolver = "2"
@@ -16,6 +18,10 @@ members = [
     "crates/studio-host",
     "crates/studio-cli",
     "crates/studio-viewer",
+    "crates/studio-geometry",
+    "crates/studio-revisions",
+    "crates/studio-script",
+    "crates/studio-commands",
 ]
 
 [workspace.package]
@@ -28,6 +34,3 @@ license = "MIT"
 serde = { version = "1.0", features = ["derive"] }
 serde_json = "1.0"
 sha2 = "0.10"
-
-# 后续 M1-05 host / M1-06 cli 将按需引入 tokio、clap、tracing、thiserror；
-# 本任务（01）没有包启用它们，初始 Cargo.lock 不含其传递依赖。

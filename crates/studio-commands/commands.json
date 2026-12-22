@@ -1,0 +1,613 @@
+{
+  "schema_version": 1,
+  "protocol_version": 1,
+  "commands": [
+    {
+      "name": "hello",
+      "description": "握手与版本协商，返回 host 能力列表。",
+      "transport": "host",
+      "method": "hello",
+      "requires_session": false,
+      "mutating": false,
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "client_protocol_version": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "client_protocol_version"
+        ]
+      }
+    },
+    {
+      "name": "open",
+      "description": "打开或复用工程会话，立即返回 task_id 与 generation。",
+      "transport": "host",
+      "method": "open",
+      "requires_session": true,
+      "mutating": true,
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "session_id": {
+            "type": "string"
+          },
+          "project_path": {
+            "type": "string"
+          },
+          "accepted_consents": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "session_id",
+          "project_path"
+        ]
+      }
+    },
+    {
+      "name": "status",
+      "description": "读取 host 侧最近状态快照（不依赖浏览器响应）。",
+      "transport": "host",
+      "method": "status",
+      "requires_session": true,
+      "mutating": false,
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "session_id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "session_id"
+        ]
+      }
+    },
+    {
+      "name": "motion",
+      "description": "提交动作时序任务。",
+      "transport": "host",
+      "method": "motion",
+      "requires_session": true,
+      "mutating": true,
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "session_id": {
+            "type": "string"
+          },
+          "sequence": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "seed": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "session_id",
+          "sequence"
+        ]
+      }
+    },
+    {
+      "name": "capture",
+      "description": "抓取无损 PNG 并返回本地路径与元数据。",
+      "transport": "host",
+      "method": "capture",
+      "requires_session": true,
+      "mutating": true,
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "session_id": {
+            "type": "string"
+          },
+          "view": {
+            "type": "string"
+          },
+          "width": {
+            "type": "integer"
+          },
+          "height": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "session_id"
+        ]
+      }
+    },
+    {
+      "name": "stop",
+      "description": "显式停止会话并回收 worker 进程树。",
+      "transport": "host",
+      "method": "stop",
+      "requires_session": true,
+      "mutating": true,
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "session_id": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "session_id"
+        ]
+      }
+    },
+    {
+      "name": "result",
+      "description": "按 task_id 或 request_id 查询留存结果。",
+      "transport": "host",
+      "method": "result",
+      "requires_session": false,
+      "mutating": false,
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "task_id": {
+            "type": "string"
+          },
+          "request_id": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    {
+      "name": "metrics",
+      "description": "M2 性能 / 稳定性指标快照（任务耗时、队列、帧、内存、缓存、恢复）。",
+      "transport": "host",
+      "method": "metrics",
+      "requires_session": false,
+      "mutating": false,
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "include_tasks": {
+            "type": "boolean"
+          },
+          "history_limit": {
+            "type": "integer"
+          }
+        }
+      }
+    },
+    {
+      "name": "geometry.read",
+      "description": "读取 *.geom.json：对象、网格顶点/索引/法线/UV、骨骼与材质。",
+      "transport": "local",
+      "requires_session": false,
+      "mutating": false,
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "path"
+        ]
+      }
+    },
+    {
+      "name": "geometry.write_mesh",
+      "description": "写入或替换网格对象的顶点、索引、法线、UV 与材质引用。",
+      "transport": "local",
+      "requires_session": false,
+      "mutating": true,
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "vertices": {
+            "type": "array"
+          },
+          "indices": {
+            "type": "array"
+          },
+          "normals": {
+            "type": "array"
+          },
+          "uvs": {
+            "type": "array"
+          },
+          "material": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "path",
+          "id",
+          "vertices",
+          "indices"
+        ]
+      }
+    },
+    {
+      "name": "geometry.create_document",
+      "description": "创建带默认人体骨骼（spine、hand_r）与钢材质的几何文档。",
+      "transport": "local",
+      "requires_session": false,
+      "mutating": true,
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "path"
+        ]
+      }
+    },
+    {
+      "name": "geometry.add_sword",
+      "description": "生成程序化剑网格并加入文档，可选立即绑定骨骼（如 bone:hand_r）。",
+      "transport": "local",
+      "requires_session": false,
+      "mutating": true,
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string"
+          },
+          "object_id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "bone_id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "path"
+        ]
+      }
+    },
+    {
+      "name": "geometry.bind_bone",
+      "description": "把对象的全部顶点按权重 1 绑定到指定骨骼并校验。",
+      "transport": "local",
+      "requires_session": false,
+      "mutating": true,
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string"
+          },
+          "object_id": {
+            "type": "string"
+          },
+          "bone_id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "path",
+          "object_id",
+          "bone_id"
+        ]
+      }
+    },
+    {
+      "name": "geometry.list_objects",
+      "description": "列出文档中的对象摘要（顶点/三角形/skin 骨骼）。",
+      "transport": "local",
+      "requires_session": false,
+      "mutating": false,
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "path"
+        ]
+      }
+    },
+    {
+      "name": "geometry.list_skeleton",
+      "description": "列出骨骼与材质。",
+      "transport": "local",
+      "requires_session": false,
+      "mutating": false,
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "path"
+        ]
+      }
+    },
+    {
+      "name": "revision.init",
+      "description": "初始化单一写入端 revision 存储（main）。",
+      "transport": "local",
+      "requires_session": false,
+      "mutating": true,
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "store": {
+            "type": "string"
+          },
+          "author": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    {
+      "name": "revision.fork",
+      "description": "从当前或指定 revision fork 一个候选版本。",
+      "transport": "local",
+      "requires_session": false,
+      "mutating": true,
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "store": {
+            "type": "string"
+          },
+          "candidate_id": {
+            "type": "string"
+          },
+          "base_revision": {
+            "type": "string"
+          },
+          "author": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "candidate_id"
+        ]
+      }
+    },
+    {
+      "name": "revision.edit_object",
+      "description": "向候选版本提交对象编辑（带基准对象哈希与共享骨骼依赖）。",
+      "transport": "local",
+      "requires_session": false,
+      "mutating": true,
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "store": {
+            "type": "string"
+          },
+          "candidate_id": {
+            "type": "string"
+          },
+          "object_id": {
+            "type": "string"
+          },
+          "payload": {},
+          "base_object_hash": {
+            "type": "string"
+          },
+          "bone_deps": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "candidate_id",
+          "object_id",
+          "payload"
+        ]
+      }
+    },
+    {
+      "name": "revision.edit_bone",
+      "description": "向候选版本提交骨骼编辑（带基准骨骼哈希）。",
+      "transport": "local",
+      "requires_session": false,
+      "mutating": true,
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "store": {
+            "type": "string"
+          },
+          "candidate_id": {
+            "type": "string"
+          },
+          "bone_id": {
+            "type": "string"
+          },
+          "payload": {},
+          "base_bone_hash": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "candidate_id",
+          "bone_id",
+          "payload"
+        ]
+      }
+    },
+    {
+      "name": "revision.commit",
+      "description": "提交候选：无冲突生成新 revision；冲突则拒绝并保留候选与冲突记录。",
+      "transport": "local",
+      "requires_session": false,
+      "mutating": true,
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "store": {
+            "type": "string"
+          },
+          "candidate_id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "candidate_id"
+        ]
+      }
+    },
+    {
+      "name": "revision.rollback",
+      "description": "回滚到指定历史 revision（生成新 revision，不删除历史）。",
+      "transport": "local",
+      "requires_session": false,
+      "mutating": true,
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "store": {
+            "type": "string"
+          },
+          "revision_id": {
+            "type": "string"
+          },
+          "author": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "revision_id"
+        ]
+      }
+    },
+    {
+      "name": "revision.rollback_candidate",
+      "description": "候选回退到 fork 基准并清空本地编辑（候选保留）。",
+      "transport": "local",
+      "requires_session": false,
+      "mutating": true,
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "store": {
+            "type": "string"
+          },
+          "candidate_id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "candidate_id"
+        ]
+      }
+    },
+    {
+      "name": "revision.show",
+      "description": "查看当前 revision、候选与写入日志（或指定 revision 状态）。",
+      "transport": "local",
+      "requires_session": false,
+      "mutating": false,
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "store": {
+            "type": "string"
+          },
+          "revision_id": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    {
+      "name": "script.run",
+      "description": "在隔离 Python 子进程中执行脚本（文件范围/网络/内存/时限/进程限制）。",
+      "transport": "local",
+      "requires_session": false,
+      "mutating": true,
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "root": {
+            "type": "string"
+          },
+          "script": {
+            "type": "string"
+          },
+          "allowed_paths": {
+            "type": "array"
+          },
+          "writable_paths": {
+            "type": "array"
+          },
+          "allow_network": {
+            "type": "boolean"
+          },
+          "memory_mb": {
+            "type": "integer"
+          },
+          "timeout_ms": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "root",
+          "script"
+        ]
+      }
+    },
+    {
+      "name": "demo.sword_lifecycle",
+      "description": "端到端演示：生成剑→绑定 hand_r→保存重载→提交 revision→回退并校验。",
+      "transport": "local",
+      "requires_session": false,
+      "mutating": true,
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "root": {
+            "type": "string"
+          },
+          "candidate_id": {
+            "type": "string"
+          },
+          "object_id": {
+            "type": "string"
+          },
+          "bone_id": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  ]
+}

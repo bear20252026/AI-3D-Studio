@@ -63,7 +63,10 @@
   - `m2_slow_consumer_drops_events_without_blocking`
   - `m2_checkpoint_recovers_results_state_and_generation_after_crash`
 - `cargo check -p studio-cli`、`cargo check -p studio-viewer` 通过（viewer 仅既有 dead_code 警告）。
-- 回归：M1 既有 host / protocol / assets 测试在提交前统一运行（见最终汇报）；`python3 scripts/verify.py` 保持 PASS。
+- 回归（2026-12-22 实跑）：`cargo test --workspace --exclude studio-viewer -- --test-threads=1` 全绿
+  （protocol 16 + contracts 18、host 单测 4 / `assets` 13 / `host` 24、CLI 11 等）；`python3 scripts/verify.py`
+  `Snapshot: 371 records, 0 mismatches` / `PASS`。`studio-viewer` 集成测试在 4GB 内存下需用
+  `CARGO_BUILD_JOBS=1` 串行链接（并行两个 lld 会互相等待），串行后 4/4 通过（见 M3 报告 §7）。
 
 ## 3. 未完成 / 阻塞（如实列出）
 

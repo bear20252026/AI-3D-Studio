@@ -1,0 +1,11 @@
+[package]
+name = "studio-script"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "M3 脚本隔离：独立 Python 子进程 + 文件范围 / 网络 / 内存 / 时限限制与权限分离策略。"
+
+[dependencies]
+serde.workspace = true
+serde_json.workspace = true
+libc = "0.2"

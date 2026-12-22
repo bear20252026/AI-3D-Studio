@@ -138,6 +138,22 @@ pub enum Command {
     },
     /// 握手 / 版本协商与服务信息。
     Hello,
+    /// 列出 CLI / MCP / Python SDK 共享的统一命令定义（M3）。
+    Commands,
+    /// 调用统一命令层中的本地命令（几何 / revision / 隔离脚本 / 演示）。
+    Tool {
+        /// 命令名，例如 `demo.sword_lifecycle`、`geometry.add_sword`、`revision.commit`、`script.run`。
+        name: String,
+        /// 参数 JSON 字符串。
+        #[arg(long, conflicts_with = "params_file")]
+        params: Option<String>,
+        /// 参数 JSON 文件路径。
+        #[arg(long = "params-file")]
+        params_file: Option<PathBuf>,
+        /// 本地工作根目录（相对文件路径的基准；默认当前目录）。
+        #[arg(long)]
+        root: Option<PathBuf>,
+    },
     /// 读取 host 性能 / 稳定性指标快照（M2：任务耗时、队列、帧、内存、恢复统计）。
     Metrics {
         /// 是否包含逐任务耗时明细（默认包含）。

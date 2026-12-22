@@ -1,0 +1,26 @@
+[package]
+name = "studio-commands"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "M3 统一命令层：CLI / MCP stdio JSON-RPC / Python SDK 共享 commands.json；本地几何、revision、脚本命令执行与 studio-mcp 服务。"
+
+[lib]
+name = "studio_commands"
+path = "src/lib.rs"
+
+[[bin]]
+name = "studio-mcp"
+path = "src/bin/studio-mcp.rs"
+
+[dependencies]
+serde.workspace = true
+serde_json.workspace = true
+sha2.workspace = true
+studio-geometry = { path = "../studio-geometry" }
+studio-revisions = { path = "../studio-revisions" }
+studio-script = { path = "../studio-script" }
+
+[[test]]
+name = "mcp"
+path = "tests/mcp.rs"
