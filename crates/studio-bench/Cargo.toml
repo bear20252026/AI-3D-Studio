@@ -1,0 +1,24 @@
+[package]
+name = "studio-bench"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "可复跑性能基准：固定输入 / 种子，输出中位数 / P95 / 均值（MS 每操作）。"
+
+[[bin]]
+name = "studio-bench"
+path = "src/main.rs"
+
+[dependencies]
+serde.workspace = true
+serde_json.workspace = true
+sha2.workspace = true
+tokio = { version = "1", features = ["rt", "macros", "sync", "time"] }
+studio-protocol = { path = "../studio-protocol" }
+studio-host = { path = "../studio-host" }
+studio-geometry = { path = "../studio-geometry" }
+studio-revisions = { path = "../studio-revisions" }
+studio-script = { path = "../studio-script" }
+studio-validation = { path = "../studio-validation" }
+studio-characters = { path = "../studio-characters" }
+studio-creators = { path = "../studio-creators" }

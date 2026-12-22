@@ -116,6 +116,9 @@ impl GeometryDocument {
         if self.schema_version != GEOMETRY_SCHEMA_VERSION {
             return Err(format!("不支持的几何文档 schema_version={}", self.schema_version));
         }
+        // 预构建材质 / 骨骼 ID 集合，避免逐对象 / 逐骨骼线性扫描。
+        let material_ids: std::collections::HashSet<&str> = self.materials.iter().map(|m| m.id.as_str()).collect();
+        let bone_ids_lookup: std::collections::HashSet<&str> = self.bones.iter().map(|b| b.id.as_str()).collect();
         let mut obj_ids = std::collections::HashSet::new();
         for o in &self.objects {
             if o.id.trim().is_empty() || !obj_ids.insert(o.id.as_str()) {
@@ -157,14 +160,14 @@ impl GeometryDocument {
                 }
             }
             if let Some(mat) = &o.material {
-                if !self.materials.iter().any(|m| &m.id == mat) {
+                if !material_ids.contains(mat.as_str()) {
                     return Err(format!("对象 {} 引用了不存在的材质 {}", o.id, mat));
                 }
             }
             if let Some(skin) = &o.skin {
                 let mut sum = vec![0.0f32; vcount];
                 for (bone, weights) in &skin.bone_weights {
-                    if !self.bones.iter().any(|b| &b.id == bone) {
+                    if !bone_ids_lookup.contains(bone.as_str()) {
                         return Err(format!("对象 {} 绑定了不存在的骨骼 {}", o.id, bone));
                     }
                     if weights.len() != vcount {
@@ -232,7 +235,7 @@ impl GeometryDocument {
             std::fs::create_dir_all(parent).map_err(|e| format!("创建目录失败: {e}"))?;
         }
         let tmp = path.with_extension(format!("tmp-{}", std::process::id()));
-        let bytes = serde_json::to_vec_pretty(self).map_err(|e| format!("序列化失败: {e}"))?;
+        let bytes = serde_json::to_vec(self).map_err(|e| format!("序列化失败: {e}"))?;
         std::fs::write(&tmp, bytes).map_err(|e| format!("写入临时几何文件失败: {e}"))?;
         std::fs::rename(&tmp, path).map_err(|e| format!("替换几何文件失败: {e}"))?;
         Ok(())

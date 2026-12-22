@@ -381,26 +381,26 @@ impl RevisionStore {
         let mut conflicts = Vec::new();
 
         for (bone_id, edit) in &cand.bone_edits {
-            let base_hash = base.state.bones.get(bone_id).map(|b| b.content_hash.clone());
-            let cur_hash = current.state.bones.get(bone_id).map(|b| b.content_hash.clone());
+            let base_hash = base.state.bones.get(bone_id).map(|b| b.content_hash.as_str());
+            let cur_hash = current.state.bones.get(bone_id).map(|b| b.content_hash.as_str());
             if base_hash != cur_hash {
                 conflicts.push(Conflict {
                     code: "stale_bone_write".into(), object_id: None, bone_id: Some(bone_id.clone()),
                     base_revision: cand.base_revision.clone(), current_revision: current.id.clone(),
-                    base_hash, current_hash: cur_hash,
+                    base_hash: base_hash.map(str::to_string), current_hash: cur_hash.map(str::to_string),
                     message: format!("骨骼 {bone_id} 在基准版本后被其他提交修改，过期骨骼写入被拒绝（候选哈希 {}）", edit.content_hash),
                 });
             }
         }
         // 对象依赖的骨骼集合：已有编辑的 deps + 基准对象携带的 deps。
         for (object_id, edit) in &cand.edits {
-            let base_obj_hash = base.state.objects.get(object_id).map(|o| o.content_hash.clone());
-            let cur_obj_hash = current.state.objects.get(object_id).map(|o| o.content_hash.clone());
+            let base_obj_hash = base.state.objects.get(object_id).map(|o| o.content_hash.as_str());
+            let cur_obj_hash = current.state.objects.get(object_id).map(|o| o.content_hash.as_str());
             if base_obj_hash != cur_obj_hash {
                 conflicts.push(Conflict {
                     code: "stale_object_write".into(), object_id: Some(object_id.clone()), bone_id: None,
                     base_revision: cand.base_revision.clone(), current_revision: current.id.clone(),
-                    base_hash: base_obj_hash.clone(), current_hash: cur_obj_hash.clone(),
+                    base_hash: base_obj_hash.map(str::to_string), current_hash: cur_obj_hash.map(str::to_string),
                     message: format!("对象 {object_id} 在当前 revision 已变化（基准 {}，当前 {}）", base_revision_or_none(&cand.base_revision), current.id),
                 });
             }
@@ -586,7 +586,7 @@ impl RevisionManager {
 
     fn save(&self, store: &RevisionStore) -> Result<(), RevisionError> {
         let tmp = self.path.with_extension(format!("tmp-{}", std::process::id()));
-        let bytes = serde_json::to_vec_pretty(store).map_err(|e| RevisionError::new("internal", format!("序列化失败: {e}"), json!({})))?;
+        let bytes = serde_json::to_vec(store).map_err(|e| RevisionError::new("internal", format!("序列化失败: {e}"), json!({})))?;
         std::fs::write(&tmp, bytes).map_err(|e| RevisionError::new("io", format!("写临时文件失败: {e}"), json!({})))?;
         std::fs::rename(&tmp, &self.path).map_err(|e| RevisionError::new("io", format!("原子替换 revision 文件失败: {e}"), json!({})))?;
         Ok(())

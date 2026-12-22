@@ -11,7 +11,7 @@ use serde::{Deserialize, Serialize};
 use serde_json::json;
 
 use studio_geometry::{Bone, GeometryDocument, GeometryObject, Material, Skin};
-use studio_validation::{evaluate_sequence, mesh::translate_object, FrameScene, SequenceCollisionReport};
+use studio_validation::{evaluate_sequence, mesh::{translate_object, translate_object_in_place}, FrameScene, SequenceCollisionReport};
 
 pub const FINGERS: [&str; 5] = ["thumb", "index", "middle", "ring", "pinky"];
 pub const HANDS: [&str; 2] = ["l", "r"];
@@ -311,14 +311,14 @@ pub fn solve_contacts(objects: &mut [GeometryObject], pairs: &[(String, String)]
             let b_garment = b_id.starts_with("obj:");
             if a_garment && b_garment {
                 let half = push * tuning.push_fraction * 0.5;
-                objects[ia] = translate_object(&objects[ia], [-dir[0] * half, -dir[1] * half, -dir[2] * half]);
-                objects[ib] = translate_object(&objects[ib], [dir[0] * half, dir[1] * half, dir[2] * half]);
+                translate_object_in_place(&mut objects[ia], [-dir[0] * half, -dir[1] * half, -dir[2] * half]);
+                translate_object_in_place(&mut objects[ib], [dir[0] * half, dir[1] * half, dir[2] * half]);
             } else if b_garment {
                 let p = push * tuning.push_fraction;
-                objects[ib] = translate_object(&objects[ib], [dir[0] * p, dir[1] * p, dir[2] * p]);
+                translate_object_in_place(&mut objects[ib], [dir[0] * p, dir[1] * p, dir[2] * p]);
             } else if a_garment {
                 let p = push * tuning.push_fraction;
-                objects[ia] = translate_object(&objects[ia], [-dir[0] * p, -dir[1] * p, -dir[2] * p]);
+                translate_object_in_place(&mut objects[ia], [-dir[0] * p, -dir[1] * p, -dir[2] * p]);
             }
         }
         if !any { break; }

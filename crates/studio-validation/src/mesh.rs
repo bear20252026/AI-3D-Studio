@@ -5,7 +5,6 @@
 //! - 落入另一闭合网格内部的顶点到该网格表面的最近距离取最大；
 //! 两者取最大并写入报告；该值用于前后对照与阈值判断，不等价于物理引擎接触求解器输出。
 
-use std::collections::BTreeSet;
 use std::path::Path;
 
 use serde::{Deserialize, Serialize};
@@ -13,6 +12,8 @@ use serde::{Deserialize, Serialize};
 use studio_geometry::{GeometryDocument, GeometryObject};
 
 const EPS: f32 = 1e-5;
+/// 三角形 AABB 剪枝容差（不小于几何求交 EPS，保证不丢失接触对）。
+const EPS_AABB: f32 = 1e-4;
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct FrameScene {
@@ -86,12 +87,17 @@ pub struct SequenceCollisionReport {
 
 pub fn translate_object(obj: &GeometryObject, delta: [f32; 3]) -> GeometryObject {
     let mut out = obj.clone();
-    for v in out.vertices.chunks_exact_mut(3) {
+    translate_object_in_place(&mut out, delta);
+    out
+}
+
+/// 原地平移对象顶点（避免为每次接触推出克隆整份网格 / 蒙皮数据）。
+pub fn translate_object_in_place(obj: &mut GeometryObject, delta: [f32; 3]) {
+    for v in obj.vertices.chunks_exact_mut(3) {
         v[0] += delta[0];
         v[1] += delta[1];
         v[2] += delta[2];
     }
-    out
 }
 
 pub fn object_triangles(obj: &GeometryObject) -> Vec<[[f32; 3]; 3]> {
@@ -171,11 +177,11 @@ fn ray_triangle(origin: [f32; 3], dir: [f32; 3], tri: [[f32; 3]; 3]) -> Option<f
     (t > 1e-5).then_some(t)
 }
 
-fn point_in_mesh(p: [f32; 3], tris: &[[[f32; 3]; 3]]) -> bool {
+fn point_in_mesh(p: [f32; 3], tris: &[TriMeta]) -> bool {
     let raw = [1.0f32, 0.371, 0.231];
     let l = len(raw);
     let dir = [raw[0] / l, raw[1] / l, raw[2] / l];
-    let mut hits: Vec<f32> = tris.iter().filter_map(|t| ray_triangle(p, dir, *t)).collect();
+    let mut hits: Vec<f32> = tris.iter().filter_map(|m| ray_triangle(p, dir, m.tri)).collect();
     hits.sort_by(|a, b| a.partial_cmp(b).unwrap_or(std::cmp::Ordering::Equal));
     let mut unique = 0usize;
     let mut last = f32::NEG_INFINITY;
@@ -183,6 +189,36 @@ fn point_in_mesh(p: [f32; 3], tris: &[[[f32; 3]; 3]]) -> bool {
         if (t - last).abs() > 1e-4 { unique += 1; last = t; }
     }
     unique % 2 == 1
+}
+
+/// 三角形 + 预计算 AABB（用于对象内 / 三角形间快速剪枝）。
+#[derive(Clone, Copy)]
+struct TriMeta {
+    tri: [[f32; 3]; 3],
+    min: [f32; 3],
+    max: [f32; 3],
+}
+
+fn build_tri_meta(obj: &GeometryObject) -> Vec<TriMeta> {
+    let mut out = Vec::with_capacity(obj.indices.len() / 3);
+    for tri in obj.indices.chunks_exact(3) {
+        let p = |i: u32| {
+            let i = i as usize * 3;
+            [obj.vertices[i], obj.vertices[i + 1], obj.vertices[i + 2]]
+        };
+        let t = [p(tri[0]), p(tri[1]), p(tri[2])];
+        let mut min = [f32::INFINITY; 3];
+        let mut max = [f32::NEG_INFINITY; 3];
+        for q in t {
+            for k in 0..3 { min[k] = min[k].min(q[k]); max[k] = max[k].max(q[k]); }
+        }
+        out.push(TriMeta { tri: t, min, max });
+    }
+    out
+}
+
+fn tri_boxes_overlap(a: &TriMeta, b: &TriMeta) -> bool {
+    (0..3).all(|k| a.min[k] <= b.max[k] + EPS_AABB && b.min[k] <= a.max[k] + EPS_AABB)
 }
 
 fn closest_point_on_triangle(p: [f32; 3], tri: [[f32; 3]; 3]) -> [f32; 3] {
@@ -214,16 +250,11 @@ fn point_triangle_distance(p: [f32; 3], tri: [[f32; 3]; 3]) -> f32 {
     len(sub(p, closest_point_on_triangle(p, tri)))
 }
 
-fn aabb(tris: &[[[f32; 3]; 3]]) -> ([f32; 3], [f32; 3]) {
+fn object_aabb(obj: &GeometryObject) -> ([f32; 3], [f32; 3]) {
     let mut min = [f32::INFINITY; 3];
     let mut max = [f32::NEG_INFINITY; 3];
-    for t in tris {
-        for p in t {
-            for k in 0..3 {
-                min[k] = min[k].min(p[k]);
-                max[k] = max[k].max(p[k]);
-            }
-        }
+    for v in obj.vertices.chunks_exact(3) {
+        for k in 0..3 { min[k] = min[k].min(v[k]); max[k] = max[k].max(v[k]); }
     }
     (min, max)
 }
@@ -237,31 +268,66 @@ fn plane_cross_depth(a: [[f32; 3]; 3], b: [[f32; 3]; 3]) -> f32 {
     let nl = len(n);
     if nl < 1e-9 { return 0.0; }
     let nn = [n[0] / nl, n[1] / nl, n[2] / nl];
-    let d: Vec<f32> = a.iter().map(|p| dot(sub(*p, b[0]), nn)).collect();
-    let pos = d.iter().cloned().fold(f32::NEG_INFINITY, f32::max);
-    let neg = d.iter().map(|x| -*x).fold(f32::NEG_INFINITY, f32::max);
+    let d0 = dot(sub(a[0], b[0]), nn);
+    let d1 = dot(sub(a[1], b[0]), nn);
+    let d2 = dot(sub(a[2], b[0]), nn);
+    let pos = d0.max(d1).max(d2);
+    let neg = (-d0).max(-d1).max(-d2);
     if pos > EPS && neg > EPS { pos.min(neg) } else { 0.0 }
 }
 
 /// 对一对网格对象做相交 / 穿透检测。重叠但无表面相交时用顶点落入判定（闭合体）。
+///
+/// 加速：预计算每个三角形 AABB；对两个网格整体 AABB 先拒绝；在最优扫掠轴上按区间
+/// 排序维护活动三角形集合，仅对 AABB 重叠的三角形对做精确相交测试。
+/// 剪枝只跳过 AABB 不相交的三角形对（不可能产生几何相交），输出的相交集合 / 计数 /
+/// 深度 / 受影响顶点与朴素全对比较语义等价（见 `tri_acceleration_matches_bruteforce` 测试）。
 pub fn detect_pair(object_a: &str, a: &GeometryObject, object_b: &str, b: &GeometryObject) -> CollisionHit {
     let mut hit = CollisionHit {
         object_a: object_a.to_string(), object_b: object_b.to_string(), ..Default::default()
     };
-    let ta = object_triangles(a);
-    let tb = object_triangles(b);
+    if a.vertices.len() < 3 || b.vertices.len() < 3 || a.indices.is_empty() || b.indices.is_empty() { return hit; }
+    // 先用原始顶点 AABB 拒绝（无需构建三角形元数据 / 分配集合），对远离对象对最快。
+    let (a_min, a_max) = object_aabb(a);
+    let (b_min, b_max) = object_aabb(b);
+    if !aabb_overlap((a_min, a_max), (b_min, b_max)) { return hit; }
+    let ta = build_tri_meta(a);
+    let tb = build_tri_meta(b);
     if ta.is_empty() || tb.is_empty() { return hit; }
-    if !aabb_overlap(aabb(&ta), aabb(&tb)) { return hit; }
 
-    let mut tri_a = BTreeSet::new();
-    let mut tri_b = BTreeSet::new();
-    for (ia, xa) in ta.iter().enumerate() {
-        for (ib, xb) in tb.iter().enumerate() {
-            if triangles_intersect(*xa, *xb) {
+    // 选择扫掠轴：优先两网格在该轴上都展开（min 范围更大）的轴，减少候选三角形对。
+    let mut axis = 0usize;
+    let mut best = f32::NEG_INFINITY;
+    for k in 0..3 {
+        let ea = a_max[k] - a_min[k];
+        let eb = b_max[k] - b_min[k];
+        let score = ea.min(eb) * 2.0 + ea + eb;
+        if score > best { best = score; axis = k; }
+    }
+    let mut order_a: Vec<usize> = (0..ta.len()).collect();
+    order_a.sort_unstable_by(|&i, &j| ta[i].min[axis].total_cmp(&ta[j].min[axis]));
+    let mut order_b: Vec<usize> = (0..tb.len()).collect();
+    order_b.sort_unstable_by(|&i, &j| tb[i].min[axis].total_cmp(&tb[j].min[axis]));
+
+    let mut tri_a = vec![false; ta.len()];
+    let mut tri_b = vec![false; tb.len()];
+    let mut active: Vec<usize> = Vec::new();
+    let mut b_ptr = 0usize;
+    for &ia in &order_a {
+        let am = &ta[ia];
+        while b_ptr < order_b.len() && tb[order_b[b_ptr]].min[axis] <= am.max[axis] + EPS_AABB {
+            active.push(order_b[b_ptr]);
+            b_ptr += 1;
+        }
+        active.retain(|&ib| tb[ib].max[axis] >= am.min[axis] - EPS_AABB);
+        for &ib in &active {
+            let bm = &tb[ib];
+            if !tri_boxes_overlap(am, bm) { continue; }
+            if triangles_intersect(am.tri, bm.tri) {
                 hit.triangle_pairs += 1;
-                tri_a.insert(ia);
-                tri_b.insert(ib);
-                let depth = plane_cross_depth(*xa, *xb).max(plane_cross_depth(*xb, *xa));
+                tri_a[ia] = true;
+                tri_b[ib] = true;
+                let depth = plane_cross_depth(am.tri, bm.tri).max(plane_cross_depth(bm.tri, am.tri));
                 hit.max_penetration_depth = hit.max_penetration_depth.max(depth);
             }
         }
@@ -271,11 +337,11 @@ pub fn detect_pair(object_a: &str, a: &GeometryObject, object_b: &str, b: &Geome
         let p = [v[0], v[1], v[2]];
         if point_in_mesh(p, &tb) {
             hit.affected_vertices_a.push(i);
-            let d = tb.iter().map(|t| point_triangle_distance(p, *t)).fold(f32::INFINITY, f32::min);
+            let d = tb.iter().map(|m| point_triangle_distance(p, m.tri)).fold(f32::INFINITY, f32::min);
             if d.is_finite() { hit.max_penetration_depth = hit.max_penetration_depth.max(d); }
-            for (ti, tri) in ta.iter().enumerate() {
-                if tri.iter().any(|q| (q[0]-p[0]).abs() < 1e-6 && (q[1]-p[1]).abs() < 1e-6 && (q[2]-p[2]).abs() < 1e-6) {
-                    tri_a.insert(ti);
+            for (ti, m) in ta.iter().enumerate() {
+                if m.tri.iter().any(|q| (q[0]-p[0]).abs() < 1e-6 && (q[1]-p[1]).abs() < 1e-6 && (q[2]-p[2]).abs() < 1e-6) {
+                    tri_a[ti] = true;
                 }
             }
         }
@@ -284,30 +350,25 @@ pub fn detect_pair(object_a: &str, a: &GeometryObject, object_b: &str, b: &Geome
         let p = [v[0], v[1], v[2]];
         if point_in_mesh(p, &ta) {
             hit.affected_vertices_b.push(i);
-            let d = ta.iter().map(|t| point_triangle_distance(p, *t)).fold(f32::INFINITY, f32::min);
+            let d = ta.iter().map(|m| point_triangle_distance(p, m.tri)).fold(f32::INFINITY, f32::min);
             if d.is_finite() { hit.max_penetration_depth = hit.max_penetration_depth.max(d); }
-            for (ti, tri) in tb.iter().enumerate() {
-                if tri.iter().any(|q| (q[0]-p[0]).abs() < 1e-6 && (q[1]-p[1]).abs() < 1e-6 && (q[2]-p[2]).abs() < 1e-6) {
-                    tri_b.insert(ti);
+            for (ti, m) in tb.iter().enumerate() {
+                if m.tri.iter().any(|q| (q[0]-p[0]).abs() < 1e-6 && (q[1]-p[1]).abs() < 1e-6 && (q[2]-p[2]).abs() < 1e-6) {
+                    tri_b[ti] = true;
                 }
             }
         }
     }
     // 三角形相交的顶点也并入受影响顶点。
-    for &ia in &tri_a {
-        let base = a.indices[ia * 3] as usize;
-        // 顶点索引可能非连续，按三角形三个索引记录并按顶点序号排序。
+    for (ia, &flag) in tri_a.iter().enumerate() {
+        if !flag { continue; }
         for k in 0..3 {
             let vi = a.indices[ia * 3 + k] as usize;
-            let _ = base;
             if !hit.affected_vertices_a.contains(&vi) { hit.affected_vertices_a.push(vi); }
-            for kk in 0..3 {
-                let vj = a.indices[ia * 3 + kk] as usize;
-                if !hit.affected_vertices_a.contains(&vj) { hit.affected_vertices_a.push(vj); }
-            }
         }
     }
-    for &ib in &tri_b {
+    for (ib, &flag) in tri_b.iter().enumerate() {
+        if !flag { continue; }
         for k in 0..3 {
             let vi = b.indices[ib * 3 + k] as usize;
             if !hit.affected_vertices_b.contains(&vi) { hit.affected_vertices_b.push(vi); }
@@ -315,7 +376,7 @@ pub fn detect_pair(object_a: &str, a: &GeometryObject, object_b: &str, b: &Geome
     }
     hit.affected_vertices_a.sort_unstable(); hit.affected_vertices_a.dedup();
     hit.affected_vertices_b.sort_unstable(); hit.affected_vertices_b.dedup();
-    hit.intersecting_triangles = tri_a.len() + tri_b.len();
+    hit.intersecting_triangles = tri_a.iter().filter(|&&x| x).count() + tri_b.iter().filter(|&&x| x).count();
     if hit.intersecting_triangles == 0 && hit.affected_vertices_a.is_empty() && hit.affected_vertices_b.is_empty() {
         hit.max_penetration_depth = 0.0;
     }
@@ -446,6 +507,94 @@ mod tests {
         ];
         for f in faces { indices.extend_from_slice(&f); }
         GeometryObject { id: id.into(), name: id.into(), kind: "mesh".into(), vertices, indices, normals: vec![], uvs: vec![], material: None, skin: None }
+    }
+
+    fn grid_mesh(id: &str, axis: u8, n: usize) -> GeometryObject {
+        let mut vertices = Vec::new();
+        let mut indices = Vec::new();
+        let span = 2.0f32;
+        let step = span / n as f32;
+        for j in 0..=n {
+            for i in 0..=n {
+                let u = -1.0 + i as f32 * step;
+                let v = -1.0 + j as f32 * step;
+                match axis {
+                    0 => vertices.extend_from_slice(&[u, v, 0.0]),
+                    1 => vertices.extend_from_slice(&[0.0, v, u]),
+                    _ => vertices.extend_from_slice(&[u, v, 5.0]),
+                }
+            }
+        }
+        let w = (n + 1) as u32;
+        for j in 0..n as u32 {
+            for i in 0..n as u32 {
+                let a = j * w + i; let b = a + 1; let c = a + w; let d = c + 1;
+                indices.extend_from_slice(&[a, b, d, a, d, c]);
+            }
+        }
+        GeometryObject { id: id.into(), name: id.into(), kind: "mesh".into(), vertices, indices, normals: vec![], uvs: vec![], material: None, skin: None }
+    }
+
+    fn brute_force_detect(object_a: &str, a: &GeometryObject, object_b: &str, b: &GeometryObject) -> CollisionHit {
+        let ta = build_tri_meta(a);
+        let tb = build_tri_meta(b);
+        let mut hit = CollisionHit { object_a: object_a.into(), object_b: object_b.into(), ..Default::default() };
+        let mut flag_a = vec![false; ta.len()];
+        let mut flag_b = vec![false; tb.len()];
+        for (ia, xa) in ta.iter().enumerate() {
+            for (ib, xb) in tb.iter().enumerate() {
+                if triangles_intersect(xa.tri, xb.tri) {
+                    hit.triangle_pairs += 1;
+                    flag_a[ia] = true; flag_b[ib] = true;
+                    hit.max_penetration_depth = hit.max_penetration_depth.max(plane_cross_depth(xa.tri, xb.tri).max(plane_cross_depth(xb.tri, xa.tri)));
+                }
+            }
+        }
+        for (i, v) in a.vertices.chunks_exact(3).enumerate() {
+            let p = [v[0], v[1], v[2]];
+            if point_in_mesh(p, &tb) {
+                hit.affected_vertices_a.push(i);
+                let d = tb.iter().map(|m| point_triangle_distance(p, m.tri)).fold(f32::INFINITY, f32::min);
+                if d.is_finite() { hit.max_penetration_depth = hit.max_penetration_depth.max(d); }
+                for (ti, m) in ta.iter().enumerate() {
+                    if m.tri.iter().any(|q| (q[0]-p[0]).abs() < 1e-6 && (q[1]-p[1]).abs() < 1e-6 && (q[2]-p[2]).abs() < 1e-6) { flag_a[ti] = true; }
+                }
+            }
+        }
+        for (i, v) in b.vertices.chunks_exact(3).enumerate() {
+            let p = [v[0], v[1], v[2]];
+            if point_in_mesh(p, &ta) {
+                hit.affected_vertices_b.push(i);
+                let d = ta.iter().map(|m| point_triangle_distance(p, m.tri)).fold(f32::INFINITY, f32::min);
+                if d.is_finite() { hit.max_penetration_depth = hit.max_penetration_depth.max(d); }
+                for (ti, m) in tb.iter().enumerate() {
+                    if m.tri.iter().any(|q| (q[0]-p[0]).abs() < 1e-6 && (q[1]-p[1]).abs() < 1e-6 && (q[2]-p[2]).abs() < 1e-6) { flag_b[ti] = true; }
+                }
+            }
+        }
+        for (ia, &f) in flag_a.iter().enumerate() { if f { for k in 0..3 { let vi = a.indices[ia * 3 + k] as usize; if !hit.affected_vertices_a.contains(&vi) { hit.affected_vertices_a.push(vi); } } } }
+        for (ib, &f) in flag_b.iter().enumerate() { if f { for k in 0..3 { let vi = b.indices[ib * 3 + k] as usize; if !hit.affected_vertices_b.contains(&vi) { hit.affected_vertices_b.push(vi); } } } }
+        hit.affected_vertices_a.sort_unstable(); hit.affected_vertices_a.dedup();
+        hit.affected_vertices_b.sort_unstable(); hit.affected_vertices_b.dedup();
+        hit.intersecting_triangles = flag_a.iter().filter(|&&x| x).count() + flag_b.iter().filter(|&&x| x).count();
+        if hit.intersecting_triangles == 0 && hit.affected_vertices_a.is_empty() && hit.affected_vertices_b.is_empty() { hit.max_penetration_depth = 0.0; }
+        hit
+    }
+
+    #[test]
+    fn tri_acceleration_matches_bruteforce() {
+        let a = grid_mesh("a", 0, 10);
+        let b = grid_mesh("b", 1, 10);
+        let c = grid_mesh("c", 2, 10);
+        for (x, y) in [(&a, &b), (&a, &c)] {
+            let got = detect_pair(&x.id, x, &y.id, y);
+            let want = brute_force_detect(&x.id, x, &y.id, y);
+            assert_eq!(got.triangle_pairs, want.triangle_pairs);
+            assert_eq!(got.intersecting_triangles, want.intersecting_triangles);
+            assert_eq!(got.affected_vertices_a, want.affected_vertices_a);
+            assert_eq!(got.affected_vertices_b, want.affected_vertices_b);
+            assert!((got.max_penetration_depth - want.max_penetration_depth).abs() < 1e-6);
+        }
     }
 
     #[test]

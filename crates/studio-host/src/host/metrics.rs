@@ -107,7 +107,7 @@ impl MetricsCollector {
         std::fs::create_dir_all(&dir)?;
         let path = dir.join("latest.json");
         let tmp = dir.join(format!("latest.{}.tmp", std::process::id()));
-        let data = serde_json::to_vec_pretty(snapshot)
+        let data = serde_json::to_vec(snapshot)
             .map_err(|e| std::io::Error::new(std::io::ErrorKind::Other, e))?;
         std::fs::write(&tmp, data)?;
         std::fs::rename(&tmp, &path)?;
@@ -207,7 +207,7 @@ pub fn atomic_write_json<T: Serialize>(path: &Path, value: &T) -> std::io::Resul
         std::fs::create_dir_all(parent)?;
     }
     let tmp = path.with_extension(format!("tmp-{}", std::process::id()));
-    let bytes = serde_json::to_vec_pretty(value)
+    let bytes = serde_json::to_vec(value)
         .map_err(|e| std::io::Error::new(std::io::ErrorKind::Other, e))?;
     std::fs::write(&tmp, bytes)?;
     std::fs::rename(&tmp, path)?;
