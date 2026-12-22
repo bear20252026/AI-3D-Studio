@@ -19,6 +19,7 @@ use serde_json::{json, Value};
 use studio_geometry::{demo_character_document, make_sword_mesh, GeometryDocument};
 use studio_revisions::{RevisionManager, RevisionStore};
 use studio_script::{run_python_script, ScriptPolicy};
+use studio_characters::{build_character, run_character_stress, report_json_summary, ten_finger_action, BodyType};
 use studio_validation::{
     canonical_views, evaluate_feedback_round, report_summary, save_round_report, ActionSpec, CameraSpec,
     FeedbackConfig, StaticVisualReviewer, UnconfiguredVisualReviewer, VisualIssue, VisualReviewer,
@@ -256,6 +257,18 @@ pub fn execute_local(work_root: &Path, name: &str, params: &Value) -> Result<Val
         "feedback.round" => feedback_round(work_root, params),
         "feedback.render" => feedback_render(work_root, params),
         "visual.status" => visual_status(),
+        "character.stress" => {
+            let dir = resolve_path(work_root, &req_str(params, "output_dir")?);
+            let rep = run_character_stress(&dir).map_err(|e| CommandError::new("character_stress_failed", e))?;
+            Ok(report_json_summary(&rep))
+        }
+        "character.ten_fingers" => {
+            let frames = params.get("frames").and_then(Value::as_u64).unwrap_or(6) as u32;
+            let body = match opt_str(params, "body_type").as_deref() { Some("slim") => BodyType::Slim, Some("heavy") => BodyType::Heavy, _ => BodyType::Standard };
+            let mut build = build_character(body).map_err(|e| CommandError::new("character_build_failed", e))?;
+            build.equip_all();
+            Ok(serde_json::to_value(ten_finger_action(&build, frames)).unwrap_or(Value::Null))
+        }
         other => Err(CommandError::new("unknown_command", format!("未知本地命令: {other}"))),
     }
 }

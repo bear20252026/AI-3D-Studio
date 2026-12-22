@@ -1,0 +1,13 @@
+[package]
+name = "studio-characters"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "M5 游戏角色：ThreadFit 接触/动态骨骼/独立穿脱/十指动作/头发-翼-尾-多层衣物双向碰撞与体型/保留动作压力测试。"
+
+[dependencies]
+serde.workspace = true
+serde_json.workspace = true
+sha2.workspace = true
+studio-geometry = { path = "../studio-geometry" }
+studio-validation = { path = "../studio-validation" }

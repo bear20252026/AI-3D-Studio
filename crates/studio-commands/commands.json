@@ -751,6 +751,42 @@
         "type": "object",
         "properties": {}
       }
+    },
+    {
+      "name": "character.stress",
+      "description": "M5 游戏角色压力测试：程序化角色 + 头发/翼/尾/多层衣物全装备，仅在调参动作上选 ThreadFit 参数，在未用动作上输出不同体型穿透残留报告与最差帧 PNG。",
+      "transport": "local",
+      "requires_session": false,
+      "mutating": false,
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "output_dir": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "output_dir"
+        ]
+      }
+    },
+    {
+      "name": "character.ten_fingers",
+      "description": "M5 十指动作：左右手五指共 10 根手指骨骼各自驱动手指网格，检查全移动/全有限值/无额外接触。",
+      "transport": "local",
+      "requires_session": false,
+      "mutating": false,
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "frames": {
+            "type": "integer"
+          },
+          "body_type": {
+            "type": "string"
+          }
+        }
+      }
     }
   ]
 }

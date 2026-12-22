@@ -11,6 +11,7 @@
 #   - crates/studio-script    M3 独立进程脚本执行与权限 / 资源限制
 #   - crates/studio-commands  M3 统一命令注册表（CLI / MCP / Python SDK 共用）与 studio-mcp
 #   - crates/studio-validation M4 反馈循环：相机对齐 / 软件渲染 / 碰撞检测 / diff / 视觉评审
+#   - crates/studio-characters M5 游戏角色：ThreadFit 接触 / 动态骨骼 / 独立穿脱 / 十指 / 穿透残留压力测试
 
 [workspace]
 resolver = "2"
@@ -24,6 +25,7 @@ members = [
     "crates/studio-script",
     "crates/studio-commands",
     "crates/studio-validation",
+    "crates/studio-characters",
 ]
 
 [workspace.package]
