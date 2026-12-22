@@ -3559,9 +3559,11 @@ version = "0.1.0"
 dependencies = [
  "clap",
  "libc",
+ "parking_lot",
  "serde",
  "serde_json",
  "sha2",
+ "studio-platform",
  "studio-protocol",
  "thiserror 2.0.21",
  "tokio",
@@ -3572,6 +3574,14 @@ name = "studio-physics"
 version = "0.1.0"
 dependencies = [
  "libloading",
+]
+
+[[package]]
+name = "studio-platform"
+version = "0.1.0"
+dependencies = [
+ "serde",
+ "windows-sys 0.61.2",
 ]
 
 [[package]]
@@ -3639,6 +3649,7 @@ dependencies = [
  "libc",
  "serde",
  "serde_json",
+ "studio-platform",
 ]
 
 [[package]]
@@ -3667,12 +3678,15 @@ dependencies = [
  "eframe",
  "egui",
  "image",
+ "parking_lot",
  "serde",
  "serde_json",
  "studio-host",
+ "studio-platform",
  "studio-protocol",
  "studio-render",
  "thiserror 2.0.21",
+ "tokio",
 ]
 
 [[package]]
