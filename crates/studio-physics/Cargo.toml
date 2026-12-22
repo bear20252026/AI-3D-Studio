@@ -1,0 +1,12 @@
+[package]
+name = "studio-physics"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Phase 3 原生 ThreadFit FFI：单专用物理线程、三缓冲顶点交接、可选逐片 CPU sleep、碰撞热力图；无原生库时显式报错，不提供静默假数据。"
+
+[dependencies]
+libloading = "0.8"
+
+[dev-dependencies]
+# 测试仅使用标准库，不引入额外运行时依赖。

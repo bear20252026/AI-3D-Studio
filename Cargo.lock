@@ -3299,6 +3299,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "studio-physics"
+version = "0.1.0"
+dependencies = [
+ "libloading",
+]
+
+[[package]]
 name = "studio-project"
 version = "0.1.0"
 dependencies = [

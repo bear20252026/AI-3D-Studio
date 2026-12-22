@@ -1,0 +1,1 @@
+{"ticks":600,"published":600,"finite_ok":true,"elapsed_sec":0.0145,"submit_ms_p50":0.0015,"submit_ms_p95":0.0532,"submit_ms_max":1.6703,"publish_ms_p50":0.0016,"publish_ms_p95":0.0022,"publish_ms_max":0.2746,"heatmap_layers":2,"max_speed":0.031000,"sleeping":[0,1],"solver":"MockSolver","native":false}
