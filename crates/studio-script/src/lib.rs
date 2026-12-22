@@ -23,6 +23,10 @@ use std::time::{Duration, Instant};
 
 use serde::{Deserialize, Serialize};
 
+mod sandbox;
+#[cfg(windows)]
+mod windows_job;
+
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct ScriptPolicy {
     /// 沙箱根目录（脚本的 allowed / writable 相对路径基准）。
@@ -368,7 +372,11 @@ pub fn run_python_script(policy: &ScriptPolicy, script: &str) -> Result<ScriptRe
             } else {
                 "os_userns_netns_mountns+python_policy+rlimit".to_string()
             },
-            mechanism: os_info.mechanism.to_string(),
+            mechanism: if cfg!(windows) {
+                sandbox::backend_name().to_string()
+            } else {
+                os_info.mechanism.to_string()
+            },
             os_network_isolated: os_info.os_network_isolated,
             os_mount_namespace: os_info.os_mount_namespace,
             os_user_namespace: os_info.os_user_namespace,

@@ -119,6 +119,13 @@ opaque_id!(
     "任务 ID。由服务端分配，格式 `task-<序号>`，用于按任务查询结果与订阅任务事件。"
 );
 
+impl RequestId {
+    /// 服务端解析失败 / 畸形帧兜底用的固定合法请求 ID；不参与真实请求配对。
+    pub fn parse_error() -> Self {
+        Self("req-parse-error".to_string())
+    }
+}
+
 /// 会话代次（generation）。
 ///
 /// 从 1 开始计数：同一工程每重新载入一次（页面崩溃后重开、显式停止后再次打开、

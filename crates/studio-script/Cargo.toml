@@ -9,3 +9,4 @@ description = "M3 脚本隔离：独立 Python 子进程 + 文件范围 / 网络
 serde.workspace = true
 serde_json.workspace = true
 libc = "0.2"
+studio-platform = { path = "../studio-platform" }

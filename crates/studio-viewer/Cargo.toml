@@ -10,9 +10,12 @@ description = "AI-3D-Studio 原生观察窗口（M1-08，egui/eframe 基线）�
 serde.workspace = true
 serde_json.workspace = true
 thiserror = "2"
+parking_lot = "0.12"
 studio-protocol = { path = "../studio-protocol" }
+studio-platform = { path = "../studio-platform" }
 studio-host = { path = "../studio-host" }
 studio-render = { path = "../studio-render" }
+tokio = { version = "1", features = ["rt", "net", "io-util", "time"] }
 eframe = "0.38"
 egui = "0.38"
 image = { version = "0.25", default-features = false, features = ["png"] }

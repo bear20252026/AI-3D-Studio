@@ -1,26 +1,30 @@
-
-# AI-3D-Studio · M1–M6 Cargo workspace
+# AI-3D-Studio · Rust workspace（Phase 0 稳定与重构基线）
 #
-# 成员包：
-#   - crates/studio-protocol  会话协议 v1 的类型、Serde 序列化、校验与错误码
-#   - crates/studio-host      studiod 常驻服务（M1-05；M2 指标/检查点/恢复）
-#   - crates/studio-cli       studio 命令行（M1-06；M2 metrics / M3 tool）
-#   - crates/studio-viewer    egui/eframe 观察窗口（M1-08）
-#   - crates/studio-geometry  M3 几何 / 骨骼 / 材质读写与剑网格生成
+# 成员包（依赖方向为严格 DAG，见 AGENTS.md）：
+#   - crates/studio-protocol  会话协议 v1 的类型、Serde 序列化、校验与错误码（叶子依赖）
+#   - crates/studio-platform  跨平台基础设施：进程指标、CJK 字体发现、沙箱后端抽象
+#   - crates/studio-host      studiod 常驻服务（IPC、会话 / 台账 / 订阅、事件循环、检查点恢复）
+#   - crates/studio-cli       studio 命令行（请求 / 响应匹配、超时、写操作安全恢复）
+#   - crates/studio-viewer     egui/eframe 只读观察窗口（订阅既有会话，不改后台状态）
+#   - crates/studio-geometry   M3 几何 / 骨骼 / 材质读写与剑网格生成
 #   - crates/studio-revisions M3 revision fork / candidate / commit / rollback 与冲突检查
-#   - crates/studio-script    M3 独立进程脚本执行与权限 / 资源限制
-#   - crates/studio-commands  M3 统一命令注册表（CLI / MCP / Python SDK 共用）与 studio-mcp
+#   - crates/studio-script     M3 独立进程脚本执行与权限 / 资源限制
+#   - crates/studio-commands   M3 统一命令注册表（CLI / MCP / Python SDK 共用）与 studio-mcp
 #   - crates/studio-validation M4 反馈循环：相机对齐 / 软件渲染 / 碰撞检测 / diff / 视觉评审
 #   - crates/studio-characters M5 游戏角色：ThreadFit 接触 / 动态骨骼 / 独立穿脱 / 十指 / 穿透残留压力测试
 #   - crates/studio-creators M6 通用创作：可注册程序化生成器与非人物件端到端创作流程
-#   - crates/studio-bench    性能基准（release，固定输入/种子，输出中位数/P95/均值）
-#   - crates/studio-project 原版 .humanoit 只读归档适配层（保留兼容）
-#   - crates/studio-scene    Issue #13 Phase 1 原生快速场景加载器（humanoit/glTF/USD/Blender 桥接/缓存）
+#   - crates/studio-bench      性能基准（release，固定输入/种子，输出中位数/P95/均值）
+#   - crates/studio-transport  共享本机 IPC 传输辅助（Unix socket / Windows named pipe）
+#   - crates/studio-project    原版 .humanoit 只读归档适配层（保留兼容）
+#   - crates/studio-scene      Phase 1 原生快速场景加载器（humanoit/glTF/USD/Blender 桥接/缓存）
+#   - crates/studio-render     Phase 2 wgpu PBR 渲染核心（窗口/无头离屏）
+#   - crates/studio-physics    Phase 3 ThreadFit C++ FFI 物理线程与三缓冲环
 
 [workspace]
 resolver = "2"
 members = [
     "crates/studio-protocol",
+    "crates/studio-platform",
     "crates/studio-host",
     "crates/studio-cli",
     "crates/studio-viewer",

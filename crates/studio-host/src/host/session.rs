@@ -5,8 +5,9 @@
 //! 也必须响应，过期状态标注采集时间与原因）。
 
 use std::collections::HashMap;
-use std::sync::{Arc, Mutex};
+use std::sync::Arc;
 
+use parking_lot::Mutex;
 use tokio::sync::oneshot;
 
 use studio_protocol::{CaptureImage, ErrorBody, SessionId};
@@ -53,7 +54,7 @@ impl Session {
 
     /// 取出命令序号对应的任务号并移除映射。
     pub fn take_pending(&self, seq: u64) -> Option<String> {
-        self.pending.lock().unwrap().remove(&seq)
+        self.pending.lock().remove(&seq)
     }
 
     /// 登记抓帧等待通道。
@@ -64,7 +65,6 @@ impl Session {
     ) {
         self.capture_waiters
             .lock()
-            .unwrap()
             .insert(task_id, tx);
     }
 
@@ -73,7 +73,6 @@ impl Session {
         if let Some(tx) = self
             .capture_waiters
             .lock()
-            .unwrap()
             .remove(task_id)
         {
             let _ = tx.send(Ok(image));
@@ -82,7 +81,7 @@ impl Session {
 
     /// 故障时立即唤醒并失败所有等待中的抓帧，避免客户端空等 30 秒超时。
     pub fn fail_all_capture_waiters(&self, error: ErrorBody) {
-        let waiters = std::mem::take(&mut *self.capture_waiters.lock().unwrap());
+        let waiters = std::mem::take(&mut *self.capture_waiters.lock());
         for (_, tx) in waiters {
             let _ = tx.send(Err(error.clone()));
         }
@@ -90,7 +89,7 @@ impl Session {
 
     /// 清空待配对映射（故障 / 停止时调用）。
     pub fn clear_pending(&self) -> Vec<(u64, String)> {
-        std::mem::take(&mut *self.pending.lock().unwrap())
+        std::mem::take(&mut *self.pending.lock())
             .into_iter()
             .collect()
     }

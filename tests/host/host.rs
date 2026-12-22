@@ -644,6 +644,7 @@ async fn wait_socket(path: &Path) {
     panic!("socket 文件未出现: {path:?}");
 }
 
+#[cfg(unix)]
 #[tokio::test]
 async fn socket_hello_discovery_file_and_double_start_lock() {
     let runtime = unique_root("runtime-socket");
@@ -749,6 +750,7 @@ async fn stale_lock_is_reclaimed() {
     handle.abort();
 }
 
+#[cfg(unix)]
 #[tokio::test]
 async fn malformed_and_oversize_lines_do_not_crash_service() {
     let runtime = unique_root("runtime-malformed");

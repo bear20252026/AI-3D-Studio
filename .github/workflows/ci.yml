@@ -5,9 +5,15 @@ on:
     branches: [ main ]
   pull_request:
 
+# Rust 矩阵：Linux / Windows / macOS 均跑 fmt、clippy（-D warnings）与测试。
+# viewer 依赖 eframe / egui，单独串行运行，不与其余工作区并行争抢资源。
 jobs:
-  linux:
-    runs-on: ubuntu-latest
+  rust:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
     env:
       CARGO_BUILD_JOBS: "1"
     steps:
@@ -15,6 +21,25 @@ jobs:
       - uses: dtolnay/rust-toolchain@stable
         with:
           components: rustfmt, clippy
+      - name: Rustfmt check (all crates)
+        run: cargo fmt --check --all
+      - name: Clippy (workspace, excluding viewer; -D warnings)
+        run: cargo clippy --workspace --exclude studio-viewer --all-targets -- -D warnings
+      - name: Clippy (viewer, serial; -D warnings)
+        run: cargo clippy -p studio-viewer --all-targets -- -D warnings
+      - name: Workspace tests (serial, excluding viewer)
+        run: cargo test --workspace --exclude studio-viewer -- --test-threads=1
+      - name: Viewer test (serial, separate)
+        run: cargo test -p studio-viewer --test viewer -- --test-threads=1
+
+  # 非 Rust 校验与发布产物冒烟仅在 Linux 容器运行（路径 / 工具链约定）。
+  linux-extra:
+    runs-on: ubuntu-latest
+    env:
+      CARGO_BUILD_JOBS: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
@@ -23,12 +48,6 @@ jobs:
           node-version: "20"
       - name: Snapshot integrity
         run: python3 scripts/verify.py
-      - name: Cargo check
-        run: cargo check --workspace --all-targets
-      - name: Workspace tests (serial, excluding viewer)
-        run: cargo test --workspace --exclude studio-viewer -- --test-threads=1
-      - name: Viewer test (serial, separate)
-        run: cargo test -p studio-viewer --test viewer -- --test-threads=1
       - name: Python SDK tests
         run: python3 -m unittest discover -s sdk/python/tests -v
       - name: Worker protocol tests
@@ -37,13 +56,3 @@ jobs:
         run: |
           cargo build --release -p studio-bench -p studio-cli
           ./target/release/studio-bench --quick --repeat 1 --out /tmp/bench-smoke.json
-
-  windows-check:
-    runs-on: windows-latest
-    env:
-      CARGO_BUILD_JOBS: "1"
-    steps:
-      - uses: actions/checkout@v4
-      - uses: dtolnay/rust-toolchain@stable
-      - name: Cargo check (Windows; viewer excluded to keep CI focused)
-        run: cargo check --workspace --exclude studio-viewer --all-targets

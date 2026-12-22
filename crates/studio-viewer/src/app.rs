@@ -103,27 +103,24 @@ fn decode_png(path: &Path) -> Result<LoadedPng, String> {
 }
 
 fn install_cjk_font(ctx: &egui::Context) -> String {
-    let candidates = [
-        "/usr/share/fonts/truetype/droid/DroidSansFallbackFull.ttf",
-        "/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc",
-        "/usr/share/fonts/truetype/Kaiti.ttf",
-        "C:\\Windows\\Fonts\\simhei.ttf",
-    ];
+    // 候选路径按平台由 studio-platform 统一发现（Linux Noto/Droid/WQY、
+    // macOS PingFang/Hiragino、Windows 微软雅黑/黑体/宋体）。
+    let Some(path) = studio_platform::find_cjk_font() else {
+        return "missing".to_string();
+    };
+    let Ok(bytes) = std::fs::read(&path) else {
+        return "missing".to_string();
+    };
     let mut fonts = egui::FontDefinitions::default();
-    for path in candidates {
-        if let Ok(bytes) = std::fs::read(path) {
-            let data = egui::FontData::from_owned(bytes);
-            fonts.font_data.insert("cjk".to_string(), data.into());
-            fonts
-                .families
-                .entry(egui::FontFamily::Proportional)
-                .or_default()
-                .insert(0, "cjk".to_string());
-            ctx.set_fonts(fonts);
-            return path.to_string();
-        }
-    }
-    "missing".to_string()
+    let data = egui::FontData::from_owned(bytes);
+    fonts.font_data.insert("cjk".to_string(), data.into());
+    fonts
+        .families
+        .entry(egui::FontFamily::Proportional)
+        .or_default()
+        .insert(0, "cjk".to_string());
+    ctx.set_fonts(fonts);
+    path.display().to_string()
 }
 
 /// 首次启动页状态（只读 M1-03 的确认与资源检查视图）。

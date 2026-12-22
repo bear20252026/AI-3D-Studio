@@ -7,8 +7,10 @@
 //! - 连接断开即退订；任务结果按请求完整留存，不依赖订阅是否在线。
 
 use std::collections::HashMap;
-use std::sync::{Arc, Mutex};
+use std::sync::Arc;
 use std::sync::atomic::{AtomicU64, Ordering};
+
+use parking_lot::Mutex;
 
 use tokio::sync::mpsc;
 
@@ -64,18 +66,18 @@ impl Subscriptions {
             tx,
             seq: AtomicU64::new(0),
         });
-        self.inner.lock().unwrap().insert(id, sub.clone());
+        self.inner.lock().insert(id, sub.clone());
         (sub, rx)
     }
 
     /// 退订（连接断开时调用）。
     pub fn unregister(&self, id: &str) {
-        self.inner.lock().unwrap().remove(id);
+        self.inner.lock().remove(id);
     }
 
     /// 当前订阅数。
     pub fn count(&self) -> usize {
-        self.inner.lock().unwrap().len()
+        self.inner.lock().len()
     }
 
     /// 推送统计（M2 慢消费者语义埋点）。
@@ -119,7 +121,6 @@ impl Subscriptions {
         let subs: Vec<Arc<Subscription>> = self
             .inner
             .lock()
-            .unwrap()
             .values()
             .filter(|s| matches(s.as_ref()))
             .cloned()

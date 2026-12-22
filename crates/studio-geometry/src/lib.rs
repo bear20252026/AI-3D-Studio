@@ -144,7 +144,7 @@ impl GeometryDocument {
                 if !o.normals.iter().all(|v| v.is_finite()) {
                     return Err(format!("对象 {} normals 含非有限值", o.id));
                 }
-                for v in o.normals.chunks_exact(3) {
+                for v in o.normals.as_chunks::<3>().0 {
                     let len = (v[0] * v[0] + v[1] * v[1] + v[2] * v[2]).sqrt();
                     if len < 1e-5 {
                         return Err(format!("对象 {} 法线长度为 0", o.id));
@@ -264,6 +264,7 @@ impl GeometryDocument {
     }
 
     /// 写入完整网格数据（按对象 ID 更新，不存在则新增）。写后校验。
+    #[allow(clippy::too_many_arguments)]
     pub fn write_mesh(
         &mut self,
         id: &str,

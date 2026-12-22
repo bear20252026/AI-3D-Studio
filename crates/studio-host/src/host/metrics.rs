@@ -5,15 +5,17 @@
 
 use std::path::Path;
 use std::sync::atomic::{AtomicU64, Ordering};
-use std::sync::Mutex;
 use std::time::{Duration, Instant};
 
+use parking_lot::Mutex;
 use serde::Serialize;
+use studio_platform::current_process_metrics;
 use studio_protocol::{
-    CacheMetrics, FrameMetrics, MetricsSnapshot, ProcessMetrics, QueueMetrics, RecoveryMetrics,
-    SubscriptionMetrics, TaskMetrics,
+    CacheMetrics, ErrorBody, FrameMetrics, MetricsParams, MetricsSnapshot, ProcessMetrics,
+    QueueMetrics, RecoveryMetrics, SubscriptionMetrics, TaskMetrics,
 };
 
+use super::state::ServiceInner;
 use super::time::now_rfc3339;
 
 #[derive(Debug, Default)]
@@ -82,11 +84,11 @@ impl MetricsCollector {
     pub fn worker_reuse(&self) { self.worker_reuse.fetch_add(1, Ordering::Relaxed); }
 
     pub fn capture_requested(&self) {
-        self.frames.lock().unwrap().requested += 1;
+        self.frames.lock().requested += 1;
     }
 
     pub fn capture_succeeded(&self, elapsed: Duration, bytes: u64, png_path: &str) {
-        let mut f = self.frames.lock().unwrap();
+        let mut f = self.frames.lock();
         let ms = elapsed.as_secs_f64() * 1000.0;
         f.succeeded += 1;
         f.total_bytes = f.total_bytes.saturating_add(bytes);
@@ -98,7 +100,7 @@ impl MetricsCollector {
     }
 
     pub fn capture_failed(&self) {
-        self.frames.lock().unwrap().failed += 1;
+        self.frames.lock().failed += 1;
     }
 
     /// 把最新快照写入 `<run_root>/metrics/latest.json`（临时文件 + rename 原子替换）。
@@ -115,7 +117,7 @@ impl MetricsCollector {
     }
 
     pub fn frame_metrics(&self, dropped_slow: u64) -> FrameMetrics {
-        let f = self.frames.lock().unwrap();
+        let f = self.frames.lock();
         let avg = if f.succeeded == 0 { 0.0 } else { f.total_latency_ms / f.succeeded as f64 };
         FrameMetrics {
             requested: f.requested,
@@ -177,30 +179,6 @@ impl MetricsCollector {
     }
 }
 
-/// 读取当前进程的 RSS / 虚拟内存 / 线程数；非 Linux 平台回退为 0。
-pub fn read_process_metrics() -> (u64, u64, u64) {
-    let mut rss = 0u64;
-    let mut virt = 0u64;
-    let mut threads = 0u64;
-    #[cfg(target_os = "linux")]
-    {
-        if let Ok(statm) = std::fs::read_to_string("/proc/self/statm") {
-            let parts: Vec<&str> = statm.split_whitespace().collect();
-            let page = 4096u64;
-            if let Some(v) = parts.first().and_then(|s| s.parse::<u64>().ok()) { virt = v * page; }
-            if let Some(r) = parts.get(1).and_then(|s| s.parse::<u64>().ok()) { rss = r * page; }
-        }
-        if let Ok(status) = std::fs::read_to_string("/proc/self/status") {
-            for line in status.lines() {
-                if let Some(rest) = line.strip_prefix("Threads:") {
-                    threads = rest.trim().parse().unwrap_or(0);
-                }
-            }
-        }
-    }
-    (rss, virt, threads)
-}
-
 /// 供检查点 / 指标落盘复用的原子 JSON 写入。
 pub fn atomic_write_json<T: Serialize>(path: &Path, value: &T) -> std::io::Result<()> {
     if let Some(parent) = path.parent() {
@@ -215,16 +193,82 @@ pub fn atomic_write_json<T: Serialize>(path: &Path, value: &T) -> std::io::Resul
 }
 
 /// 进程指标占位工厂，供 service 填充会话 / worker 信息使用。
+///
+/// 真实取值（RSS / 虚拟内存 / 线程数）由 `studio-platform` 按平台采集；
+/// 非 Linux 平台走 Win32 API 或明确回退（来源记录在平台层 `source`）。
 pub fn process_metrics(sessions: usize, workers: Vec<u32>, subscriptions: usize) -> ProcessMetrics {
-    let (rss, virt, threads) = read_process_metrics();
+    let m = current_process_metrics();
     ProcessMetrics {
-        pid: std::process::id(),
-        rss_bytes: rss,
-        virtual_bytes: virt,
-        threads,
+        pid: m.pid,
+        rss_bytes: m.rss_bytes,
+        virtual_bytes: m.virtual_bytes,
+        threads: m.threads,
         session_count: sessions,
         worker_count: workers.len(),
         worker_pids: workers,
         subscription_count: subscriptions,
+    }
+}
+
+impl ServiceInner {
+    /// M2：汇总并落盘性能 / 稳定性指标。
+    pub(crate) async fn collect_metrics(
+        &self,
+        params: MetricsParams,
+    ) -> Result<MetricsSnapshot, ErrorBody> {
+        let include_tasks = params.include_tasks.unwrap_or(true);
+        let limit = params.history_limit.unwrap_or(100).min(1000);
+        let (queue, tasks) = {
+            let ledger = self.ledger.lock();
+            let depth = ledger.active_count();
+            let queue = self.perf.queue_metrics(
+                self.config.queue_capacity,
+                depth,
+                ledger.peak_depth(),
+            );
+            let tasks = ledger.task_metrics(include_tasks, limit);
+            (queue, tasks)
+        };
+        let (active_subs, delivered, dropped_slow, dropped_by_topic) = self.subs.stats();
+        let subscriptions = SubscriptionMetrics {
+            active: active_subs,
+            delivered,
+            dropped_slow,
+            dropped_by_topic,
+        };
+        let map = self.sessions.read().await;
+        let mut worker_pids = Vec::new();
+        for session in map.values() {
+            if let Some(worker) = session.worker.lock().as_ref() {
+                worker_pids.push(worker.pid());
+            }
+        }
+        let process = process_metrics(map.len(), worker_pids, active_subs);
+        drop(map);
+        let recovered_sessions = {
+            let recovery = self.recovery.lock();
+            recovery.values().filter(|cp| !cp.stopped).count()
+        };
+        // 锁顺序：recovery 释放后再取 last_checkpoint_at，避免与 persist_checkpoint 相反顺序死锁。
+        let last_checkpoint_at = self.last_checkpoint_at.lock().clone();
+        let recovery = RecoveryMetrics {
+            checkpoints_loaded: self.checkpoints_loaded,
+            recovered_sessions,
+            recovered_tasks: self.recovered_tasks,
+            resumed_generations: self.resumed_generations.load(std::sync::atomic::Ordering::Relaxed),
+            last_checkpoint_at,
+        };
+        let snapshot = self.perf.build_snapshot(
+            queue,
+            tasks,
+            process,
+            subscriptions,
+            recovery,
+        );
+        // 落盘失败不应让指标查询失败；错误写入诊断流便于排查。
+        if let Err(err) = MetricsCollector::persist(&self.config.run_root, &snapshot) {
+            eprintln!("metrics persist failed: {err}");
+        }
+        Ok(snapshot)
     }
 }

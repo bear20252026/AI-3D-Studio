@@ -127,6 +127,38 @@ impl ErrorCode {
             ErrorCode::Busy | ErrorCode::QueueFull | ErrorCode::DaemonUnavailable | ErrorCode::Timeout
         )
     }
+
+    /// 稳定字符串字面量（对外契约，与 Serde `snake_case` 序列化一致）。
+    ///
+    /// 不要用 `serde_json::to_string(&code)` 再 `trim_matches('"')` 取码：
+    /// 那会把错误码包一层 JSON 双引号，序列化失败时还会回退成带引号的
+    /// `"internal"`；此方法直接返回无引号字面量。
+    pub fn as_str(&self) -> &'static str {
+        match self {
+            ErrorCode::InvalidArgument => "invalid_argument",
+            ErrorCode::ProtocolVersionMismatch => "protocol_version_mismatch",
+            ErrorCode::ConsentRequired => "consent_required",
+            ErrorCode::MissingAssets => "missing_assets",
+            ErrorCode::SessionNotFound => "session_not_found",
+            ErrorCode::SessionConflict => "session_conflict",
+            ErrorCode::Busy => "busy",
+            ErrorCode::QueueFull => "queue_full",
+            ErrorCode::RequestConflict => "request_conflict",
+            ErrorCode::TaskNotFound => "task_not_found",
+            ErrorCode::ProjectChanged => "project_changed",
+            ErrorCode::WorkerFailed => "worker_failed",
+            ErrorCode::WebglContextLost => "webgl_context_lost",
+            ErrorCode::DaemonUnavailable => "daemon_unavailable",
+            ErrorCode::Timeout => "timeout",
+            ErrorCode::Internal => "internal",
+        }
+    }
+}
+
+impl std::fmt::Display for ErrorCode {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str(self.as_str())
+    }
 }
 
 /// 渲染后端标识。
@@ -180,5 +212,34 @@ mod tests {
     fn unknown_variant_rejected() {
         assert!(serde_json::from_str::<ErrorCode>("nope").is_err());
         assert!(serde_json::from_str::<LoadPhase>("loading").is_err());
+    }
+
+    #[test]
+    fn error_code_as_str_matches_serde_and_has_no_quotes() {
+        let all = [
+            ErrorCode::InvalidArgument,
+            ErrorCode::ProtocolVersionMismatch,
+            ErrorCode::ConsentRequired,
+            ErrorCode::MissingAssets,
+            ErrorCode::SessionNotFound,
+            ErrorCode::SessionConflict,
+            ErrorCode::Busy,
+            ErrorCode::QueueFull,
+            ErrorCode::RequestConflict,
+            ErrorCode::TaskNotFound,
+            ErrorCode::ProjectChanged,
+            ErrorCode::WorkerFailed,
+            ErrorCode::WebglContextLost,
+            ErrorCode::DaemonUnavailable,
+            ErrorCode::Timeout,
+            ErrorCode::Internal,
+        ];
+        for code in all {
+            let literal = code.as_str();
+            assert!(!literal.starts_with('"'), "as_str 不得带双引号: {literal}");
+            let serialized = serde_json::to_string(&code).unwrap();
+            assert_eq!(serialized, format!("\"{literal}\""), "as_str 必须与 Serde 字面量一致");
+            assert_eq!(code.to_string(), literal);
+        }
     }
 }

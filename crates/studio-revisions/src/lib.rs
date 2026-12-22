@@ -214,6 +214,7 @@ pub struct CandidateCommitResult {
 }
 
 impl RevisionStore {
+    #[allow(clippy::new_without_default)]
     pub fn new() -> Self {
         let now = now_unix_ms();
         let mut revisions = BTreeMap::new();

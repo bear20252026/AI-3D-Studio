@@ -165,7 +165,7 @@ impl Client {
                     }
                     let envelope = error_envelope(
                         Some(&req.request_id),
-                        &serde_json::to_string(&body.code).unwrap_or_else(|_| "internal".into()),
+                        body.code.as_str(),
                         &body.message,
                         body.retryable,
                         body.details.as_ref().map(|d| serde_json::to_value(d).unwrap_or(Value::Null)),
@@ -357,10 +357,7 @@ impl Client {
             ErrorCode::Internal,
             "响应缺少错误体",
         ));
-        let code_str = serde_json::to_string(&body.code)
-            .unwrap_or_else(|_| "\"internal\"".into())
-            .trim_matches('"')
-            .to_string();
+        let code_str = body.code.as_str().to_string();
         let envelope = error_envelope(
             Some(&req.request_id),
             &code_str,
@@ -390,6 +387,38 @@ impl std::fmt::Display for RoundtripErrorShim {
             RoundtripErrorShim::Connect(e) => write!(f, "连接失败: {e}"),
             RoundtripErrorShim::Write(e) => write!(f, "写入失败: {e}"),
             RoundtripErrorShim::Read(e) => write!(f, "{e}"),
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// 回归测试（Issue #13）：错误信封里的 `code` 必须是无引号的协议字面量。
+    ///
+    /// 旧实现用 `serde_json::to_string(&body.code)` 再 `trim_matches('"')`，
+    /// 序列化失败时会回退成带双引号的 `"internal"`；这里固定走 `as_str()`。
+    #[test]
+    fn error_code_in_envelope_is_quoteless_literal() {
+        for code in [
+            ErrorCode::TaskNotFound,
+            ErrorCode::WorkerFailed,
+            ErrorCode::Internal,
+            ErrorCode::Timeout,
+            ErrorCode::InvalidArgument,
+        ] {
+            let body = ErrorBody::new(code, "simulated");
+            let envelope = error_envelope(
+                None,
+                body.code.as_str(),
+                &body.message,
+                body.retryable,
+                body.details.as_ref().map(|d| serde_json::to_value(d).unwrap_or(Value::Null)),
+            );
+            let rendered = envelope["error"]["code"].as_str().unwrap_or_default();
+            assert_eq!(rendered, code.as_str());
+            assert!(!rendered.contains('"'), "错误码不得被 JSON 双引号包裹: {rendered}");
         }
     }
 }

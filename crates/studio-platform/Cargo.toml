@@ -1,0 +1,17 @@
+[package]
+name = "studio-platform"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+description = "跨平台基础设施：进程指标（RSS / 虚拟内存 / 线程数）、CJK 字体发现与脚本沙箱后端抽象。"
+
+[dependencies]
+serde.workspace = true
+
+[target.'cfg(windows)'.dependencies]
+windows-sys = { version = "0.61", features = [
+    "Win32_Foundation",
+    "Win32_System_ProcessStatus",
+    "Win32_System_Diagnostics_ToolHelp",
+] }

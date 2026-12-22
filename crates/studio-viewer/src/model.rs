@@ -3,7 +3,7 @@
 //! 对应 `docs/M1-RUST.md` §三与 M1-05 订阅协议：状态 / 帧 / 故障各自只保留
 //! 最新一条；尚未被 UI 取走就被覆盖的旧条目计入 `skipped`，但不会阻塞或堆积。
 
-use std::sync::Mutex;
+use parking_lot::Mutex;
 
 use studio_protocol::{
     FrameEvent, SessionSnapshot, SubscribeFaultEvent, SubscriptionEvent, SubscriptionEventEnvelope,
@@ -112,7 +112,7 @@ impl LatestMailbox {
 
     /// 握手响应中 `subscribe.latest` 的初始快照。
     pub fn seed_state(&self, snapshot: SessionSnapshot) {
-        let mut inner = self.inner.lock().unwrap();
+        let mut inner = self.inner.lock();
         let mut skipped = inner.skipped;
         inner.state.publish(snapshot, &mut skipped);
         inner.skipped = skipped;
@@ -120,7 +120,7 @@ impl LatestMailbox {
 
     /// 发布一条订阅事件（由后台读线程调用）。不阻塞、不保留旧条目。
     pub fn publish(&self, envelope: SubscriptionEventEnvelope) {
-        let mut inner = self.inner.lock().unwrap();
+        let mut inner = self.inner.lock();
         inner.received += 1;
         if envelope.seq <= inner.last_seq {
             inner.out_of_order += 1;
@@ -158,7 +158,7 @@ impl LatestMailbox {
 
     /// UI 取走当前最新值；连续调用第二次在无新事件时返回全 `None`。
     pub fn take_latest(&self) -> LatestUpdates {
-        let mut inner = self.inner.lock().unwrap();
+        let mut inner = self.inner.lock();
         LatestUpdates {
             state: inner.state.take(),
             frame: inner.frame.take(),
@@ -168,33 +168,33 @@ impl LatestMailbox {
 
     /// 最近一次已发布的状态（不消费未读标记；供断开重连时恢复展示）。
     pub fn peek_state(&self) -> Option<SessionSnapshot> {
-        self.inner.lock().unwrap().state.value.clone()
+        self.inner.lock().state.value.clone()
     }
 
     /// 最近一次已发布的帧引用。
     pub fn peek_frame(&self) -> Option<FrameEvent> {
-        self.inner.lock().unwrap().frame.value.clone()
+        self.inner.lock().frame.value.clone()
     }
 
     /// 最近一次故障。
     pub fn peek_fault(&self) -> Option<SubscribeFaultEvent> {
-        self.inner.lock().unwrap().fault.value.clone()
+        self.inner.lock().fault.value.clone()
     }
 
     /// 标记读线程退出原因（仅首次写入生效）。
     pub fn close(&self, reason: impl Into<String>) {
-        let mut inner = self.inner.lock().unwrap();
+        let mut inner = self.inner.lock();
         if inner.closed.is_none() {
             inner.closed = Some(reason.into());
         }
     }
 
     pub fn is_closed(&self) -> bool {
-        self.inner.lock().unwrap().closed.is_some()
+        self.inner.lock().closed.is_some()
     }
 
     pub fn stats(&self) -> MailboxStats {
-        let inner = self.inner.lock().unwrap();
+        let inner = self.inner.lock();
         MailboxStats {
             received: inner.received,
             skipped: inner.skipped,

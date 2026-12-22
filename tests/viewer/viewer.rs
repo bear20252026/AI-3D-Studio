@@ -5,6 +5,7 @@
 //! motion / capture / stop，也不启动任何游戏页面或布料进程。
 
 use std::io::{BufRead, BufReader, Write};
+#[cfg(unix)]
 use std::os::unix::net::UnixListener;
 use std::sync::atomic::AtomicU64;
 use std::sync::{Arc, Mutex};
@@ -220,5 +221,87 @@ fn viewer_subscribes_only_and_reads_latest_events_without_touching_session() {
     let _ = server.join();
     assert!(started.elapsed() < Duration::from_secs(2), "客户端断开后读线程应快速退出");
     let _ = counter2;
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+/// 当前进程存活线程数。
+#[cfg(unix)]
+fn live_thread_count() -> usize {
+    std::fs::read_dir("/proc/self/task")
+        .map(|r| r.count())
+        .unwrap_or(0)
+}
+
+#[cfg(windows)]
+fn live_thread_count() -> usize {
+    // Windows 预期实现：CreateToolhelp32Snapshot(TH32CS_SNAPTHREAD) 遍历
+    // THREADENTRY32，统计 th32OwnerProcessID == GetCurrentProcessId() 的条目。
+    // 本环境无 Windows 真机，该计数路径未编译验证；Windows 下不断言差值。
+    0
+}
+
+/// 10 次同进程断开 / 重连，断言读线程不泄漏（Issue #13）。
+#[cfg(unix)]
+#[test]
+fn ten_reconnects_do_not_leak_reader_threads() {
+    use std::os::unix::net::UnixListener;
+
+    let dir = std::env::temp_dir().join(format!("studio-viewer-leak-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    std::fs::create_dir_all(&dir).unwrap();
+    let sock_path = dir.join("studiod.sock");
+    let listener = Arc::new(UnixListener::bind(&sock_path).unwrap());
+    let counter = Arc::new(AtomicU64::new(0));
+
+    let baseline = live_thread_count();
+    for _ in 0..10 {
+        let listener = listener.clone();
+        let server = std::thread::spawn(move || {
+            let (stream, _) = listener.accept().unwrap();
+            let mut writer = stream.try_clone().unwrap();
+            let mut reader = BufReader::new(stream);
+            let mut line = String::new();
+            reader.read_line(&mut line).unwrap();
+            let hello: Value = serde_json::from_str(line.trim()).unwrap();
+            let rid = hello["request_id"].as_str().unwrap().to_string();
+            writeln!(
+                writer,
+                "{}",
+                json!({"protocol_version":1,"request_id":rid,"ok":true,"result":{"protocol_version":1,"server_version":"test","max_line_bytes":65536,"capabilities":["subscribe"],"session_count":1}})
+            )
+            .unwrap();
+            writer.flush().unwrap();
+
+            line.clear();
+            reader.read_line(&mut line).unwrap();
+            let sub: Value = serde_json::from_str(line.trim()).unwrap();
+            let rid = sub["request_id"].as_str().unwrap().to_string();
+            let latest = snapshot(7, "2026-12-21T12:58:38Z", "idle");
+            writeln!(
+                writer,
+                "{}",
+                json!({"protocol_version":1,"request_id":rid,"ok":true,"result":{"subscription_id":"sub-test-1","topics":["state","frame","fault"],"latest":latest}})
+            )
+            .unwrap();
+            writer.flush().unwrap();
+
+            // 保持连接直到客户端断开。
+            let mut buf = [0u8; 1];
+            let _ = std::io::Read::read(&mut reader, &mut buf);
+        });
+
+        let client = connect_viewer(sock_path.to_str().unwrap(), "s1", counter.clone()).unwrap();
+        std::thread::sleep(Duration::from_millis(20));
+        drop(client); // disconnect 内部 join 读线程
+        server.join().unwrap();
+    }
+
+    // 等待 OS 回收已退出线程的 task 条目。
+    std::thread::sleep(Duration::from_millis(200));
+    let after = live_thread_count();
+    assert!(
+        after <= baseline + 2,
+        "订阅读线程泄漏: baseline={baseline}, after={after}"
+    );
     let _ = std::fs::remove_dir_all(&dir);
 }

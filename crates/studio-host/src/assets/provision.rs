@@ -11,7 +11,9 @@
 
 use std::collections::HashMap;
 use std::path::{Path, PathBuf};
-use std::sync::{Arc, Mutex};
+use std::sync::Arc;
+
+use parking_lot::Mutex;
 
 use super::check::{AssetStatus, CheckReport, CheckOutcome};
 use super::config::AssetConfig;
@@ -113,7 +115,7 @@ impl SingleFlight {
     }
 
     fn lock_for(&self, id: &str) -> Arc<Mutex<()>> {
-        let mut guards = self.locks.lock().unwrap();
+        let mut guards = self.locks.lock();
         guards
             .entry(id.to_string())
             .or_insert_with(|| Arc::new(Mutex::new(())))
@@ -193,7 +195,7 @@ pub fn prepare(
 
         // 3) single-flight：同 ID 并发合并。
         let flight = flights.lock_for(&asset.consent_id);
-        let _guard = flight.lock().unwrap();
+        let _guard = flight.lock();
 
         let Some(entry) = entries.get(asset.path.as_str()).copied() else {
             return Err(AssetError::Internal(format!("清单条目缺失：{}", asset.path)));
@@ -212,7 +214,10 @@ pub fn prepare(
         if staging_dir.exists() {
             let _ = std::fs::remove_dir_all(&staging_dir);
         }
-        std::fs::create_dir_all(staging_path.parent().unwrap())?;
+        let staging_parent = staging_path
+            .parent()
+            .ok_or_else(|| std::io::Error::new(std::io::ErrorKind::InvalidInput, "暂存路径缺少父目录"))?;
+        std::fs::create_dir_all(staging_parent)?;
 
         match provisioner.provision(entry, &staging_path, &ctx) {
             Ok(()) => {

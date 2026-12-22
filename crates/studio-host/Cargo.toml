@@ -11,6 +11,8 @@ serde.workspace = true
 serde_json.workspace = true
 sha2.workspace = true
 studio-protocol = { path = "../studio-protocol" }
+studio-platform = { path = "../studio-platform" }
+parking_lot = "0.12"
 tokio = { version = "1", features = [
     "rt-multi-thread",
     "net",
