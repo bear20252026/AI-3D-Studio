@@ -10,7 +10,9 @@
 
 pub mod app;
 pub mod client;
+pub mod dock;
 pub mod model;
+pub mod viewport;
 
 pub use app::{ViewerApp, ViewerConfig};
 pub use client::{connect_viewer, ViewerClient, ViewerError};

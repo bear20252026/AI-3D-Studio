@@ -1,0 +1,17 @@
+[package]
+name = "studio-render"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license = "MIT OR Apache-2.0"
+description = "Phase 2 渲染核心：wgpu 窗口/无头离屏渲染基础，WGSL 单一 shader 语言，PBR metallic-roughness + IBL 近似 + ACES + MSAA + 软阴影，四种 shading 模式（Studio PBR / Clay Matcap / Wireframe / Cloth Collision Heatmap）。核心 crate 平台无关，不泄漏 OS 分支。"
+
+[dependencies]
+wgpu = "30.0.2"
+bytemuck = { version = "1.25", features = ["derive"] }
+image = { version = "0.25", default-features = false, features = ["png"] }
+thiserror = "2"
+pollster = "1.0"
+
+[dev-dependencies]
+# 测试仅复用工作区既有类型，不引入额外渲染后端。

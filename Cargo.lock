@@ -3327,6 +3327,17 @@ dependencies = [
 ]
 
 [[package]]
+name = "studio-render"
+version = "0.1.0"
+dependencies = [
+ "bytemuck",
+ "image",
+ "pollster",
+ "thiserror 2.0.21",
+ "wgpu",
+]
+
+[[package]]
 name = "studio-revisions"
 version = "0.1.0"
 dependencies = [
@@ -3374,6 +3385,7 @@ dependencies = [
  "serde_json",
  "studio-host",
  "studio-protocol",
+ "studio-render",
  "thiserror 2.0.21",
 ]
 

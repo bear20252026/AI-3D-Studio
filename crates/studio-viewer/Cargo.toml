@@ -12,6 +12,7 @@ serde_json.workspace = true
 thiserror = "2"
 studio-protocol = { path = "../studio-protocol" }
 studio-host = { path = "../studio-host" }
+studio-render = { path = "../studio-render" }
 eframe = "0.38"
 egui = "0.38"
 image = { version = "0.25", default-features = false, features = ["png"] }

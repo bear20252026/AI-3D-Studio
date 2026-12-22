@@ -13,6 +13,7 @@ use studio_host::assets::{status_view, AssetConfig, ConsentStore, FirstRunStatus
 use studio_protocol::{FrameEvent, LoadPhase, SessionSnapshot, SubscribeFaultEvent};
 
 use crate::client::{connect_viewer, resolve_endpoint, ViewerClient};
+use crate::{dock::StudioLayout, viewport::ViewportBridge};
 
 #[derive(Debug, Clone)]
 pub struct ViewerConfig {
@@ -195,6 +196,10 @@ pub struct ViewerApp {
     frame_time_samples: Vec<f64>,
     last_ui_tick: Option<Instant>,
     shown_skipped_last: u64,
+    /// Phase 2 工作室布局状态（Outliner / Inspector / Timeline / 可分离窗口）。
+    layout: StudioLayout,
+    /// Phase 2 视口与 `studio-render` 无头渲染桥接。
+    viewport: ViewportBridge,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -254,6 +259,8 @@ impl ViewerApp {
             frame_time_samples: Vec::new(),
             last_ui_tick: None,
             shown_skipped_last: 0,
+            layout: StudioLayout::default(),
+            viewport: ViewportBridge::default(),
         };
         if let Some(path) = app.config.offline_frame.clone() {
             match decode_png(&path) {
@@ -703,7 +710,30 @@ impl ViewerApp {
             }
         });
 
+        // Phase 2 工作室布局：Outliner（左）/ Inspector（右）/ Timeline（底），
+        // 视口工具栏与 studio-render 无头预览桥接。
+        let toolbar_ctx = ui.ctx().clone();
+        self.viewport.toolbar(ui, &toolbar_ctx, &mut self.layout);
+        if self.layout.show_outliner {
+            egui::Panel::left("studio-outliner")
+                .default_size(220.0)
+                .show(ui, |ui| self.viewport.outliner_panel(ui, &self.layout));
+        }
+        if self.layout.show_inspector {
+            egui::Panel::right("studio-inspector")
+                .default_size(260.0)
+                .show(ui, |ui| self.viewport.inspector_panel(ui, &mut self.layout));
+        }
+        if self.layout.show_timeline {
+            egui::Panel::bottom("studio-timeline")
+                .default_size(150.0)
+                .show(ui, |ui| self.viewport.timeline_panel(ui, &self.layout));
+        }
+
         egui::CentralPanel::default().show(ui, |ui| {
+            let preview_ctx = ui.ctx().clone();
+            self.viewport.preview_area(ui, &preview_ctx, &mut self.layout);
+            ui.separator();
             if let Some(frame) = &self.frame {
                 let image = egui::Image::from_texture(egui::load::SizedTexture::from_handle(&frame.texture));
                 let image = if self.original_size {
@@ -857,6 +887,9 @@ impl eframe::App for ViewerApp {
             Screen::FirstRun => self.render_first_run(ui),
             Screen::Observe => self.render_observe(ui),
         }
+
+        // 已分离的面板作为独立 secondary viewport 渲染；状态保留在 layout 中。
+        self.viewport.show_detached_windows(ui.ctx(), &mut self.layout);
 
         self.maybe_close(ui.ctx());
         ui.ctx().request_repaint();
