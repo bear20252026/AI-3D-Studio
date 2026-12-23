@@ -226,6 +226,7 @@ mod tests {
     fn sanitize_user_lowercases_and_replaces_non_alnum() {
         use super::sanitize_user;
         assert_eq!(sanitize_user("Alice_99"), "alice-99");
-        assert_eq!(sanitize_user(" 张 三 "), "--");
+        assert_eq!(sanitize_user("张三"), "--");
+        assert_eq!(sanitize_user(" 张 三 "), "-----");
     }
 }

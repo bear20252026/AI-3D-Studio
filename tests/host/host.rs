@@ -29,7 +29,13 @@ fn unique_root(tag: &str) -> PathBuf {
         .unwrap()
         .as_nanos();
     let pid = std::process::id();
-    std::env::temp_dir().join(format!("studio-host-{tag}-{pid}-{nanos}"))
+    // macOS 的 Unix socket 路径上限为 104 字节；`/var/folders/.../T` 前缀过长，
+    // 会把 `test.sock` 顶出限制，因此 macOS 测试临时根放到 /tmp 下并缩短前缀。
+    #[cfg(target_os = "macos")]
+    let base = PathBuf::from("/tmp");
+    #[cfg(not(target_os = "macos"))]
+    let base = std::env::temp_dir();
+    base.join(format!("sh-{tag}-{pid}-{}", nanos % 1_000_000_000_000))
 }
 
 fn fixture_script() -> PathBuf {
