@@ -82,8 +82,17 @@ fn cxx_compiler(target: &str) -> String {
 fn run(mut cmd: Command, label: &str) -> Result<(), String> {
     let output = cmd.output().map_err(|e| format!("{label} 无法启动：{e}"))?;
     if !output.status.success() {
+        // MSVC `cl.exe` 的诊断（含 LNK 错误）走 stdout；GCC/Clang 走 stderr。
+        // 两侧都并入错误信息，避免 Windows 构建失败时只拿到空 stderr。
+        let stdout = String::from_utf8_lossy(&output.stdout);
         let stderr = String::from_utf8_lossy(&output.stderr);
-        return Err(format!("{label} 失败：{stderr}"));
+        let detail = match (stdout.trim().is_empty(), stderr.trim().is_empty()) {
+            (true, true) => "(无 stdout/stderr 输出)".to_string(),
+            (false, true) => stdout.into_owned(),
+            (true, false) => stderr.into_owned(),
+            (false, false) => format!("{stdout}\n{stderr}"),
+        };
+        return Err(format!("{label} 失败：{detail}"));
     }
     Ok(())
 }
@@ -139,8 +148,11 @@ fn build_msvc(src_dir: &Path, out_dir: &Path, sources: &[&str]) -> Result<String
     for (i, name) in sources.iter().enumerate() {
         let obj = out_dir.join(format!("threadfit_{i}.obj"));
         let mut cmd = Command::new("cl.exe");
+        // `/c` 仅编译为 .obj、不链接；缺少时 cl 会把每个 .cpp 当可执行程序链接，
+        // 报 LNK1561（必须定义入口点）。
         cmd.args([
             "/nologo",
+            "/c",
             "/std:c++17",
             "/O2",
             "/EHsc",

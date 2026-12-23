@@ -21,6 +21,9 @@ pub struct LayerFrame {
     pub xyz: Vec<FitPoint>,
     /// 运动/速度视图（米或米/秒，按上游视图语义）。
     pub motion: Vec<FitPoint>,
+    /// 上游 `fit_stats` 标量数组（接触/自碰撞/峰值速度等，见 `config::stats_index`）；
+    /// 离线模拟或不可用路径为空切片。
+    pub stats: Vec<f32>,
 }
 
 impl LayerFrame {
@@ -48,6 +51,14 @@ impl LayerFrame {
                 return Err(PhysicsError::NonFiniteOutput {
                     layer: self.layer,
                     reason: format!("motion[{}] 非有限值", i),
+                });
+            }
+        }
+        for (i, s) in self.stats.iter().enumerate() {
+            if !s.is_finite() {
+                return Err(PhysicsError::NonFiniteOutput {
+                    layer: self.layer,
+                    reason: format!("stats[{}] 非有限值", i),
                 });
             }
         }

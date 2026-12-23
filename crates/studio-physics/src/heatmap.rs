@@ -4,8 +4,9 @@
 //! 标量汇总来自上游 `fit_stats`。这里不伪造逐顶点穿透深度：上游未在该 ABI
 //! 暴露逐顶点接触深度时，只给出速度幅值热力图与层级标量。
 
+use crate::config::stats_index;
 use crate::error::PhysicsError;
-use crate::ring::VertexFrame;
+use crate::ring::{LayerFrame, VertexFrame};
 
 /// 单个顶点的热力单元。
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -50,6 +51,10 @@ impl HeatmapReport {
         frame.validate()?;
         let mut layers = Vec::with_capacity(frame.layers.len());
         let mut max_speed = 0.0f32;
+        let mut contact_events = 0u32;
+        let mut contact_depth = 0.0f32;
+        let mut self_events = 0u32;
+        let mut self_depth = 0.0f32;
 
         for layer in &frame.layers {
             let speeds: Vec<f32> = layer.motion.iter().map(|p| p.magnitude()).collect();
@@ -68,6 +73,11 @@ impl HeatmapReport {
                 })
                 .collect();
 
+            contact_events += Self::stat(layer, stats_index::CONTACT_EVENTS) as u32;
+            contact_depth = contact_depth.max(Self::stat(layer, stats_index::CONTACT_DEPTH));
+            self_events += Self::stat(layer, stats_index::SELF_EVENTS) as u32;
+            self_depth = self_depth.max(Self::stat(layer, stats_index::SELF_DEPTH));
+
             layers.push(LayerHeatmap {
                 layer: layer.layer,
                 count: layer.count,
@@ -79,11 +89,16 @@ impl HeatmapReport {
         Ok(Self {
             layers,
             max_speed,
-            contact_events: 0,
-            contact_depth: 0.0,
-            self_events: 0,
-            self_depth: 0.0,
+            contact_events,
+            contact_depth,
+            self_events,
+            self_depth,
         })
+    }
+
+    /// 读取上游 `fit_stats` 下标；缺失或越界返回 0，不伪造事件计数。
+    fn stat(layer: &LayerFrame, idx: usize) -> f32 {
+        layer.stats.get(idx).copied().unwrap_or(0.0)
     }
 
     /// 并入上游层级接触/自碰撞标量（来自 `fit_stats`）。

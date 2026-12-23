@@ -70,7 +70,7 @@ pub type FnOpen = unsafe extern "C" fn(
     size: usize,
     substeps: c_int,
     override_passes: c_int,
-    steps_per_second: f32,
+    steps_per_second: c_int,
 ) -> FitHandle;
 
 pub type FnParts = unsafe extern "C" fn(handle: FitHandle) -> c_int;

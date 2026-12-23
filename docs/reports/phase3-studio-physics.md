@@ -3,6 +3,8 @@
 状态：**Linux 本机原生求解器核心编译通过、共享库动态加载与符号解析通过、单线程/三缓冲/热力图/sleep 诊断 Rust 封装与单测通过；真实资产端到端、Windows/macOS 原生编译、30 分钟长稳未实测（如实标注）**。
 分支：`rust-native/physics`；基线 `7fdc1ef`；本报告随 Phase 3 提交进入当前分支，未 push `main`。
 
+> 后续补强见 [`phase3-physics-real.md`](./phase3-physics-real.md)：真实 ThreadFit FFI 端到端打开 AC03 轮廓、90 s/20 s 真实 soak 与 FPS/NaN/能量/稳定性数据，以及 `fit_open` ABI 签名与 MSVC `/c` 构建修复。
+
 ## 1. ThreadFit 子模块 pin 与许可证
 
 | 项 | 值 |

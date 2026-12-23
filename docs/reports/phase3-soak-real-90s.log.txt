@@ -1,0 +1,6 @@
+[physics-soak-real] TF_SOAK_SECONDS=90 TF_PROFILE=<vendored AC03 sample>
+    Blocking waiting for file lock on package cache
+warning: studio-physics@0.1.0: ThreadFit 原生库已构建：libthreadfit_native.so
+    Finished `release` profile [optimized] target(s) in 2.29s
+     Running `target/release/examples/soak_real`
+[physics-soak-real] exit=0 json=docs/reports/phase3-soak-real-90s.json log=docs/reports/phase3-soak-real-90s.log

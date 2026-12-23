@@ -13,7 +13,7 @@
 use std::time::{Duration, Instant};
 
 use studio_physics::mock::MockSolver;
-use studio_physics::{NativeStatus, PhysicsRuntime, Solver, StepCommand};
+use studio_physics::{NativeStatus, PhysicsRuntime, Solver, SolverPath, StepCommand};
 
 fn percentile(sorted: &[f64], q: f64) -> f64 {
     if sorted.is_empty() {
@@ -35,13 +35,13 @@ fn main() {
 
     let solver = MockSolver::new(2, 32, vec![Some(false), Some(true)]);
     let parts = solver.parts();
-    let mut runtime = PhysicsRuntime::with_solver(
-        Box::new(solver),
-        NativeStatus::Unavailable {
-            reason: "soak 使用 MockSolver，未加载原生库".to_string(),
-        },
-        parts,
-    );
+    let status = NativeStatus::Unavailable {
+        reason: "soak 使用 MockSolver，未加载原生库".to_string(),
+    };
+    let path = SolverPath::FallbackMock {
+        reason: "soak 使用 MockSolver，未加载原生库".to_string(),
+    };
+    let mut runtime = PhysicsRuntime::with_solver_and_path(Box::new(solver), status, path, parts);
 
     if sleep_steps > 0 {
         runtime.set_local_sleep(sleep_steps).unwrap();

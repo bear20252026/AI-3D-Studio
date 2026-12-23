@@ -7,7 +7,11 @@ use crate::config::{PhysicsConfig, StepCommand};
 use crate::error::PhysicsError;
 use crate::ffi::{FitCapsule, FitHandle, FitPlane, FitPoint, FitWind, Symbols};
 use crate::ring::LayerFrame;
+use std::os::raw::c_int;
 use std::path::PathBuf;
+
+/// 上游 `Stats` 数组长度（`Flow.cpp` 中 `float a[32]`）。
+pub const STATS_LEN: usize = 32;
 
 /// 原生库状态。
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -16,6 +20,67 @@ pub enum NativeStatus {
     Available { dir: String, library: String },
     /// 库不可用（子模块缺失、平台未构建或动态链接失败）。
     Unavailable { reason: String },
+}
+
+/// 运行时实际求解路径标识。
+///
+/// 用于在报告/JSON 中如实写明本轮跑的是哪条路径：
+/// `NativeThreadFit` 为真实上游 C++ 求解器经 FFI 步进；
+/// `FallbackMock` 为测试/离线推演注入的离线模拟（不冒充 ThreadFit）；
+/// `NativeUnavailable` 为原生库不可用，未加载任何求解器。
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum SolverPath {
+    /// 真实 ThreadFit 原生库（记录已加载的库文件名）。
+    NativeThreadFit { library: String },
+    /// 离线模拟求解器（仅测试/推演路径，不冒充上游）。
+    FallbackMock { reason: String },
+    /// 原生库不可用，未进入求解路径。
+    NativeUnavailable { reason: String },
+}
+
+impl SolverPath {
+    /// 机器可读路径标签，用于 JSON 输出。
+    pub fn label(&self) -> &'static str {
+        match self {
+            SolverPath::NativeThreadFit { .. } => "native_threadfit",
+            SolverPath::FallbackMock { .. } => "fallback_mock",
+            SolverPath::NativeUnavailable { .. } => "native_unavailable",
+        }
+    }
+
+    /// 是否为真实 ThreadFit FFI 路径。
+    pub fn is_native(&self) -> bool {
+        matches!(self, SolverPath::NativeThreadFit { .. })
+    }
+
+    /// 人类可读描述（含原因/库名）。
+    pub fn describe(&self) -> String {
+        match self {
+            SolverPath::NativeThreadFit { library } => {
+                format!("真实 ThreadFit FFI：已加载原生库 {library}")
+            }
+            SolverPath::FallbackMock { reason } => {
+                format!("离线模拟 fallback（未加载原生库）：{reason}")
+            }
+            SolverPath::NativeUnavailable { reason } => {
+                format!("原生库不可用：{reason}")
+            }
+        }
+    }
+}
+
+impl NativeStatus {
+    /// 由状态派生求解路径标签。
+    pub fn to_path(&self) -> SolverPath {
+        match self {
+            NativeStatus::Available { library, .. } => SolverPath::NativeThreadFit {
+                library: library.clone(),
+            },
+            NativeStatus::Unavailable { reason } => SolverPath::NativeUnavailable {
+                reason: reason.clone(),
+            },
+        }
+    }
 }
 
 fn candidate_library_name() -> &'static str {
@@ -94,7 +159,7 @@ impl NativeLibrary {
                 profile.len(),
                 config.substeps,
                 config.override_passes,
-                config.steps_per_second,
+                config.steps_per_second.round() as c_int,
             )
         };
         if h.is_null() {
@@ -333,11 +398,19 @@ impl Solver for NativeInstance {
             }
             let xyz = unsafe { std::slice::from_raw_parts(xyz_ptr, count) }.to_vec();
             let motion = unsafe { std::slice::from_raw_parts(motion_ptr, count) }.to_vec();
+            let stats_ptr = unsafe { (self.symbols.fit_stats)(self.handle, layer) };
+            // 上游 `Stats` 为 32 浮点数组；空指针按零标量处理，不伪造事件计数。
+            let stats = if stats_ptr.is_null() {
+                Vec::new()
+            } else {
+                unsafe { std::slice::from_raw_parts(stats_ptr, STATS_LEN) }.to_vec()
+            };
             let frame = LayerFrame {
                 layer,
                 count,
                 xyz,
                 motion,
+                stats,
             };
             frame.validate()?;
             out.push(frame);

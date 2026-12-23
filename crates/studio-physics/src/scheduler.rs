@@ -8,7 +8,7 @@ use crate::config::StepCommand;
 use crate::error::PhysicsError;
 use crate::ffi::{FitPlane, FitPoint, FitWind};
 use crate::heatmap::HeatmapReport;
-use crate::native::{NativeLibrary, NativeStatus, Solver};
+use crate::native::{NativeLibrary, NativeStatus, Solver, SolverPath};
 use crate::ring::{TripleRing, VertexFrame};
 use std::sync::mpsc::{sync_channel, Receiver, SyncSender};
 use std::sync::{Arc, Mutex};
@@ -40,6 +40,7 @@ pub struct PhysicsRuntime {
     ring: Arc<TripleRing>,
     worker: Option<JoinHandle<()>>,
     status: NativeStatus,
+    path: SolverPath,
     last_error: Arc<Mutex<Option<PhysicsError>>>,
     parts: usize,
     /// 保持原生库已加载；句柄函数指针在库卸载后失效。
@@ -67,13 +68,25 @@ impl PhysicsRuntime {
         };
         let instance = library.open_instance(profile, config)?;
         let parts = instance.parts();
-        let mut runtime = Self::with_solver(Box::new(instance), status, parts);
+        let path = status.to_path();
+        let mut runtime = Self::with_solver_and_path(Box::new(instance), status, path, parts);
         runtime._library = Some(library);
         Ok(runtime)
     }
 
     /// 注入求解器抽象（测试/离线推演用）。`status` 如实标注原生库状态。
     pub fn with_solver(solver: Box<dyn Solver + Send>, status: NativeStatus, parts: usize) -> Self {
+        let path = status.to_path();
+        Self::with_solver_and_path(solver, status, path, parts)
+    }
+
+    /// 注入求解器并显式标注求解路径（离线 mock 推演使用）。
+    pub fn with_solver_and_path(
+        solver: Box<dyn Solver + Send>,
+        status: NativeStatus,
+        path: SolverPath,
+        parts: usize,
+    ) -> Self {
         let (sender, rx): (SyncSender<Command>, Receiver<Command>) = sync_channel(16);
         let ring = Arc::new(TripleRing::new());
         let ring_worker = ring.clone();
@@ -123,6 +136,7 @@ impl PhysicsRuntime {
             ring,
             worker: Some(worker),
             status,
+            path,
             last_error,
             parts,
             _library: None,
@@ -132,6 +146,11 @@ impl PhysicsRuntime {
     /// 原生库状态（可用 / 不可用及原因）。
     pub fn native_status(&self) -> &NativeStatus {
         &self.status
+    }
+
+    /// 本轮实际求解路径（真实 FFI / 离线 mock / 不可用）。
+    pub fn solver_path(&self) -> &SolverPath {
+        &self.path
     }
 
     /// 层数。

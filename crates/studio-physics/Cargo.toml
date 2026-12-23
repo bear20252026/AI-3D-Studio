@@ -9,4 +9,5 @@ description = "Phase 3 原生 ThreadFit FFI：单专用物理线程、三缓冲�
 libloading = "0.8"
 
 [dev-dependencies]
-# 测试仅使用标准库，不引入额外运行时依赖。
+# gzip 解压仅用于真实 soak 示例读取 AC03 示例轮廓资产；库本体不依赖 flate2。
+flate2 = "1"

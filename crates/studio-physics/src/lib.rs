@@ -21,6 +21,7 @@
 //! 离线推演只能经由测试专用的 `MockSolver` 进行。
 
 pub mod config;
+pub mod diagnostics;
 pub mod error;
 pub mod ffi;
 pub mod heatmap;
@@ -32,11 +33,12 @@ pub mod scheduler;
 pub mod mock;
 
 pub use config::{PhysicsConfig, StepCommand, StepInput};
+pub use diagnostics::{FrameSample, RunAccumulator};
 pub use error::PhysicsError;
 pub use ffi::{FitCapsule, FitPlane, FitPoint, FitWind};
 pub use heatmap::{HeatmapCell, HeatmapReport, LayerHeatmap};
 pub use mock::MockSolver;
-pub use native::{NativeStatus, Solver};
+pub use native::{NativeStatus, Solver, SolverPath};
 pub use ring::{LayerFrame, TripleRing, VertexFrame};
 pub use scheduler::PhysicsRuntime;
 
@@ -64,6 +66,7 @@ mod tests {
                     count,
                     xyz: xyz.clone(),
                     motion: motion.clone(),
+                    stats: Vec::new(),
                 })
                 .collect(),
         }
@@ -181,6 +184,47 @@ mod tests {
                 println!("原生库不可用（符合预期）：{e}");
             }
         }
+    }
+
+    #[test]
+    fn diagnostics_accumulates_frames_energy_and_bounds() {
+        use crate::diagnostics::RunAccumulator;
+        let mut frame = sample_frame(1, 1, 2);
+        frame.layers[0].motion = vec![FitPoint::new(3.0, 0.0, 0.0), FitPoint::new(0.0, 4.0, 0.0)];
+        let mut acc = RunAccumulator::new();
+        let s = acc.observe(&frame);
+        assert_eq!(s.vertices, 2);
+        assert_eq!(s.non_finite, 0);
+        // 0.5 * (3² + 4²) = 12.5
+        assert!((s.kinetic_energy - 12.5).abs() < 1e-6);
+        assert!((s.max_speed - 4.0).abs() < 1e-6);
+        assert_eq!(acc.frames(), 1);
+        assert_eq!(acc.finite_frames(), 1);
+        assert!((acc.energy_peak() - 12.5).abs() < 1e-6);
+
+        let bad = sample_frame(2, 1, 2);
+        let mut bad_mut = bad;
+        bad_mut.layers[0].xyz[0] = FitPoint::new(f32::NAN, 0.0, 0.0);
+        acc.observe(&bad_mut);
+        assert_eq!(acc.non_finite_total(), 1);
+        assert_eq!(acc.finite_frames(), 1);
+    }
+
+    #[test]
+    fn heatmap_reads_upstream_contact_stats() {
+        use crate::config::stats_index;
+        let mut frame = sample_frame(1, 1, 2);
+        let mut stats = vec![0.0f32; 32];
+        stats[stats_index::CONTACT_EVENTS] = 5.0;
+        stats[stats_index::CONTACT_DEPTH] = 0.02;
+        stats[stats_index::SELF_EVENTS] = 2.0;
+        stats[stats_index::SELF_DEPTH] = 0.01;
+        frame.layers[0].stats = stats;
+        let report = HeatmapReport::from_frame(&frame, 0.0).expect("热力图应生成");
+        assert_eq!(report.contact_events, 5);
+        assert_eq!(report.self_events, 2);
+        assert!((report.contact_depth - 0.02).abs() < 1e-6);
+        assert!((report.self_depth - 0.01).abs() < 1e-6);
     }
 
     #[test]

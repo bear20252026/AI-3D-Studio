@@ -86,6 +86,7 @@ impl Solver for MockSolver {
                 count: self.count,
                 xyz,
                 motion,
+                stats: Vec::new(),
             });
         }
         Ok(out)
