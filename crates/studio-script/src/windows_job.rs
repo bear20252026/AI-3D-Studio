@@ -21,8 +21,10 @@
 //! `WindowsJobObjectBackend`。
 
 /// Job Object 后端标识（写入策略摘要）。
+#[allow(dead_code)]
 pub const BACKEND_NAME: &str = "windows-job-object";
 
 /// 后置绑定的待办说明。
+#[allow(dead_code)]
 pub const TODO_NOTES: &str =
     "Job Object 内存 / CPU 上限与关闭即杀进程树的 windows-sys 绑定待 Windows 真机验证；当前未做未经验证的 API 调用。";
