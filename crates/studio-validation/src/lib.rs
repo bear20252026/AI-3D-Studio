@@ -20,14 +20,15 @@ pub use camera::{
 };
 pub use diff::{collision_delta, diff_images, diff_mesh, CollisionDelta, ImageDiff, MeshDiff};
 pub use feedback::{
-    document_from_state, evaluate_feedback_round, report_summary, save_round_report, ActionSpec,
-    ActionResult, FeedbackConfig, FeedbackReport, GeometryDetection, ImageDiffTotals,
+    document_from_state, evaluate_feedback_round, report_summary, save_round_report, ActionResult,
+    ActionSpec, FeedbackConfig, FeedbackReport, GeometryDetection, ImageDiffTotals,
 };
 pub use mesh::{
     detect_pair, evaluate_sequence, object_triangles, translate_object, CollisionHit,
     CollisionResult, FrameCollision, FrameScene, SequenceCollisionReport,
 };
 pub use visual::{
-    VisualIssue, VisualReviewReport, VisualReviewStatus, VisualReviewer, UnconfiguredVisualReviewer,
-    StaticVisualReviewer, HttpVisualReviewer, visual_endpoint_configured, visual_reviewer_from_env,
+    visual_endpoint_configured, visual_reviewer_from_env, HttpVisualReviewer, StaticVisualReviewer,
+    UnconfiguredVisualReviewer, VisualIssue, VisualReviewReport, VisualReviewStatus,
+    VisualReviewer,
 };

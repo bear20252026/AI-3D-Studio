@@ -17,8 +17,14 @@ fn main() {
     let mut args = std::env::args().skip(1);
     while let Some(arg) = args.next() {
         match arg.as_str() {
-            "--root" => { if let Some(v) = args.next() { root = PathBuf::from(v); } }
-            "--endpoint" => { endpoint = args.next(); }
+            "--root" => {
+                if let Some(v) = args.next() {
+                    root = PathBuf::from(v);
+                }
+            }
+            "--endpoint" => {
+                endpoint = args.next();
+            }
             "--help" | "-h" => {
                 eprintln!("studio-mcp [--root DIR] [--endpoint UNIX_SOCKET]\nstdio JSON-RPC 2.0 MCP server (tools/list, tools/call)");
                 return;
@@ -30,13 +36,21 @@ fn main() {
     let stdout = io::stdout();
     let mut out = io::BufWriter::new(stdout.lock());
     for line in stdin.lock().lines() {
-        let Ok(line) = line else { break; };
+        let Ok(line) = line else {
+            break;
+        };
         let trimmed = line.trim();
-        if trimmed.is_empty() { continue; }
+        if trimmed.is_empty() {
+            continue;
+        }
         let req: Value = match serde_json::from_str(trimmed) {
             Ok(v) => v,
             Err(e) => {
-                let _ = writeln!(out, "{}", json!({"jsonrpc":"2.0","id":Value::Null,"error":{"code":-32700,"message":format!("Parse error: {e}")}}));
+                let _ = writeln!(
+                    out,
+                    "{}",
+                    json!({"jsonrpc":"2.0","id":Value::Null,"error":{"code":-32700,"message":format!("Parse error: {e}")}})
+                );
                 let _ = out.flush();
                 continue;
             }
@@ -69,12 +83,17 @@ fn main() {
             "tools/call" => {
                 let params = req.get("params").cloned().unwrap_or(Value::Null);
                 let name = params.get("name").and_then(Value::as_str).unwrap_or("");
-                let arguments = params.get("arguments").cloned().unwrap_or_else(|| json!({}));
+                let arguments = params
+                    .get("arguments")
+                    .cloned()
+                    .unwrap_or_else(|| json!({}));
                 let result = match find(name) {
-                    None => Err(studio_commands::CommandError::new("unknown_tool", format!("未知工具: {name}"))),
-                    Some(spec) => validate_args(spec, &arguments).and_then(|_| {
-                        execute_tool(&root, endpoint.as_deref(), name, &arguments)
-                    }),
+                    None => Err(studio_commands::CommandError::new(
+                        "unknown_tool",
+                        format!("未知工具: {name}"),
+                    )),
+                    Some(spec) => validate_args(spec, &arguments)
+                        .and_then(|_| execute_tool(&root, endpoint.as_deref(), name, &arguments)),
                 };
                 match result {
                     Ok(value) => json!({"jsonrpc":"2.0","id":id,"result":{
@@ -91,9 +110,15 @@ fn main() {
                     }
                 }
             }
-            other => json!({"jsonrpc":"2.0","id":id,"error":{"code":-32601,"message":format!("Method not found: {other}")}}),
+            other => {
+                json!({"jsonrpc":"2.0","id":id,"error":{"code":-32601,"message":format!("Method not found: {other}")}})
+            }
         };
-        let _ = writeln!(out, "{}", serde_json::to_string(&response).unwrap_or_default());
+        let _ = writeln!(
+            out,
+            "{}",
+            serde_json::to_string(&response).unwrap_or_default()
+        );
         let _ = out.flush();
     }
 }

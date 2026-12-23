@@ -88,7 +88,8 @@ struct LoadedPng {
 
 fn decode_png(path: &Path) -> Result<LoadedPng, String> {
     let t0 = Instant::now();
-    let bytes = std::fs::read(path).map_err(|e| format!("读取 PNG `{}` 失败: {e}", path.display()))?;
+    let bytes =
+        std::fs::read(path).map_err(|e| format!("读取 PNG `{}` 失败: {e}", path.display()))?;
     let img = image::load_from_memory(&bytes).map_err(|e| format!("PNG 解码失败: {e}"))?;
     let rgba_img = img.to_rgba8();
     let (width, height) = rgba_img.dimensions();
@@ -298,7 +299,10 @@ impl ViewerApp {
         if let Some(ep) = &self.endpoint {
             return Ok(ep.clone());
         }
-        match resolve_endpoint(self.config.endpoint.as_deref(), self.config.discovery.as_deref()) {
+        match resolve_endpoint(
+            self.config.endpoint.as_deref(),
+            self.config.discovery.as_deref(),
+        ) {
             Ok(ep) => {
                 self.endpoint = Some(ep.clone());
                 self.endpoint_error = None;
@@ -318,13 +322,18 @@ impl ViewerApp {
             Err(_) => return,
         };
         let t0 = Instant::now();
-        match connect_viewer(&endpoint, &self.config.session_id, self.serial_counter.clone()) {
+        match connect_viewer(
+            &endpoint,
+            &self.config.session_id,
+            self.serial_counter.clone(),
+        ) {
             Ok(client) => {
                 let ms = t0.elapsed().as_secs_f64() * 1000.0;
                 self.connect_ms = Some(ms);
                 self.connect_samples_ms.push(ms);
                 if let Some(last) = self.last_disconnect_at {
-                    self.reconnect_delay_ms.push(last.elapsed().as_secs_f64() * 1000.0);
+                    self.reconnect_delay_ms
+                        .push(last.elapsed().as_secs_f64() * 1000.0);
                 }
                 self.reconnects += 1;
                 self.frames_since_connect = 0;
@@ -343,7 +352,10 @@ impl ViewerApp {
         if self.client.is_none() {
             if self.screen == Screen::Observe
                 && self.config.auto_reconnect
-                && self.last_connect_attempt.map(|t| t.elapsed() >= Duration::from_secs(2)).unwrap_or(false)
+                && self
+                    .last_connect_attempt
+                    .map(|t| t.elapsed() >= Duration::from_secs(2))
+                    .unwrap_or(false)
             {
                 self.attempt_connect();
             }
@@ -580,7 +592,9 @@ impl ViewerApp {
                 }
                 ui.checkbox(&mut self.show_metrics_panel, "指标面板");
                 if self.show_metrics_panel {
-                    if let Some(st) = &stats { self.shown_skipped_last = st.skipped; }
+                    if let Some(st) = &stats {
+                        self.shown_skipped_last = st.skipped;
+                    }
                     ui.label(format!(
                         "指标：shown_skipped_last={} skipped={} out_of_order={} frame_events={}",
                         self.shown_skipped_last,
@@ -592,14 +606,29 @@ impl ViewerApp {
             });
             ui.horizontal(|ui| {
                 ui.label(format!("显示视角（偏好）：{}", self.view_pref.label()));
-                for pref in [ViewPref::Front, ViewPref::Back, ViewPref::Side, ViewPref::Free] {
-                    if ui.selectable_label(self.view_pref == pref, pref.label()).clicked() {
+                for pref in [
+                    ViewPref::Front,
+                    ViewPref::Back,
+                    ViewPref::Side,
+                    ViewPref::Free,
+                ] {
+                    if ui
+                        .selectable_label(self.view_pref == pref, pref.label())
+                        .clicked()
+                    {
                         self.input_mark();
                         view_click = Some(pref);
                     }
                 }
                 ui.separator();
-                if ui.button(if self.paused { "继续（显示最新）" } else { "暂停显示" }).clicked() {
+                if ui
+                    .button(if self.paused {
+                        "继续（显示最新）"
+                    } else {
+                        "暂停显示"
+                    })
+                    .clicked()
+                {
                     self.input_mark();
                     toggle_pause = true;
                 }
@@ -607,7 +636,14 @@ impl ViewerApp {
                     self.input_mark();
                     reconnect = true;
                 }
-                if ui.button(if self.original_size { "适应窗口" } else { "1:1 原尺寸" }).clicked() {
+                if ui
+                    .button(if self.original_size {
+                        "适应窗口"
+                    } else {
+                        "1:1 原尺寸"
+                    })
+                    .clicked()
+                {
                     self.input_mark();
                     size_click = true;
                 }
@@ -635,18 +671,32 @@ impl ViewerApp {
                     ui.strong(format!("加载阶段：{phase}"));
                     ui.separator();
                     ui.label(format!("代次：{}", s.generation));
-                    ui.label(format!("过时：{}{}", if s.stale { "是" } else { "否" }, s.stale_reason.as_ref().map(|r| format!("（{r}）")).unwrap_or_default()));
+                    ui.label(format!(
+                        "过时：{}{}",
+                        if s.stale { "是" } else { "否" },
+                        s.stale_reason
+                            .as_ref()
+                            .map(|r| format!("（{r}）"))
+                            .unwrap_or_default()
+                    ));
                     ui.label(format!("采集：{}", s.collected_at));
                 });
                 ui.horizontal(|ui| {
                     if let Some(a) = &s.action {
-                        ui.label(format!("动作：{}{}", a.name, a.frame.map(|f| format!(" 帧 {f}")).unwrap_or_default()));
+                        ui.label(format!(
+                            "动作：{}{}",
+                            a.name,
+                            a.frame.map(|f| format!(" 帧 {f}")).unwrap_or_default()
+                        ));
                     } else {
                         ui.label("动作：—");
                     }
                     ui.separator();
                     if let Some(p) = &s.position {
-                        ui.label(format!("位置：x={:.3} y={:.3} z={:.3} 高度={:.3}m", p.x, p.y, p.z, p.height));
+                        ui.label(format!(
+                            "位置：x={:.3} y={:.3} z={:.3} 高度={:.3}m",
+                            p.x, p.y, p.z, p.height
+                        ));
                     } else {
                         ui.label("位置：—");
                     }
@@ -654,7 +704,9 @@ impl ViewerApp {
                     if let Some(c) = &s.cloth {
                         ui.label(format!(
                             "布料：ticks={} contact_steps={} 全部有限={}",
-                            c.ticks, c.contact_steps, if c.all_finite { "是" } else { "否" }
+                            c.ticks,
+                            c.contact_steps,
+                            if c.all_finite { "是" } else { "否" }
                         ));
                     } else {
                         ui.label("布料：—");
@@ -685,12 +737,17 @@ impl ViewerApp {
                     ui.label(format!("最近有效画面时间：{t}"));
                 }
             } else {
-                ui.label("尚未收到会话状态快照（连接后由 subscribe include_latest / state 事件更新）。");
+                ui.label(
+                    "尚未收到会话状态快照（连接后由 subscribe include_latest / state 事件更新）。",
+                );
             }
             if let Some(f) = &self.last_fault {
                 ui.colored_label(
                     egui::Color32::LIGHT_RED,
-                    format!("故障事件：{} {}（session {} gen {}）", f.session_id, f.error.message, f.session_id, f.generation),
+                    format!(
+                        "故障事件：{} {}（session {} gen {}）",
+                        f.session_id, f.error.message, f.session_id, f.generation
+                    ),
                 );
             }
             if let Some(err) = &self.connect_error {
@@ -702,7 +759,12 @@ impl ViewerApp {
             if let Some(st) = &stats {
                 ui.label(format!(
                     "订阅事件：receipt={} skipped={} state={} frame={} fault={} closed={:?}",
-                    st.received, st.skipped, st.state_events, st.frame_events, st.fault_events, st.closed
+                    st.received,
+                    st.skipped,
+                    st.state_events,
+                    st.frame_events,
+                    st.fault_events,
+                    st.closed
                 ));
             }
         });
@@ -792,7 +854,10 @@ impl ViewerApp {
         let decode_avg = if self.frame_decode_samples.is_empty() {
             None
         } else {
-            Some(self.frame_decode_samples.iter().sum::<f64>() / self.frame_decode_samples.len() as f64)
+            Some(
+                self.frame_decode_samples.iter().sum::<f64>()
+                    / self.frame_decode_samples.len() as f64,
+            )
         };
         let state = self.last_state.as_ref().map(|s| {
             serde_json::json!({
@@ -847,7 +912,10 @@ impl ViewerApp {
         if let Some(parent) = path.parent() {
             let _ = std::fs::create_dir_all(parent);
         }
-        let _ = std::fs::write(path, serde_json::to_string_pretty(&metrics).expect("serialize metrics"));
+        let _ = std::fs::write(
+            path,
+            serde_json::to_string_pretty(&metrics).expect("serialize metrics"),
+        );
     }
 }
 
@@ -866,7 +934,8 @@ impl eframe::App for ViewerApp {
     fn ui(&mut self, ui: &mut egui::Ui, _frame: &mut eframe::Frame) {
         let now = Instant::now();
         if let Some(last) = self.last_ui_tick {
-            self.frame_time_samples.push(now.duration_since(last).as_secs_f64() * 1000.0);
+            self.frame_time_samples
+                .push(now.duration_since(last).as_secs_f64() * 1000.0);
         }
         self.last_ui_tick = Some(now);
         if self.config.slow_ms > 0 {
@@ -886,7 +955,8 @@ impl eframe::App for ViewerApp {
         }
 
         // 已分离的面板作为独立 secondary viewport 渲染；状态保留在 layout 中。
-        self.viewport.show_detached_windows(ui.ctx(), &mut self.layout);
+        self.viewport
+            .show_detached_windows(ui.ctx(), &mut self.layout);
 
         self.maybe_close(ui.ctx());
         ui.ctx().request_repaint();

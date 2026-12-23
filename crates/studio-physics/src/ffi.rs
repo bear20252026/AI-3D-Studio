@@ -106,16 +106,13 @@ pub type FnMotion = unsafe extern "C" fn(handle: FitHandle, layer: c_int) -> *co
 pub type FnStats = unsafe extern "C" fn(handle: FitHandle, layer: c_int) -> *const f32;
 pub type FnSetRootVelocity =
     unsafe extern "C" fn(handle: FitHandle, x: f32, y: f32, z: f32) -> c_int;
-pub type FnInertia = unsafe extern "C" fn(handle: FitHandle, translation: f32, rotation: f32) -> c_int;
+pub type FnInertia =
+    unsafe extern "C" fn(handle: FitHandle, translation: f32, rotation: f32) -> c_int;
 pub type FnDiscontinuity = unsafe extern "C" fn(handle: FitHandle);
 pub type FnReferenceBody =
     unsafe extern "C" fn(handle: FitHandle, cloud: *const FitPoint, count: c_int) -> c_int;
-pub type FnReferenceMeasure = unsafe extern "C" fn(
-    handle: FitHandle,
-    layer: c_int,
-    out: *const f32,
-    count: c_int,
-) -> c_int;
+pub type FnReferenceMeasure =
+    unsafe extern "C" fn(handle: FitHandle, layer: c_int, out: *const f32, count: c_int) -> c_int;
 pub type FnSetIncidence = unsafe extern "C" fn(handle: FitHandle, mix: f32) -> c_int;
 
 /// 已解析的原生符号集合。生命周期与 `libloading::Library` 绑定；

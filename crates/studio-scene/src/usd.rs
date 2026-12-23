@@ -26,9 +26,17 @@ pub fn parse_usd(
     use openusd::usd;
 
     let format = SourceFormat::from_path(path);
-    progress(LoadProgress::new(LoadPhase::ReadSource, 12, "读取 USD 来源"));
+    progress(LoadProgress::new(
+        LoadPhase::ReadSource,
+        12,
+        "读取 USD 来源",
+    ));
 
-    progress(LoadProgress::new(LoadPhase::Parse, 35, "打开 USD Stage 并合成图层"));
+    progress(LoadProgress::new(
+        LoadPhase::Parse,
+        35,
+        "打开 USD Stage 并合成图层",
+    ));
     let stage = usd::Stage::open(&path.to_string_lossy())
         .map_err(|e| SceneError::new("usd_invalid", format!("USD Stage 打开失败: {e}")))?;
     let compose_warnings: Vec<String> = stage
@@ -37,12 +45,19 @@ pub fn parse_usd(
         .map(|e| format!("{e}"))
         .collect();
 
-    progress(LoadProgress::new(LoadPhase::BuildMeshes, 55, "遍历 Mesh prim"));
+    progress(LoadProgress::new(
+        LoadPhase::BuildMeshes,
+        55,
+        "遍历 Mesh prim",
+    ));
     let mut meshes: Vec<SceneMesh> = Vec::new();
     let mut has_normals = false;
     let mut has_uvs = false;
 
-    for root in stage.root_prims().map_err(|e| SceneError::new("usd_invalid", e.to_string()))? {
+    for root in stage
+        .root_prims()
+        .map_err(|e| SceneError::new("usd_invalid", e.to_string()))?
+    {
         let abs_path = format!("/{}", root.as_str());
         let prim = stage
             .prim(&abs_path)
@@ -66,7 +81,11 @@ pub fn parse_usd(
                 "Phase 1 未读取 UsdSkel 骨架/蒙皮、材质贴图与动画曲线；n-gon 未三角化。".into(),
             ];
             if !compose_warnings.is_empty() {
-                notes.push(format!("图层合成告警 {} 条：{}", compose_warnings.len(), compose_warnings.join("; ")));
+                notes.push(format!(
+                    "图层合成告警 {} 条：{}",
+                    compose_warnings.len(),
+                    compose_warnings.join("; ")
+                ));
             }
             notes
         },
@@ -96,7 +115,11 @@ pub fn parse_usd(
         attachments: Vec::new(),
         contract,
     };
-    progress(LoadProgress::new(LoadPhase::Finalize, 85, "组装 USD 场景文档"));
+    progress(LoadProgress::new(
+        LoadPhase::Finalize,
+        85,
+        "组装 USD 场景文档",
+    ));
     Ok(doc)
 }
 
@@ -143,8 +166,12 @@ fn walk_prim(
             .iter()
             .flat_map(|p| [p[0], p[1]])
             .collect();
-        if !normals.is_empty() { *has_normals = true; }
-        if !uvs.is_empty() { *has_uvs = true; }
+        if !normals.is_empty() {
+            *has_normals = true;
+        }
+        if !uvs.is_empty() {
+            *has_uvs = true;
+        }
         if !points.is_empty() {
             meshes.push(SceneMesh {
                 id: format!("obj:usd:{path}"),
@@ -161,7 +188,10 @@ fn walk_prim(
             });
         }
     }
-    for child in prim.children().map_err(|e| SceneError::new("usd_invalid", e.to_string()))? {
+    for child in prim
+        .children()
+        .map_err(|e| SceneError::new("usd_invalid", e.to_string()))?
+    {
         walk_prim(&child, meshes, has_normals, has_uvs)?;
     }
     Ok(())

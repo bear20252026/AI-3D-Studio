@@ -82,8 +82,10 @@ pub fn lookup<T: DeserializeOwned>(
     if !path.is_file() {
         return Ok(None);
     }
-    let file = File::open(&path).map_err(|e| SceneError::new("cache_io", format!("打开缓存失败 {path:?}: {e}")))?;
-    let map = unsafe { Mmap::map(&file) }.map_err(|e| SceneError::new("cache_mmap", format!("mmap 缓存失败: {e}")))?;
+    let file = File::open(&path)
+        .map_err(|e| SceneError::new("cache_io", format!("打开缓存失败 {path:?}: {e}")))?;
+    let map = unsafe { Mmap::map(&file) }
+        .map_err(|e| SceneError::new("cache_mmap", format!("mmap 缓存失败: {e}")))?;
     if map.len() < HEADER_LEN {
         return Ok(None);
     }
@@ -104,9 +106,9 @@ pub fn lookup<T: DeserializeOwned>(
     let payload_len = u64::from_le_bytes(map[45..53].try_into().unwrap()) as usize;
     let payload_sha: [u8; 32] = map[53..85].try_into().unwrap();
     let payload_start = HEADER_LEN;
-    let payload_end = payload_start.checked_add(payload_len).ok_or_else(|| {
-        SceneError::new("cache_corrupt", "缓存载荷长度溢出")
-    })?;
+    let payload_end = payload_start
+        .checked_add(payload_len)
+        .ok_or_else(|| SceneError::new("cache_corrupt", "缓存载荷长度溢出"))?;
     if payload_end > map.len() {
         return Ok(None);
     }
@@ -130,8 +132,10 @@ pub fn store(
         return Ok(());
     }
     let dir = cache_dir(opts);
-    std::fs::create_dir_all(&dir).map_err(|e| SceneError::new("cache_io", format!("创建缓存目录失败: {e}")))?;
-    let payload = serde_json::to_vec(doc).map_err(|e| SceneError::new("cache_encode", e.to_string()))?;
+    std::fs::create_dir_all(&dir)
+        .map_err(|e| SceneError::new("cache_io", format!("创建缓存目录失败: {e}")))?;
+    let payload =
+        serde_json::to_vec(doc).map_err(|e| SceneError::new("cache_encode", e.to_string()))?;
     let payload_sha = sha256_bytes(&payload);
     let mut header = Vec::with_capacity(HEADER_LEN);
     header.extend_from_slice(MAGIC);
@@ -142,17 +146,19 @@ pub fn store(
     header.extend_from_slice(&payload_sha);
 
     let path = dir.join(format!("{source_sha256}.studio-cache"));
-    let tmp = dir.join(format!(
-        "{source_sha256}.tmp-{}",
-        std::process::id()
-    ));
+    let tmp = dir.join(format!("{source_sha256}.tmp-{}", std::process::id()));
     {
-        let mut f = File::create(&tmp).map_err(|e| SceneError::new("cache_io", format!("创建临时缓存失败: {e}")))?;
-        f.write_all(&header).map_err(|e| SceneError::new("cache_io", e.to_string()))?;
-        f.write_all(&payload).map_err(|e| SceneError::new("cache_io", e.to_string()))?;
-        f.sync_all().map_err(|e| SceneError::new("cache_io", e.to_string()))?;
+        let mut f = File::create(&tmp)
+            .map_err(|e| SceneError::new("cache_io", format!("创建临时缓存失败: {e}")))?;
+        f.write_all(&header)
+            .map_err(|e| SceneError::new("cache_io", e.to_string()))?;
+        f.write_all(&payload)
+            .map_err(|e| SceneError::new("cache_io", e.to_string()))?;
+        f.sync_all()
+            .map_err(|e| SceneError::new("cache_io", e.to_string()))?;
     }
-    std::fs::rename(&tmp, &path).map_err(|e| SceneError::new("cache_io", format!("替换缓存失败: {e}")))?;
+    std::fs::rename(&tmp, &path)
+        .map_err(|e| SceneError::new("cache_io", format!("替换缓存失败: {e}")))?;
     Ok(())
 }
 
@@ -174,7 +180,8 @@ fn hex_decode(s: &str) -> Result<[u8; 32], SceneError> {
 
 /// 读取来源文件字节并计算 SHA-256（只读，不写回原文件）。
 pub fn read_source_file(path: &std::path::Path) -> Result<(Vec<u8>, String, u64), SceneError> {
-    let bytes = std::fs::read(path).map_err(|e| SceneError::new("io", format!("读取来源失败 {}: {e}", path.display())))?;
+    let bytes = std::fs::read(path)
+        .map_err(|e| SceneError::new("io", format!("读取来源失败 {}: {e}", path.display())))?;
     let hash = sha256_hex(&bytes);
     let len = bytes.len() as u64;
     Ok((bytes, hash, len))

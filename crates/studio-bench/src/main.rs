@@ -9,7 +9,9 @@ use std::time::Instant;
 
 use serde_json::{json, Value};
 
-use studio_characters::{build_character, simulate_action, standard_actions, BodyType, ThreadFitTuning};
+use studio_characters::{
+    build_character, simulate_action, standard_actions, BodyType, ThreadFitTuning,
+};
 use studio_creators::{default_registry, run_creation_pipeline};
 use studio_geometry::{make_sword_mesh, GeometryDocument, GeometryObject};
 use studio_protocol::{Method, RequestEnvelope, RequestId, ServerInfo, PROTOCOL_VERSION};
@@ -35,24 +37,47 @@ struct Stats {
     run_medians_ms: Option<Vec<f64>>,
 }
 
-fn summarize(name: &str, unit: &'static str, samples_ms: &mut [f64], note: Option<String>) -> Stats {
+fn summarize(
+    name: &str,
+    unit: &'static str,
+    samples_ms: &mut [f64],
+    note: Option<String>,
+) -> Stats {
     samples_ms.sort_by(|a, b| a.partial_cmp(b).unwrap_or(std::cmp::Ordering::Equal));
     let n = samples_ms.len();
-    let median_ms = if n % 2 == 1 { samples_ms[n / 2] } else { (samples_ms[n / 2 - 1] + samples_ms[n / 2]) / 2.0 };
-    let p95_idx = (((n as f64) * 0.95).ceil() as usize).saturating_sub(1).min(n - 1);
+    let median_ms = if n % 2 == 1 {
+        samples_ms[n / 2]
+    } else {
+        (samples_ms[n / 2 - 1] + samples_ms[n / 2]) / 2.0
+    };
+    let p95_idx = (((n as f64) * 0.95).ceil() as usize)
+        .saturating_sub(1)
+        .min(n - 1);
     let mean_ms = samples_ms.iter().sum::<f64>() / n as f64;
     Stats {
-        name: name.to_string(), unit, iterations: n, value: median_ms,
-        median_ms: round6(median_ms), p95_ms: round6(samples_ms[p95_idx]), mean_ms: round6(mean_ms),
-        min_ms: round6(samples_ms[0]), max_ms: round6(samples_ms[n - 1]), note,
-        runs: None, run_medians_ms: None,
+        name: name.to_string(),
+        unit,
+        iterations: n,
+        value: median_ms,
+        median_ms: round6(median_ms),
+        p95_ms: round6(samples_ms[p95_idx]),
+        mean_ms: round6(mean_ms),
+        min_ms: round6(samples_ms[0]),
+        max_ms: round6(samples_ms[n - 1]),
+        note,
+        runs: None,
+        run_medians_ms: None,
     }
 }
 
-fn round6(v: f64) -> f64 { (v * 1_000_000.0).round() / 1_000_000.0 }
+fn round6(v: f64) -> f64 {
+    (v * 1_000_000.0).round() / 1_000_000.0
+}
 
 fn bench<F: FnMut()>(name: &str, warmup: usize, iters: usize, mut f: F) -> Stats {
-    for _ in 0..warmup { f(); }
+    for _ in 0..warmup {
+        f();
+    }
     let mut samples = Vec::with_capacity(iters);
     for _ in 0..iters {
         let t = Instant::now();
@@ -82,24 +107,36 @@ fn bench_protocol(quick: bool) -> Stats {
     let iters = if quick { 500 } else { 3000 };
     bench("protocol.encode_decode_fingerprint", 50, iters, || {
         let req = RequestEnvelope::new(
-            RequestId::try_from("req-bench-0001").unwrap(), None, Method::Hello,
+            RequestId::try_from("req-bench-0001").unwrap(),
+            None,
+            Method::Hello,
             json!({"client_protocol_version": 1, "client": {"name": "bench", "version": "0.1.0"}}),
         );
         let line = serde_json::to_vec(&req).unwrap();
         let parsed: RequestEnvelope = serde_json::from_slice(&line).unwrap();
         let fp = studio_protocol::fingerprint::fingerprint(&parsed);
-        let _ = (fp.len(), studio_protocol::fingerprint::classify(&req, &parsed));
+        let _ = (
+            fp.len(),
+            studio_protocol::fingerprint::classify(&req, &parsed),
+        );
     })
 }
 
 fn bench_protocol_response(quick: bool) -> Stats {
     let iters = if quick { 500 } else { 3000 };
     let info = ServerInfo {
-        protocol_version: PROTOCOL_VERSION, server_version: "0.1.0".into(), max_line_bytes: 16 * 1024 * 1024,
-        capabilities: vec!["capture-png".into(), "subscribe".into(), "metrics".into()], session_count: 3,
+        protocol_version: PROTOCOL_VERSION,
+        server_version: "0.1.0".into(),
+        max_line_bytes: 16 * 1024 * 1024,
+        capabilities: vec!["capture-png".into(), "subscribe".into(), "metrics".into()],
+        session_count: 3,
     };
     bench("protocol.response_success_serialize", 50, iters, || {
-        let resp = studio_protocol::ResponseEnvelope::success(RequestId::try_from("req-bench-0001").unwrap(), &info).unwrap();
+        let resp = studio_protocol::ResponseEnvelope::success(
+            RequestId::try_from("req-bench-0001").unwrap(),
+            &info,
+        )
+        .unwrap();
         let line = serde_json::to_vec(&resp).unwrap();
         let _v: Value = serde_json::from_slice(&line).unwrap();
     })
@@ -107,15 +144,21 @@ fn bench_protocol_response(quick: bool) -> Stats {
 
 fn bench_host(quick: bool) -> Vec<Stats> {
     let mut out = Vec::new();
-    let rt = tokio::runtime::Builder::new_current_thread().enable_all().build().unwrap();
+    let rt = tokio::runtime::Builder::new_current_thread()
+        .enable_all()
+        .build()
+        .unwrap();
     let root = tmp_root("host");
     let runtime_dir = root.join("runtime");
     let run_root = root.join("runs");
     std::fs::create_dir_all(&runtime_dir).unwrap();
     let make_config = || studio_host::host::HostConfig {
-        instance: "bench".into(), runtime_dir: runtime_dir.clone(),
+        instance: "bench".into(),
+        runtime_dir: runtime_dir.clone(),
         endpoint: studio_host::host::Endpoint::Unix(runtime_dir.join("bench.sock")),
-        run_root: run_root.clone(), worker_command: None, queue_capacity: 64,
+        run_root: run_root.clone(),
+        worker_command: None,
+        queue_capacity: 64,
         asset_config: studio_host::assets::AssetConfig::default(),
     };
     // 服务创建（配置解析 / 状态初始化 / 锁与发现准备）
@@ -130,20 +173,40 @@ fn bench_host(quick: bool) -> Vec<Stats> {
     let mut samples = Vec::with_capacity(iters);
     // warmup
     for i in 0..20 {
-        let req = RequestEnvelope::new(RequestId::try_from(format!("req-warm-{i:04}").as_str()).unwrap(), None, Method::Hello, json!({"client_protocol_version": 1}));
+        let req = RequestEnvelope::new(
+            RequestId::try_from(format!("req-warm-{i:04}").as_str()).unwrap(),
+            None,
+            Method::Hello,
+            json!({"client_protocol_version": 1}),
+        );
         let resp = rt.block_on(svc.dispatch(req));
         assert!(resp.ok);
     }
     for i in 0..iters {
-        let req = RequestEnvelope::new(RequestId::try_from(format!("req-bench-{i:05}").as_str()).unwrap(), None, Method::Hello, json!({"client_protocol_version": 1}));
+        let req = RequestEnvelope::new(
+            RequestId::try_from(format!("req-bench-{i:05}").as_str()).unwrap(),
+            None,
+            Method::Hello,
+            json!({"client_protocol_version": 1}),
+        );
         let t = Instant::now();
         let resp = rt.block_on(svc.dispatch(req));
         samples.push(t.elapsed().as_secs_f64() * 1000.0);
         assert!(resp.ok);
     }
-    out.push(summarize("host.hello_dispatch", "ms/op", &mut samples, Some("单连接 in-process 分发，含台账/序列化".into())));
+    out.push(summarize(
+        "host.hello_dispatch",
+        "ms/op",
+        &mut samples,
+        Some("单连接 in-process 分发，含台账/序列化".into()),
+    ));
     // 幂等重放（同一 request_id 重发命中台账回放）
-    let replay_req = RequestEnvelope::new(RequestId::try_from("req-replay-0001").unwrap(), None, Method::Hello, json!({"client_protocol_version": 1}));
+    let replay_req = RequestEnvelope::new(
+        RequestId::try_from("req-replay-0001").unwrap(),
+        None,
+        Method::Hello,
+        json!({"client_protocol_version": 1}),
+    );
     assert!(rt.block_on(svc.dispatch(replay_req.clone())).ok);
     let mut samples = Vec::with_capacity(if quick { 200 } else { 1000 });
     for _ in 0..if quick { 200 } else { 1000 } {
@@ -152,34 +215,92 @@ fn bench_host(quick: bool) -> Vec<Stats> {
         samples.push(t.elapsed().as_secs_f64() * 1000.0);
         assert!(resp.ok);
     }
-    out.push(summarize("host.idempotent_replay", "ms/op", &mut samples, None));
+    out.push(summarize(
+        "host.idempotent_replay",
+        "ms/op",
+        &mut samples,
+        None,
+    ));
     // 指标快照构建 + 落盘（含 50 条任务耗时历史）
     let collector = studio_host::host::metrics::MetricsCollector::new();
     for i in 0..50usize {
-        collector.capture_succeeded(std::time::Duration::from_micros(1200 + i as u64), 4096, &format!("/tmp/frame_{i}.png"));
+        collector.capture_succeeded(
+            std::time::Duration::from_micros(1200 + i as u64),
+            4096,
+            &format!("/tmp/frame_{i}.png"),
+        );
     }
-    let timings: Vec<studio_protocol::metrics::TaskTiming> = (0..50).map(|i| studio_protocol::metrics::TaskTiming {
-        task_id: format!("task-{i:04}"), request_id: Some(format!("req-{i:04}")), method: Some("capture".into()),
-        status: "succeeded".into(), duration_ms: 10.0 + i as f64, finished_at: "2026-12-22T00:00:00Z".into(),
-    }).collect();
-    let queue = studio_protocol::metrics::QueueMetrics { capacity: 64, depth: 2, peak_depth: 12, accepted: 100, rejected_full: 1 };
-    let tasks = studio_protocol::metrics::TaskMetrics { submitted: 50, succeeded: 49, failed: 1, active: 0, timings };
+    let timings: Vec<studio_protocol::metrics::TaskTiming> = (0..50)
+        .map(|i| studio_protocol::metrics::TaskTiming {
+            task_id: format!("task-{i:04}"),
+            request_id: Some(format!("req-{i:04}")),
+            method: Some("capture".into()),
+            status: "succeeded".into(),
+            duration_ms: 10.0 + i as f64,
+            finished_at: "2026-12-22T00:00:00Z".into(),
+        })
+        .collect();
+    let queue = studio_protocol::metrics::QueueMetrics {
+        capacity: 64,
+        depth: 2,
+        peak_depth: 12,
+        accepted: 100,
+        rejected_full: 1,
+    };
+    let tasks = studio_protocol::metrics::TaskMetrics {
+        submitted: 50,
+        succeeded: 49,
+        failed: 1,
+        active: 0,
+        timings,
+    };
     let proc_m = studio_host::host::metrics::process_metrics(3, vec![101, 102], 2);
-    let subs = studio_protocol::metrics::SubscriptionMetrics { active: 2, delivered: 300, dropped_slow: 4, dropped_by_topic: 1 };
-    let recovery = studio_protocol::metrics::RecoveryMetrics { checkpoints_loaded: 1, recovered_sessions: 1, recovered_tasks: 2, resumed_generations: 1, last_checkpoint_at: Some("2026-12-22T00:00:00Z".into()) };
-    let snapshot = collector.build_snapshot(queue.clone(), tasks.clone(), proc_m.clone(), subs.clone(), recovery.clone());
+    let subs = studio_protocol::metrics::SubscriptionMetrics {
+        active: 2,
+        delivered: 300,
+        dropped_slow: 4,
+        dropped_by_topic: 1,
+    };
+    let recovery = studio_protocol::metrics::RecoveryMetrics {
+        checkpoints_loaded: 1,
+        recovered_sessions: 1,
+        recovered_tasks: 2,
+        resumed_generations: 1,
+        last_checkpoint_at: Some("2026-12-22T00:00:00Z".into()),
+    };
+    let snapshot = collector.build_snapshot(
+        queue.clone(),
+        tasks.clone(),
+        proc_m.clone(),
+        subs.clone(),
+        recovery.clone(),
+    );
     let metrics_root = root.join("metrics-bench");
     studio_host::host::metrics::MetricsCollector::persist(&metrics_root, &snapshot).unwrap();
     let mut samples = Vec::with_capacity(100);
     for _ in 0..100 {
         let t = Instant::now();
-        let snap = collector.build_snapshot(queue.clone(), tasks.clone(), proc_m.clone(), subs.clone(), recovery.clone());
+        let snap = collector.build_snapshot(
+            queue.clone(),
+            tasks.clone(),
+            proc_m.clone(),
+            subs.clone(),
+            recovery.clone(),
+        );
         studio_host::host::metrics::MetricsCollector::persist(&metrics_root, &snap).unwrap();
         samples.push(t.elapsed().as_secs_f64() * 1000.0);
     }
-    out.push(summarize("host.metrics_snapshot_persist", "ms/op", &mut samples, Some("50 条任务耗时历史 + 原子落盘 latest.json".into())));
+    out.push(summarize(
+        "host.metrics_snapshot_persist",
+        "ms/op",
+        &mut samples,
+        Some("50 条任务耗时历史 + 原子落盘 latest.json".into()),
+    ));
     // 检查点原子写入
-    let cp_path = root.join("checkpoint-bench").join("s1").join("checkpoint.json");
+    let cp_path = root
+        .join("checkpoint-bench")
+        .join("s1")
+        .join("checkpoint.json");
     let cp = studio_host::host::checkpoint::SessionCheckpoint::fresh("s1", 3);
     let mut samples = Vec::with_capacity(100);
     for _ in 0..100 {
@@ -187,7 +308,12 @@ fn bench_host(quick: bool) -> Vec<Stats> {
         studio_host::host::metrics::atomic_write_json(&cp_path, &cp).unwrap();
         samples.push(t.elapsed().as_secs_f64() * 1000.0);
     }
-    out.push(summarize("host.checkpoint_atomic_write", "ms/op", &mut samples, Some("SessionCheckpoint 原子写盘".into())));
+    out.push(summarize(
+        "host.checkpoint_atomic_write",
+        "ms/op",
+        &mut samples,
+        Some("SessionCheckpoint 原子写盘".into()),
+    ));
     let _ = std::fs::remove_dir_all(&root);
     out
 }
@@ -196,7 +322,15 @@ fn bench_cli(quick: bool) -> Vec<Stats> {
     let mut out = Vec::new();
     let studio = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../target/release/studio");
     if !studio.is_file() {
-        out.push(summarize("cli.startup_version", "ms/op", &mut [], Some(format!("未找到 {}；先 cargo build --release -p studio-cli", studio.display()))));
+        out.push(summarize(
+            "cli.startup_version",
+            "ms/op",
+            &mut [],
+            Some(format!(
+                "未找到 {}；先 cargo build --release -p studio-cli",
+                studio.display()
+            )),
+        ));
         return out;
     }
     let n = if quick { 5 } else { 15 };
@@ -207,15 +341,28 @@ fn bench_cli(quick: bool) -> Vec<Stats> {
         samples.push(t.elapsed().as_secs_f64() * 1000.0);
         assert!(st.status.success());
     }
-    out.push(summarize("cli.startup_version", "ms/op", &mut samples, Some("子进程进程启动 + clap 解析 + 退出".into())));
+    out.push(summarize(
+        "cli.startup_version",
+        "ms/op",
+        &mut samples,
+        Some("子进程进程启动 + clap 解析 + 退出".into()),
+    ));
     let mut samples = Vec::with_capacity(n);
     for _ in 0..n {
         let t = Instant::now();
-        let st = Command::new(&studio).args(["tool", "creation.generators", "--params", "{}"]).output().unwrap();
+        let st = Command::new(&studio)
+            .args(["tool", "creation.generators", "--params", "{}"])
+            .output()
+            .unwrap();
         samples.push(t.elapsed().as_secs_f64() * 1000.0);
         assert!(st.status.success());
     }
-    out.push(summarize("cli.local_tool_dispatch", "ms/op", &mut samples, Some("studio tool creation.generators（命令注册表+本地执行+JSON信封）".into())));
+    out.push(summarize(
+        "cli.local_tool_dispatch",
+        "ms/op",
+        &mut samples,
+        Some("studio tool creation.generators（命令注册表+本地执行+JSON信封）".into()),
+    ));
     out
 }
 
@@ -223,8 +370,11 @@ fn bench_geometry(quick: bool) -> Vec<Stats> {
     let mut out = Vec::new();
     let mut doc = GeometryDocument::new();
     // 60 把剑（5760 顶点 / 2880 三角形）+ 材质数量与对象数相当，固定输入。
-    doc.add_material(studio_geometry::Material::steel()).unwrap();
-    for i in 0..60 { write_sword_doc(&mut doc, i); }
+    doc.add_material(studio_geometry::Material::steel())
+        .unwrap();
+    for i in 0..60 {
+        write_sword_doc(&mut doc, i);
+    }
     // 每把剑引用同一钢材，避免材质校验线性查找的极端；再加 20 个独立材质对象场景
     let iters = if quick { 20 } else { 60 };
     out.push(bench("geometry.validate_60_objects", 5, iters, || {
@@ -233,10 +383,15 @@ fn bench_geometry(quick: bool) -> Vec<Stats> {
     let dir = tmp_root("geom");
     let path = dir.join("bench.geom.json");
     let w_iters = if quick { 5 } else { 15 };
-    out.push(bench("geometry.write_atomic_read_60_objects", 1, w_iters, || {
-        doc.write_atomic(&path).unwrap();
-        let _ = GeometryDocument::read(&path).unwrap();
-    }));
+    out.push(bench(
+        "geometry.write_atomic_read_60_objects",
+        1,
+        w_iters,
+        || {
+            doc.write_atomic(&path).unwrap();
+            let _ = GeometryDocument::read(&path).unwrap();
+        },
+    ));
     out.push(bench("geometry.serialize_vec_pretty", 2, iters, || {
         let _ = serde_json::to_vec_pretty(&doc).unwrap();
     }));
@@ -260,10 +415,19 @@ fn bench_revisions(quick: bool) -> Vec<Stats> {
     let mut store = RevisionStore::new();
     let payloads: Vec<Value> = (0..60).map(make_object_payload).collect();
     store.fork("cand-init", None, "bench").unwrap();
-    store.edit_bone("cand-init", "bone:spine", json!({"id": "bone:spine", "name": "spine"}), None).unwrap();
+    store
+        .edit_bone(
+            "cand-init",
+            "bone:spine",
+            json!({"id": "bone:spine", "name": "spine"}),
+            None,
+        )
+        .unwrap();
     for (i, p) in payloads.iter().enumerate() {
         let id = format!("obj:weapon:rev_{i:04}");
-        store.edit_object("cand-init", &id, p.clone(), None, vec!["bone:spine".into()]).unwrap();
+        store
+            .edit_object("cand-init", &id, p.clone(), None, vec!["bone:spine".into()])
+            .unwrap();
     }
     let init_rev = store.commit("cand-init").unwrap().revision.id.clone();
     // 再提交 8 次，每个 revision 复制完整 60 对象状态
@@ -271,33 +435,77 @@ fn bench_revisions(quick: bool) -> Vec<Stats> {
         let cand = format!("cand-r{k}");
         store.fork(&cand, None, "bench").unwrap();
         let id = format!("obj:weapon:rev_{:04}", k * 5 % 60);
-        store.edit_object(&cand, &id, payloads[k * 5 % 60].clone(), None, vec!["bone:spine".into()]).unwrap();
-        if k == 3 { store.edit_bone(&cand, "bone:spine", json!({"id": "bone:spine", "name": "spine", "v": 2}), None).unwrap(); }
+        store
+            .edit_object(
+                &cand,
+                &id,
+                payloads[k * 5 % 60].clone(),
+                None,
+                vec!["bone:spine".into()],
+            )
+            .unwrap();
+        if k == 3 {
+            store
+                .edit_bone(
+                    &cand,
+                    "bone:spine",
+                    json!({"id": "bone:spine", "name": "spine", "v": 2}),
+                    None,
+                )
+                .unwrap();
+        }
         store.commit(&cand).unwrap();
     }
     // 冲突检查：候选编辑 5 个对象（依赖共享骨骼），基准已落后 4 个 revision
     store.fork("cand-check", Some(&init_rev), "bench").unwrap();
     for j in 0..5 {
         let i = j * 7;
-        store.edit_object("cand-check", &format!("obj:weapon:rev_{i:04}"), payloads[i].clone(), None, vec!["bone:spine".into()]).unwrap();
+        store
+            .edit_object(
+                "cand-check",
+                &format!("obj:weapon:rev_{i:04}"),
+                payloads[i].clone(),
+                None,
+                vec!["bone:spine".into()],
+            )
+            .unwrap();
     }
     let iters = if quick { 100 } else { 400 };
     let store_ref = &store;
-    out.push(bench("revisions.check_conflicts_5_edits_60_objects", 10, iters, || {
-        let c = store_ref.check_conflicts("cand-check").unwrap();
-        std::hint::black_box(c.len());
-    }));
+    out.push(bench(
+        "revisions.check_conflicts_5_edits_60_objects",
+        10,
+        iters,
+        || {
+            let c = store_ref.check_conflicts("cand-check").unwrap();
+            std::hint::black_box(c.len());
+        },
+    ));
     // 候选提交（成功路径，每次 fork + edit + commit 到不断增长的 store）
     let mut counter = 0usize;
     let mut store2 = store_ref.clone();
     // 清理冲突候选以免影响
     let _ = store2.rollback_candidate("cand-check");
-    out.push(bench("revisions.fork_edit_commit_60_objects", 1, if quick { 4 } else { 10 }, || {
-        let cand = format!("cand-bench-{counter}"); counter += 1;
-        store2.fork(&cand, None, "bench").unwrap();
-        store2.edit_object(&cand, "obj:weapon:rev_0000", payloads[0].clone(), None, vec![]).unwrap();
-        store2.commit(&cand).unwrap();
-    }));
+    out.push(bench(
+        "revisions.fork_edit_commit_60_objects",
+        1,
+        if quick { 4 } else { 10 },
+        || {
+            let cand = format!("cand-bench-{counter}");
+            counter += 1;
+            store2.fork(&cand, None, "bench").unwrap();
+            store2
+                .edit_object(
+                    &cand,
+                    "obj:weapon:rev_0000",
+                    payloads[0].clone(),
+                    None,
+                    vec![],
+                )
+                .unwrap();
+            store2.commit(&cand).unwrap();
+        },
+    ));
     // 状态快照克隆（当前 state 60 对象）
     out.push(bench("revisions.state_clone_60_objects", 5, iters, || {
         let r = store_ref.current().unwrap();
@@ -322,11 +530,23 @@ fn bench_script(quick: bool) -> Vec<Stats> {
     let mut timeout_policy = studio_script::ScriptPolicy::new(&dir);
     timeout_policy.timeout_ms = 150;
     let t = Instant::now();
-    let r = studio_script::run_python_script(&timeout_policy, "import time; time.sleep(5); print('late')").unwrap();
+    let r = studio_script::run_python_script(
+        &timeout_policy,
+        "import time; time.sleep(5); print('late')",
+    )
+    .unwrap();
     let elapsed = t.elapsed().as_secs_f64() * 1000.0;
     assert!(r.timed_out, "expected timeout: {r:?}");
     let mut s = vec![elapsed];
-    out.push(summarize("script.timeout_150ms", "ms/op", &mut s, Some(format!("timed_out={} kill={:?}", r.timed_out, r.kill_reason))));
+    out.push(summarize(
+        "script.timeout_150ms",
+        "ms/op",
+        &mut s,
+        Some(format!(
+            "timed_out={} kill={:?}",
+            r.timed_out, r.kill_reason
+        )),
+    ));
     let _ = std::fs::remove_dir_all(&dir);
     out
 }
@@ -351,11 +571,24 @@ fn grid_mesh(id: &str, axis: u8, n: usize) -> GeometryObject {
     let w = (n + 1) as u32;
     for j in 0..n as u32 {
         for i in 0..n as u32 {
-            let a = j * w + i; let b = a + 1; let c = a + w; let d = c + 1;
+            let a = j * w + i;
+            let b = a + 1;
+            let c = a + w;
+            let d = c + 1;
             indices.extend_from_slice(&[a, b, d, a, d, c]);
         }
     }
-    GeometryObject { id: id.into(), name: id.into(), kind: "mesh".into(), vertices, indices, normals: vec![], uvs: vec![], material: None, skin: None }
+    GeometryObject {
+        id: id.into(),
+        name: id.into(),
+        kind: "mesh".into(),
+        vertices,
+        indices,
+        normals: vec![],
+        uvs: vec![],
+        material: None,
+        skin: None,
+    }
 }
 
 fn intersect_doc() -> GeometryDocument {
@@ -368,7 +601,10 @@ fn intersect_doc() -> GeometryDocument {
     let mut body = studio_geometry::make_sword_mesh("Body");
     body.id = "obj:body:bench".into();
     body.material = None;
-    for v in body.vertices.chunks_exact_mut(3) { v[0] += 0.12; v[1] += 0.05; }
+    for v in body.vertices.chunks_exact_mut(3) {
+        v[0] += 0.12;
+        v[1] += 0.05;
+    }
     doc.add_object(body).unwrap();
     doc
 }
@@ -384,14 +620,24 @@ fn bench_validation(quick: bool) -> Vec<Stats> {
     let r2 = render_document_png(&cams[1], &doc, &back_path).unwrap();
     assert!(r1.sha256 != r2.sha256);
     let render_iters = if quick { 3 } else { 11 };
-    out.push(bench("validation.render_png_512x512", 1, render_iters, || {
-        let r = render_document_png(&cams[0], &doc, &front_path).unwrap();
-        std::hint::black_box(r.sha256.len());
-    }));
-    out.push(bench("validation.diff_images_512x512_with_png", 1, render_iters, || {
-        let d = diff_images(&front_path, &back_path, Some(&dir.join("diff.png"))).unwrap();
-        std::hint::black_box(d.changed_pixels);
-    }));
+    out.push(bench(
+        "validation.render_png_512x512",
+        1,
+        render_iters,
+        || {
+            let r = render_document_png(&cams[0], &doc, &front_path).unwrap();
+            std::hint::black_box(r.sha256.len());
+        },
+    ));
+    out.push(bench(
+        "validation.diff_images_512x512_with_png",
+        1,
+        render_iters,
+        || {
+            let d = diff_images(&front_path, &back_path, Some(&dir.join("diff.png"))).unwrap();
+            std::hint::black_box(d.changed_pixels);
+        },
+    ));
     // 网格相交：24×24 网格共 1152 三角形 / 对象，交叉平面；以及不相交 AABB 快速路径
     let n = if quick { 16 } else { 24 };
     let a = grid_mesh("grid_a", 0, n);
@@ -402,14 +648,24 @@ fn bench_validation(quick: bool) -> Vec<Stats> {
     let miss = detect_pair("grid_a", &a, "grid_c", &c);
     assert!(miss.is_empty());
     let mesh_iters = if quick { 2 } else { 5 };
-    out.push(bench("validation.mesh_detect_intersect_1152tri", 1, mesh_iters, || {
-        let h = detect_pair("grid_a", &a, "grid_b", &b);
-        std::hint::black_box(h.intersecting_triangles);
-    }));
-    out.push(bench("validation.mesh_detect_aabb_miss_1152tri", 2, if quick { 10 } else { 50 }, || {
-        let h = detect_pair("grid_a", &a, "grid_c", &c);
-        assert!(h.is_empty());
-    }));
+    out.push(bench(
+        "validation.mesh_detect_intersect_1152tri",
+        1,
+        mesh_iters,
+        || {
+            let h = detect_pair("grid_a", &a, "grid_b", &b);
+            std::hint::black_box(h.intersecting_triangles);
+        },
+    ));
+    out.push(bench(
+        "validation.mesh_detect_aabb_miss_1152tri",
+        2,
+        if quick { 10 } else { 50 },
+        || {
+            let h = detect_pair("grid_a", &a, "grid_c", &c);
+            assert!(h.is_empty());
+        },
+    ));
     // 非相交但不隔离（相互穿透的两块大网格，测量大量三角形对检测）同样计入相交基准上。
     let _ = std::fs::remove_dir_all(&dir);
     out
@@ -421,17 +677,34 @@ fn bench_characters(quick: bool) -> Vec<Stats> {
     build.equip_all();
     let (_, held) = standard_actions();
     let sit = held.iter().find(|a| a.name == "sit").unwrap();
-    let tuning = ThreadFitTuning { margin: 0.0, iterations: 6, push_fraction: 0.9 };
+    let tuning = ThreadFitTuning {
+        margin: 0.0,
+        iterations: 6,
+        push_fraction: 0.9,
+    };
     let iters = if quick { 2 } else { 4 };
-    out.push(bench("characters.simulate_sit_heavy_8frames", 1, iters, || {
-        let r = simulate_action(&build, sit, &tuning, None).unwrap();
-        std::hint::black_box((r.raw.intersecting_triangles_peak, r.residual_intersecting_triangles));
-    }));
+    out.push(bench(
+        "characters.simulate_sit_heavy_8frames",
+        1,
+        iters,
+        || {
+            let r = simulate_action(&build, sit, &tuning, None).unwrap();
+            std::hint::black_box((
+                r.raw.intersecting_triangles_peak,
+                r.residual_intersecting_triangles,
+            ));
+        },
+    ));
     let walk = standard_actions().0.into_iter().next().unwrap();
-    out.push(bench("characters.simulate_walk_heavy_6frames", 1, iters, || {
-        let r = simulate_action(&build, &walk, &tuning, None).unwrap();
-        std::hint::black_box(r.solver_contact_steps);
-    }));
+    out.push(bench(
+        "characters.simulate_walk_heavy_6frames",
+        1,
+        iters,
+        || {
+            let r = simulate_action(&build, &walk, &tuning, None).unwrap();
+            std::hint::black_box(r.solver_contact_steps);
+        },
+    ));
     out
 }
 
@@ -446,10 +719,17 @@ fn bench_creators(quick: bool) -> Vec<Stats> {
         assert!(rep.geometry_valid && rep.rollback_state_equals_committed);
         let _ = std::fs::remove_dir_all(&dir);
     }));
-    out.push(bench("creators.generate_validate_lantern", 5, if quick { 20 } else { 100 }, || {
-        let (doc, asset) = reg.generate_document("lantern", &json!({"segments": 6})).unwrap();
-        std::hint::black_box((doc.objects.len(), asset.triangle_count));
-    }));
+    out.push(bench(
+        "creators.generate_validate_lantern",
+        5,
+        if quick { 20 } else { 100 },
+        || {
+            let (doc, asset) = reg
+                .generate_document("lantern", &json!({"segments": 6}))
+                .unwrap();
+            std::hint::black_box((doc.objects.len(), asset.triangle_count));
+        },
+    ));
     out
 }
 
@@ -467,23 +747,41 @@ for i in range(100):
     validate_arguments('creation.pipeline', {'generator_id': 'lantern', 'output_dir': '/tmp/x'})
 t2 = time.perf_counter()
 print(f"{(t1-t0)*1000:.6f} {(t2-t0)*1000:.6f}")
-"#.replace("REPO", &repo.to_string_lossy());
+"#
+    .replace("REPO", &repo.to_string_lossy());
     let n = if quick { 2 } else { 5 };
     let mut import_samples = Vec::new();
     let mut registry_samples = Vec::new();
     for _ in 0..n {
         let st = Command::new("python3").arg("-c").arg(&code).output().ok()?;
-        if !st.status.success() { return None; }
+        if !st.status.success() {
+            return None;
+        }
         let s = String::from_utf8_lossy(&st.stdout);
-        let parts: Vec<f64> = s.split_whitespace().filter_map(|x| x.parse().ok()).collect();
+        let parts: Vec<f64> = s
+            .split_whitespace()
+            .filter_map(|x| x.parse().ok())
+            .collect();
         if parts.len() >= 2 {
             import_samples.push(parts[0]);
             registry_samples.push((parts[1] - parts[0]) / 100.0);
         }
     }
-    if import_samples.is_empty() { return None; }
-    let a = summarize("python_sdk.import_time", "ms/op", &mut import_samples, Some("python3 子进程内 sys.path 注入后 import ai3d_studio".into()));
-    let mut b = summarize("python_sdk.registry_and_validate", "ms/op", &mut registry_samples, Some("commands.registry() JSON 读取 + validate_arguments ×100 均值".into()));
+    if import_samples.is_empty() {
+        return None;
+    }
+    let a = summarize(
+        "python_sdk.import_time",
+        "ms/op",
+        &mut import_samples,
+        Some("python3 子进程内 sys.path 注入后 import ai3d_studio".into()),
+    );
+    let mut b = summarize(
+        "python_sdk.registry_and_validate",
+        "ms/op",
+        &mut registry_samples,
+        Some("commands.registry() JSON 读取 + validate_arguments ×100 均值".into()),
+    );
     // 返回两个：把 import 存 note 里不优雅；这里返回合并为 import 的，同时通过 panic-free 方式忽略第二
     b.note = Some(format!("registry+validate 均值；import={}ms", a.value));
     Some(b)
@@ -501,7 +799,9 @@ fn run_all(quick: bool) -> Vec<Stats> {
     results.extend(bench_validation(quick));
     results.extend(bench_characters(quick));
     results.extend(bench_creators(quick));
-    if let Some(s) = bench_python_sdk(quick) { results.push(s); }
+    if let Some(s) = bench_python_sdk(quick) {
+        results.push(s);
+    }
     results
 }
 
@@ -510,13 +810,26 @@ fn aggregate_runs(runs: &[Vec<Stats>]) -> Vec<Stats> {
     let repeat = runs.len();
     let mut out = Vec::with_capacity(first.len());
     for sample in first {
-        let mut values: Vec<f64> = runs.iter().filter_map(|r| r.iter().find(|x| x.name == sample.name)).map(|x| x.median_ms).collect();
-        let total_iters: usize = runs.iter().filter_map(|r| r.iter().find(|x| x.name == sample.name)).map(|x| x.iterations).sum();
+        let mut values: Vec<f64> = runs
+            .iter()
+            .filter_map(|r| r.iter().find(|x| x.name == sample.name))
+            .map(|x| x.median_ms)
+            .collect();
+        let total_iters: usize = runs
+            .iter()
+            .filter_map(|r| r.iter().find(|x| x.name == sample.name))
+            .map(|x| x.iterations)
+            .sum();
         let mut agg = summarize(&sample.name, sample.unit, &mut values, None);
         agg.iterations = total_iters;
         agg.note = Some(format!("repeat={repeat}：对 {repeat} 次完整运行的中位数取 median；P95 为各次运行中位数的 P95（样本量小，仅作稳定性参考）"));
         agg.runs = Some(repeat);
-        agg.run_medians_ms = Some(runs.iter().filter_map(|r| r.iter().find(|x| x.name == sample.name)).map(|x| x.median_ms).collect());
+        agg.run_medians_ms = Some(
+            runs.iter()
+                .filter_map(|r| r.iter().find(|x| x.name == sample.name))
+                .map(|x| x.median_ms)
+                .collect(),
+        );
         out.push(agg);
     }
     out
@@ -532,14 +845,31 @@ fn main() {
         return;
     }
     let quick = args.iter().any(|a| a == "--quick");
-    let out_path = args.iter().position(|a| a == "--out").and_then(|i| args.get(i + 1)).cloned();
-    let repeat = args.iter().position(|a| a == "--repeat")
-        .and_then(|i| args.get(i + 1)).and_then(|v| v.parse::<usize>().ok()).unwrap_or(1).clamp(1, 50);
+    let out_path = args
+        .iter()
+        .position(|a| a == "--out")
+        .and_then(|i| args.get(i + 1))
+        .cloned();
+    let repeat = args
+        .iter()
+        .position(|a| a == "--repeat")
+        .and_then(|i| args.get(i + 1))
+        .and_then(|v| v.parse::<usize>().ok())
+        .unwrap_or(1)
+        .clamp(1, 50);
     let mut all_runs: Vec<Vec<Stats>> = Vec::with_capacity(repeat);
-    for _ in 0..repeat { all_runs.push(run_all(quick)); }
-    let results = if repeat == 1 { all_runs.remove(0) } else { aggregate_runs(&all_runs) };
+    for _ in 0..repeat {
+        all_runs.push(run_all(quick));
+    }
+    let results = if repeat == 1 {
+        all_runs.remove(0)
+    } else {
+        aggregate_runs(&all_runs)
+    };
     let mut map = BTreeMap::new();
-    for r in &results { map.insert(r.name.clone(), r.clone()); }
+    for r in &results {
+        map.insert(r.name.clone(), r.clone());
+    }
     let doc = json!({
         "schema_version": 1, "quick": quick, "repeat": repeat,
         "aggregation": if repeat > 1 { Some("median_of_run_medians") } else { None },
@@ -548,9 +878,15 @@ fn main() {
         "timestamp_utc": std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap().as_secs(),
         "results": results, "by_name": map,
     });
-    println!("{:<52} {:>12} {:>12} {:>12} {:>8}", "benchmark", "median_ms", "p95_ms", "mean_ms", "n");
+    println!(
+        "{:<52} {:>12} {:>12} {:>12} {:>8}",
+        "benchmark", "median_ms", "p95_ms", "mean_ms", "n"
+    );
     for r in &results {
-        println!("{:<52} {:>12.6} {:>12.6} {:>12.6} {:>8}", r.name, r.median_ms, r.p95_ms, r.mean_ms, r.iterations);
+        println!(
+            "{:<52} {:>12.6} {:>12.6} {:>12.6} {:>8}",
+            r.name, r.median_ms, r.p95_ms, r.mean_ms, r.iterations
+        );
     }
     if let Some(p) = out_path {
         std::fs::write(&p, serde_json::to_vec_pretty(&doc).unwrap()).unwrap();

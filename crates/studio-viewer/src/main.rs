@@ -41,7 +41,9 @@ fn parse(config: &mut ViewerConfig) -> Result<(), String> {
                 let v = take("--slow")?;
                 config.slow_ms = v.parse().map_err(|_| format!("--slow 不是整数: {v}"))?;
             }
-            "--offline-frame" => config.offline_frame = Some(PathBuf::from(take("--offline-frame")?)),
+            "--offline-frame" => {
+                config.offline_frame = Some(PathBuf::from(take("--offline-frame")?))
+            }
             "--state-dir" => config.state_dir = Some(PathBuf::from(take("--state-dir")?)),
             other => return Err(format!("未知参数: {other}\n{}", usage())),
         }
@@ -50,7 +52,9 @@ fn parse(config: &mut ViewerConfig) -> Result<(), String> {
         config.endpoint = std::env::var("STUDIO_VIEWER_ENDPOINT").ok();
     }
     if config.discovery.is_none() {
-        config.discovery = std::env::var("STUDIO_VIEWER_DISCOVERY").ok().map(PathBuf::from);
+        config.discovery = std::env::var("STUDIO_VIEWER_DISCOVERY")
+            .ok()
+            .map(PathBuf::from);
     }
     if config.session_id == "s1" {
         if let Ok(s) = std::env::var("STUDIO_VIEWER_SESSION") {
@@ -60,7 +64,9 @@ fn parse(config: &mut ViewerConfig) -> Result<(), String> {
         }
     }
     if config.state_dir.is_none() {
-        config.state_dir = std::env::var("STUDIO_VIEWER_STATE_DIR").ok().map(PathBuf::from);
+        config.state_dir = std::env::var("STUDIO_VIEWER_STATE_DIR")
+            .ok()
+            .map(PathBuf::from);
     }
     Ok(())
 }

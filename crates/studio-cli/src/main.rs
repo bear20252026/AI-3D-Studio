@@ -29,9 +29,7 @@ use studio_protocol::version::PROTOCOL_VERSION;
 use args::{Cli, Command, ConnOpts};
 use client::{CliOutcome, Client, PreparedRequest};
 use endpoint::{resolve, Endpoint};
-use exit::{
-    error_envelope, stderr_hint, write_stdout_json, local_code, EXIT_OK,
-};
+use exit::{error_envelope, local_code, stderr_hint, write_stdout_json, EXIT_OK};
 use transport::Connection;
 
 const DEFAULT_TIMEOUT_MS: u64 = 10_000;
@@ -43,8 +41,9 @@ async fn main() -> ExitCode {
         Err(err) => {
             // 帮助 / 版本信息退出码 0；其余用法错误退出码 2。
             let code = match err.kind() {
-                clap::error::ErrorKind::DisplayHelp
-                | clap::error::ErrorKind::DisplayVersion => ExitCode::SUCCESS,
+                clap::error::ErrorKind::DisplayHelp | clap::error::ErrorKind::DisplayVersion => {
+                    ExitCode::SUCCESS
+                }
                 _ => ExitCode::from(exit::EXIT_USAGE as u8),
             };
             err.print().ok();
@@ -99,23 +98,39 @@ fn handle_local(cli: &Cli, request_id: &RequestId) -> Option<ExitCode> {
             emit(&outcome);
             Some(ExitCode::from(outcome.exit_code as u8))
         }
-        Command::Tool { name, params, params_file, root } => {
+        Command::Tool {
+            name,
+            params,
+            params_file,
+            root,
+        } => {
             let parsed = (|| -> Result<Value, String> {
                 match (params, params_file) {
-                    (Some(raw), None) => serde_json::from_str::<Value>(raw).map_err(|e| format!("--params 不是合法 JSON: {e}")),
+                    (Some(raw), None) => serde_json::from_str::<Value>(raw)
+                        .map_err(|e| format!("--params 不是合法 JSON: {e}")),
                     (None, Some(file)) => {
-                        let bytes = std::fs::read(file).map_err(|e| format!("读取参数文件失败: {e}"))?;
-                        serde_json::from_slice::<Value>(&bytes).map_err(|e| format!("参数文件不是合法 JSON: {e}"))
+                        let bytes =
+                            std::fs::read(file).map_err(|e| format!("读取参数文件失败: {e}"))?;
+                        serde_json::from_slice::<Value>(&bytes)
+                            .map_err(|e| format!("参数文件不是合法 JSON: {e}"))
                     }
                     (None, None) => Ok(json!({})),
                     (Some(_), Some(_)) => Err("--params 与 --params-file 不能同时使用".into()),
                 }
             })();
-            let base = root.clone().unwrap_or_else(|| std::env::current_dir().unwrap_or_else(|_| PathBuf::from(".")));
+            let base = root
+                .clone()
+                .unwrap_or_else(|| std::env::current_dir().unwrap_or_else(|_| PathBuf::from(".")));
             let outcome = match parsed {
                 Err(message) => CliOutcome {
                     exit_code: exit::EXIT_USAGE,
-                    envelope: error_envelope(Some(request_id), local_code::INVALID_ARGUMENT, &message, false, None),
+                    envelope: error_envelope(
+                        Some(request_id),
+                        local_code::INVALID_ARGUMENT,
+                        &message,
+                        false,
+                        None,
+                    ),
                     hint: Some(message),
                 },
                 Ok(params) => match studio_commands::execute_local(&base, name, &params) {
@@ -125,7 +140,13 @@ fn handle_local(cli: &Cli, request_id: &RequestId) -> Option<ExitCode> {
                         hint: None,
                     },
                     Err(err) => {
-                        let envelope = error_envelope(Some(request_id), &err.code, &err.message, false, Some(err.details));
+                        let envelope = error_envelope(
+                            Some(request_id),
+                            &err.code,
+                            &err.message,
+                            false,
+                            Some(err.details),
+                        );
                         CliOutcome {
                             exit_code: exit::EXIT_SERVICE_ERROR,
                             envelope,
@@ -185,7 +206,13 @@ async fn dispatch(cli: &Cli, request_id: RequestId) -> Result<PreparedRequest, C
             if let Some(view) = view {
                 params["options"] = json!({ "view": view });
             }
-            Ok(prepare(Method::Open, Some(session_id), params, request_id, true))
+            Ok(prepare(
+                Method::Open,
+                Some(session_id),
+                params,
+                request_id,
+                true,
+            ))
         }
 
         Command::Status { session, include } => {
@@ -196,7 +223,13 @@ async fn dispatch(cli: &Cli, request_id: RequestId) -> Result<PreparedRequest, C
             if !include.is_empty() {
                 params["include"] = json!(include);
             }
-            Ok(prepare(Method::Status, Some(session_id), params, request_id, false))
+            Ok(prepare(
+                Method::Status,
+                Some(session_id),
+                params,
+                request_id,
+                false,
+            ))
         }
 
         Command::Motion {
@@ -219,7 +252,13 @@ async fn dispatch(cli: &Cli, request_id: RequestId) -> Result<PreparedRequest, C
             if let Some(view) = view {
                 params["view"] = json!(view);
             }
-            Ok(prepare(Method::Motion, Some(session_id), params, request_id, true))
+            Ok(prepare(
+                Method::Motion,
+                Some(session_id),
+                params,
+                request_id,
+                true,
+            ))
         }
 
         Command::Capture {
@@ -253,7 +292,13 @@ async fn dispatch(cli: &Cli, request_id: RequestId) -> Result<PreparedRequest, C
             if let Some(h) = height {
                 params["height"] = json!(h);
             }
-            Ok(prepare(Method::Capture, Some(session_id), params, request_id, true))
+            Ok(prepare(
+                Method::Capture,
+                Some(session_id),
+                params,
+                request_id,
+                true,
+            ))
         }
 
         Command::Stop { session, reason } => {
@@ -264,7 +309,13 @@ async fn dispatch(cli: &Cli, request_id: RequestId) -> Result<PreparedRequest, C
             if let Some(reason) = reason {
                 params["reason"] = json!(reason);
             }
-            Ok(prepare(Method::Stop, Some(session_id), params, request_id, true))
+            Ok(prepare(
+                Method::Stop,
+                Some(session_id),
+                params,
+                request_id,
+                true,
+            ))
         }
 
         Command::Result {
@@ -312,7 +363,13 @@ async fn dispatch(cli: &Cli, request_id: RequestId) -> Result<PreparedRequest, C
             if *include_latest {
                 params["include_latest"] = json!(true);
             }
-            Ok(prepare(Method::Subscribe, Some(session_id), params, request_id, false))
+            Ok(prepare(
+                Method::Subscribe,
+                Some(session_id),
+                params,
+                request_id,
+                false,
+            ))
         }
     }
 }
@@ -335,11 +392,7 @@ fn prepare(
 
 /// 订阅：保持握手连接，把事件流原样作为 NDJSON 打印到 stdout，直到
 /// Ctrl-C、对端关闭或读取出错。
-async fn run_subscribe(
-    req: PreparedRequest,
-    endpoint: Endpoint,
-    timeout: Duration,
-) -> CliOutcome {
+async fn run_subscribe(req: PreparedRequest, endpoint: Endpoint, timeout: Duration) -> CliOutcome {
     let envelope = RequestEnvelope::new(
         req.request_id.clone(),
         req.session.clone(),
@@ -367,7 +420,10 @@ async fn run_subscribe(
     let line = match serde_json::to_string(&envelope) {
         Ok(l) => l,
         Err(e) => {
-            return usage_outcome(Some(req.request_id.clone()), &format!("信封序列化失败: {e}"));
+            return usage_outcome(
+                Some(req.request_id.clone()),
+                &format!("信封序列化失败: {e}"),
+            );
         }
     };
     if let Err(e) = conn.write_line(&line).await {
@@ -434,7 +490,9 @@ async fn run_subscribe(
                 &code_str,
                 &body.message,
                 body.retryable,
-                body.details.as_ref().map(|d| serde_json::to_value(d).unwrap_or(Value::Null)),
+                body.details
+                    .as_ref()
+                    .map(|d| serde_json::to_value(d).unwrap_or(Value::Null)),
             ),
             hint: Some(body.message),
         };

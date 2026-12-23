@@ -5,9 +5,7 @@
 
 use crate::config::{PhysicsConfig, StepCommand};
 use crate::error::PhysicsError;
-use crate::ffi::{
-    FitCapsule, FitHandle, FitPlane, FitPoint, FitWind, Symbols,
-};
+use crate::ffi::{FitCapsule, FitHandle, FitPlane, FitPoint, FitWind, Symbols};
 use crate::ring::LayerFrame;
 use std::path::PathBuf;
 
@@ -236,9 +234,7 @@ impl Solver for NativeInstance {
             }
         };
         if rc != 0 {
-            return Err(PhysicsError::InvalidArgument(format!(
-                "fit_step 返回 {rc}"
-            )));
+            return Err(PhysicsError::InvalidArgument(format!("fit_step 返回 {rc}")));
         }
         Ok(())
     }

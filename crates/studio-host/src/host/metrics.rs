@@ -71,17 +71,40 @@ impl MetricsCollector {
         }
     }
 
-    pub fn uptime_ms(&self) -> f64 { self.started.elapsed().as_secs_f64() * 1000.0 }
-    pub fn queue_accepted(&self) { self.queue_accepted.fetch_add(1, Ordering::Relaxed); }
-    pub fn queue_rejected_full(&self) { self.queue_rejected_full.fetch_add(1, Ordering::Relaxed); }
-    pub fn digest_hit(&self) { self.digest_hits.fetch_add(1, Ordering::Relaxed); }
-    pub fn digest_miss(&self) { self.digest_misses.fetch_add(1, Ordering::Relaxed); }
-    pub fn digest_invalidation(&self) { self.digest_invalidations.fetch_add(1, Ordering::Relaxed); }
-    pub fn session_reuse(&self) { self.session_reuses.fetch_add(1, Ordering::Relaxed); }
-    pub fn open_request(&self) { self.open_requests.fetch_add(1, Ordering::Relaxed); }
-    pub fn worker_spawn(&self) { self.worker_spawns.fetch_add(1, Ordering::Relaxed); }
-    pub fn worker_restart(&self) { self.worker_restarts.fetch_add(1, Ordering::Relaxed); self.worker_spawn(); }
-    pub fn worker_reuse(&self) { self.worker_reuse.fetch_add(1, Ordering::Relaxed); }
+    pub fn uptime_ms(&self) -> f64 {
+        self.started.elapsed().as_secs_f64() * 1000.0
+    }
+    pub fn queue_accepted(&self) {
+        self.queue_accepted.fetch_add(1, Ordering::Relaxed);
+    }
+    pub fn queue_rejected_full(&self) {
+        self.queue_rejected_full.fetch_add(1, Ordering::Relaxed);
+    }
+    pub fn digest_hit(&self) {
+        self.digest_hits.fetch_add(1, Ordering::Relaxed);
+    }
+    pub fn digest_miss(&self) {
+        self.digest_misses.fetch_add(1, Ordering::Relaxed);
+    }
+    pub fn digest_invalidation(&self) {
+        self.digest_invalidations.fetch_add(1, Ordering::Relaxed);
+    }
+    pub fn session_reuse(&self) {
+        self.session_reuses.fetch_add(1, Ordering::Relaxed);
+    }
+    pub fn open_request(&self) {
+        self.open_requests.fetch_add(1, Ordering::Relaxed);
+    }
+    pub fn worker_spawn(&self) {
+        self.worker_spawns.fetch_add(1, Ordering::Relaxed);
+    }
+    pub fn worker_restart(&self) {
+        self.worker_restarts.fetch_add(1, Ordering::Relaxed);
+        self.worker_spawn();
+    }
+    pub fn worker_reuse(&self) {
+        self.worker_reuse.fetch_add(1, Ordering::Relaxed);
+    }
 
     pub fn capture_requested(&self) {
         self.frames.lock().requested += 1;
@@ -118,7 +141,11 @@ impl MetricsCollector {
 
     pub fn frame_metrics(&self, dropped_slow: u64) -> FrameMetrics {
         let f = self.frames.lock();
-        let avg = if f.succeeded == 0 { 0.0 } else { f.total_latency_ms / f.succeeded as f64 };
+        let avg = if f.succeeded == 0 {
+            0.0
+        } else {
+            f.total_latency_ms / f.succeeded as f64
+        };
         FrameMetrics {
             requested: f.requested,
             succeeded: f.succeeded,
@@ -185,8 +212,8 @@ pub fn atomic_write_json<T: Serialize>(path: &Path, value: &T) -> std::io::Resul
         std::fs::create_dir_all(parent)?;
     }
     let tmp = path.with_extension(format!("tmp-{}", std::process::id()));
-    let bytes = serde_json::to_vec(value)
-        .map_err(|e| std::io::Error::new(std::io::ErrorKind::Other, e))?;
+    let bytes =
+        serde_json::to_vec(value).map_err(|e| std::io::Error::new(std::io::ErrorKind::Other, e))?;
     std::fs::write(&tmp, bytes)?;
     std::fs::rename(&tmp, path)?;
     Ok(())
@@ -221,11 +248,9 @@ impl ServiceInner {
         let (queue, tasks) = {
             let ledger = self.ledger.lock();
             let depth = ledger.active_count();
-            let queue = self.perf.queue_metrics(
-                self.config.queue_capacity,
-                depth,
-                ledger.peak_depth(),
-            );
+            let queue =
+                self.perf
+                    .queue_metrics(self.config.queue_capacity, depth, ledger.peak_depth());
             let tasks = ledger.task_metrics(include_tasks, limit);
             (queue, tasks)
         };
@@ -255,16 +280,14 @@ impl ServiceInner {
             checkpoints_loaded: self.checkpoints_loaded,
             recovered_sessions,
             recovered_tasks: self.recovered_tasks,
-            resumed_generations: self.resumed_generations.load(std::sync::atomic::Ordering::Relaxed),
+            resumed_generations: self
+                .resumed_generations
+                .load(std::sync::atomic::Ordering::Relaxed),
             last_checkpoint_at,
         };
-        let snapshot = self.perf.build_snapshot(
-            queue,
-            tasks,
-            process,
-            subscriptions,
-            recovery,
-        );
+        let snapshot = self
+            .perf
+            .build_snapshot(queue, tasks, process, subscriptions, recovery);
         // 落盘失败不应让指标查询失败；错误写入诊断流便于排查。
         if let Err(err) = MetricsCollector::persist(&self.config.run_root, &snapshot) {
             eprintln!("metrics persist failed: {err}");

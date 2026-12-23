@@ -12,8 +12,8 @@ use std::time::Instant;
 use serde::{Deserialize, Serialize};
 
 use studio_protocol::{
-    classify, fingerprint, ErrorBody, ErrorCode, ReplayDecision, RequestEnvelope,
-    ResponseEnvelope, TaskMetrics, TaskRecord, TaskStatus, TaskTiming,
+    classify, fingerprint, ErrorBody, ErrorCode, ReplayDecision, RequestEnvelope, ResponseEnvelope,
+    TaskMetrics, TaskRecord, TaskStatus, TaskTiming,
 };
 
 use super::time::now_rfc3339;
@@ -104,8 +104,10 @@ impl Ledger {
             },
             response: None,
         };
-        self.by_request
-            .insert(entry.envelope.request_id.as_str().to_string(), entry.clone());
+        self.by_request.insert(
+            entry.envelope.request_id.as_str().to_string(),
+            entry.clone(),
+        );
         Box::new(entry)
     }
 
@@ -117,7 +119,9 @@ impl Ledger {
             self.by_task.insert(task_id.clone(), request_id.to_string());
             self.task_started.insert(task_id, Instant::now());
             let active = self.active_count();
-            if active > self.peak_active { self.peak_active = active; }
+            if active > self.peak_active {
+                self.peak_active = active;
+            }
         }
     }
 
@@ -148,7 +152,9 @@ impl Ledger {
 
     /// 取已记录的响应信封。
     pub fn recorded_response(&self, request_id: &str) -> Option<ResponseEnvelope> {
-        self.by_request.get(request_id).and_then(|e| e.response.clone())
+        self.by_request
+            .get(request_id)
+            .and_then(|e| e.response.clone())
     }
 
     /// 标记任务成功并回填结果。
@@ -186,7 +192,13 @@ impl Ledger {
     }
 
     /// 把某任务标记为失败（按请求 ID）。
-    pub fn fail_by_request(&mut self, request_id: &str, code: ErrorCode, message: &str, diagnostic_path: Option<&str>) {
+    pub fn fail_by_request(
+        &mut self,
+        request_id: &str,
+        code: ErrorCode,
+        message: &str,
+        diagnostic_path: Option<&str>,
+    ) {
         let entry = match self.by_request.get_mut(request_id) {
             Some(e) => e,
             None => return,
@@ -195,19 +207,39 @@ impl Ledger {
             diagnostic_path: diagnostic_path.map(|s| s.to_string()),
             ..Default::default()
         };
-        details.session_id = entry.envelope.session_id.as_ref().map(|s| s.as_str().to_string());
+        details.session_id = entry
+            .envelope
+            .session_id
+            .as_ref()
+            .map(|s| s.as_str().to_string());
         entry.record.status = TaskStatus::Failed;
         entry.record.completed_at = Some(now_rfc3339());
         entry.record.error = Some(ErrorBody::new(code, message.to_string()).with_details(details));
     }
 
-    fn finish_timing(&mut self, task_id: &str, request_id: Option<String>, method: studio_protocol::Method, status: &str) {
-        let started = self.task_started.remove(task_id).unwrap_or_else(Instant::now);
-        if self.timings.len() >= 500 { self.timings.remove(0); }
+    fn finish_timing(
+        &mut self,
+        task_id: &str,
+        request_id: Option<String>,
+        method: studio_protocol::Method,
+        status: &str,
+    ) {
+        let started = self
+            .task_started
+            .remove(task_id)
+            .unwrap_or_else(Instant::now);
+        if self.timings.len() >= 500 {
+            self.timings.remove(0);
+        }
         self.timings.push(TaskTiming {
             task_id: task_id.to_string(),
             request_id,
-            method: Some(serde_json::to_string(&method).unwrap_or_default().trim_matches('"').to_string()),
+            method: Some(
+                serde_json::to_string(&method)
+                    .unwrap_or_default()
+                    .trim_matches('"')
+                    .to_string(),
+            ),
             status: status.to_string(),
             duration_ms: started.elapsed().as_secs_f64() * 1000.0,
             finished_at: now_rfc3339(),
@@ -216,14 +248,21 @@ impl Ledger {
 
     /// M2 任务指标（含可选耗时明细）。
     pub fn task_metrics(&self, include_tasks: bool, limit: usize) -> TaskMetrics {
-        let active = self.by_request.values().filter(|e| {
-            e.task_id.is_some() && matches!(e.record.status, TaskStatus::Queued | TaskStatus::Running)
-        }).count() as u64;
+        let active = self
+            .by_request
+            .values()
+            .filter(|e| {
+                e.task_id.is_some()
+                    && matches!(e.record.status, TaskStatus::Queued | TaskStatus::Running)
+            })
+            .count() as u64;
         let timings = if include_tasks {
             let n = limit.min(1000);
             let skip = self.timings.len().saturating_sub(n);
             self.timings[skip..].to_vec()
-        } else { Vec::new() };
+        } else {
+            Vec::new()
+        };
         TaskMetrics {
             submitted: self.submitted,
             succeeded: self.succeeded,
@@ -233,11 +272,14 @@ impl Ledger {
         }
     }
 
-    pub fn peak_depth(&self) -> usize { self.peak_active }
+    pub fn peak_depth(&self) -> usize {
+        self.peak_active
+    }
 
     /// 导出某会话的台账条目，用于检查点落盘。
     pub fn export_session(&self, session_id: &str) -> Vec<CheckpointEntry> {
-        self.by_request.values()
+        self.by_request
+            .values()
             .filter(|e| e.envelope.session_id.as_ref().map(|s| s.as_str()) == Some(session_id))
             .map(|e| CheckpointEntry {
                 envelope: e.envelope.clone(),
@@ -253,13 +295,16 @@ impl Ledger {
     pub fn restore_entry(&mut self, entry: CheckpointEntry) {
         let req_id = entry.envelope.request_id.as_str().to_string();
         let task_id = entry.task_id.clone();
-        self.by_request.insert(req_id.clone(), LedgerEntry {
-            envelope: entry.envelope,
-            fingerprint: entry.fingerprint,
-            task_id: task_id.clone(),
-            record: entry.record,
-            response: entry.response,
-        });
+        self.by_request.insert(
+            req_id.clone(),
+            LedgerEntry {
+                envelope: entry.envelope,
+                fingerprint: entry.fingerprint,
+                task_id: task_id.clone(),
+                record: entry.record,
+                response: entry.response,
+            },
+        );
         if let Some(tid) = task_id {
             self.by_task.insert(tid, req_id);
         }
@@ -271,10 +316,7 @@ impl Ledger {
             .values()
             .filter(|e| {
                 e.task_id.is_some()
-                    && matches!(
-                        e.record.status,
-                        TaskStatus::Queued | TaskStatus::Running
-                    )
+                    && matches!(e.record.status, TaskStatus::Queued | TaskStatus::Running)
             })
             .count()
     }
@@ -286,10 +328,7 @@ impl Ledger {
             .filter(|e| {
                 e.envelope.request_id.as_str() != request_id
                     && e.task_id.is_some()
-                    && matches!(
-                        e.record.status,
-                        TaskStatus::Queued | TaskStatus::Running
-                    )
+                    && matches!(e.record.status, TaskStatus::Queued | TaskStatus::Running)
             })
             .count()
     }

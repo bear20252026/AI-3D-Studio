@@ -25,18 +25,16 @@ pub mod report;
 pub mod time;
 
 pub use check::{
-    check, AssetStatus, AssetState, CheckOutcome, CheckReport, CheckTotals, ConsentStatus,
+    check, AssetState, AssetStatus, CheckOutcome, CheckReport, CheckTotals, ConsentStatus,
 };
 pub use config::AssetConfig;
 pub use consent::{
-    catalog, ConsentDecision, ConsentRecord, ConsentSpec, ConsentStore, RecordState,
-    spec_by_id,
+    catalog, spec_by_id, ConsentDecision, ConsentRecord, ConsentSpec, ConsentStore, RecordState,
 };
 pub use error::{AssetError, ProvisionError};
 pub use interact::{run_interactive_console, InteractOutcome};
 pub use manifest::{EpicSources, Manifest, ManifestEntry};
 pub use provision::{
-    prepare, ensure, DefaultProvisioner, PrepareReport, ProvisionContext, Provisioner,
-    SingleFlight,
+    ensure, prepare, DefaultProvisioner, PrepareReport, ProvisionContext, Provisioner, SingleFlight,
 };
-pub use report::{build_status, FirstRunStatus, ResourceView, status_view};
+pub use report::{build_status, status_view, FirstRunStatus, ResourceView};

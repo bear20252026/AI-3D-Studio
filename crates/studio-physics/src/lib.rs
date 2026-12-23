@@ -46,8 +46,12 @@ mod tests {
     use std::time::Duration;
 
     fn sample_frame(seq: u64, layers: usize, count: usize) -> VertexFrame {
-        let xyz: Vec<FitPoint> = (0..count).map(|i| FitPoint::new(i as f32 * 0.01, 0.0, 0.0)).collect();
-        let motion: Vec<FitPoint> = (0..count).map(|i| FitPoint::new(0.0, i as f32 * 0.002, 0.0)).collect();
+        let xyz: Vec<FitPoint> = (0..count)
+            .map(|i| FitPoint::new(i as f32 * 0.01, 0.0, 0.0))
+            .collect();
+        let motion: Vec<FitPoint> = (0..count)
+            .map(|i| FitPoint::new(0.0, i as f32 * 0.002, 0.0))
+            .collect();
         VertexFrame {
             seq,
             layers: (0..layers)
@@ -99,7 +103,11 @@ mod tests {
         }
         // 最大速度单元归一化应为 1。
         let top = layer.cells.iter().fold(&layer.cells[0], |a, b| {
-            if b.normalized > a.normalized { b } else { a }
+            if b.normalized > a.normalized {
+                b
+            } else {
+                a
+            }
         });
         assert!((top.normalized - 1.0).abs() < 1e-6);
     }
@@ -116,7 +124,9 @@ mod tests {
         );
 
         runtime.step(StepCommand::default(), Vec::new()).unwrap();
-        runtime.set_pose(0, vec![FitPoint::default(); 6], Vec::new()).unwrap();
+        runtime
+            .set_pose(0, vec![FitPoint::default(); 6], Vec::new())
+            .unwrap();
         runtime.set_local_sleep(8).unwrap();
 
         // 等待物理线程发布帧。

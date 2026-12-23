@@ -7,9 +7,7 @@
 use std::path::PathBuf;
 
 use eframe::egui;
-use studio_render::{
-    PbrMaterial, RenderError, RenderMesh, Renderer, SceneRenderData, ShadingMode,
-};
+use studio_render::{PbrMaterial, RenderError, RenderMesh, Renderer, SceneRenderData, ShadingMode};
 
 use crate::dock::{InspectorTab, Panel, StudioLayout};
 
@@ -87,11 +85,7 @@ impl OrbitCamera {
         let x = self.distance * self.elevation.cos() * self.azimuth.cos();
         let y = self.distance * self.elevation.sin();
         let z = self.distance * self.elevation.cos() * self.azimuth.sin();
-        [
-            self.target[0] + x,
-            self.target[1] + y,
-            self.target[2] + z,
-        ]
+        [self.target[0] + x, self.target[1] + y, self.target[2] + z]
     }
 }
 
@@ -126,8 +120,13 @@ impl ViewportBridge {
 
     /// 读取拖放文件入口，仅接受 `.humanoit` / `.glb`。
     pub fn ingest_dropped(&mut self, ctx: &egui::Context, layout: &mut StudioLayout) {
-        let dropped: Vec<PathBuf> = ctx
-            .input(|i| i.raw.dropped_files.iter().map(|f| f.path().to_path_buf()).collect());
+        let dropped: Vec<PathBuf> = ctx.input(|i| {
+            i.raw
+                .dropped_files
+                .iter()
+                .map(|f| f.path().to_path_buf())
+                .collect()
+        });
         for path in dropped {
             let ext = path
                 .extension()
@@ -185,7 +184,8 @@ impl ViewportBridge {
                 }
             },
             Err(RenderError::NoAdapter { .. }) => {
-                self.adapter_report = Some("无可用 GPU adapter（CPU-only 环境，软件回退亦不可用）".into());
+                self.adapter_report =
+                    Some("无可用 GPU adapter（CPU-only 环境，软件回退亦不可用）".into());
                 self.render_status = "未实际渲染：环境无 adapter".into();
                 layout.push_log("无头渲染探测：无 adapter，跳过 GPU 渲染断言".to_string());
             }
@@ -209,7 +209,10 @@ impl ViewportBridge {
             ui.strong("视口");
             ui.separator();
             for mode in ShadingMode::all() {
-                if ui.selectable_label(self.shading == *mode, mode.label()).clicked() {
+                if ui
+                    .selectable_label(self.shading == *mode, mode.label())
+                    .clicked()
+                {
                     self.shading = *mode;
                     layout.push_log(format!("切换 shading：{}", mode.label()));
                 }
@@ -219,7 +222,10 @@ impl ViewportBridge {
                 .selected_text(self.camera.preset.label())
                 .show_ui(ui, |ui| {
                     for preset in TrackPreset::all() {
-                        if ui.selectable_label(self.camera.preset == *preset, preset.label()).clicked() {
+                        if ui
+                            .selectable_label(self.camera.preset == *preset, preset.label())
+                            .clicked()
+                        {
                             self.camera.preset = *preset;
                         }
                     }
@@ -237,11 +243,20 @@ impl ViewportBridge {
     }
 
     /// 画面区域（拖拽轨道、滚轮缩放、gizmo、预览纹理），可嵌入中央面板。
-    pub fn preview_area(&mut self, ui: &mut egui::Ui, ctx: &egui::Context, layout: &mut StudioLayout) {
+    pub fn preview_area(
+        &mut self,
+        ui: &mut egui::Ui,
+        ctx: &egui::Context,
+        layout: &mut StudioLayout,
+    ) {
         self.ingest_dropped(ctx, layout);
 
         let rect = ui.available_rect_before_wrap();
-        let response = ui.interact(rect, egui::Id::unique("studio-viewport"), egui::Sense::drag());
+        let response = ui.interact(
+            rect,
+            egui::Id::unique("studio-viewport"),
+            egui::Sense::drag(),
+        );
         if response.dragged() {
             let delta = response.drag_delta();
             self.camera.orbit(delta.x, delta.y);
@@ -288,7 +303,13 @@ impl ViewportBridge {
         for (dir, color, label) in axes {
             let end = origin + dir;
             painter.line_segment([origin, end], egui::Stroke::new(2.0, color));
-            painter.text(end + egui::vec2(4.0, -6.0), egui::Align2::LEFT_CENTER, label, egui::FontId::proportional(12.0), color);
+            painter.text(
+                end + egui::vec2(4.0, -6.0),
+                egui::Align2::LEFT_CENTER,
+                label,
+                egui::FontId::proportional(12.0),
+                color,
+            );
         }
     }
 
@@ -312,7 +333,10 @@ impl ViewportBridge {
         ui.heading("Inspector");
         ui.horizontal(|ui| {
             for tab in InspectorTab::all() {
-                if ui.selectable_label(layout.inspector_tab == *tab, tab.label()).clicked() {
+                if ui
+                    .selectable_label(layout.inspector_tab == *tab, tab.label())
+                    .clicked()
+                {
                     layout.inspector_tab = *tab;
                 }
             }
@@ -340,19 +364,24 @@ impl ViewportBridge {
     pub fn timeline_panel(&self, ui: &mut egui::Ui, layout: &StudioLayout) {
         ui.horizontal(|ui| {
             ui.strong("时间轴");
-            ui.add_enabled(false, egui::Slider::new(&mut 0.0f32, 0.0..=100.0).text("帧"));
+            ui.add_enabled(
+                false,
+                egui::Slider::new(&mut 0.0f32, 0.0..=100.0).text("帧"),
+            );
             ui.label(egui::RichText::new("（播放头占位）").weak());
         });
         ui.separator();
         ui.strong("AI 命令日志");
-        egui::ScrollArea::vertical().max_height(96.0).show(ui, |ui| {
-            if layout.ai_log.is_empty() {
-                ui.label(egui::RichText::new("暂无命令记录").weak());
-            }
-            for entry in layout.ai_log.iter().rev().take(40) {
-                ui.label(format!("· {entry}"));
-            }
-        });
+        egui::ScrollArea::vertical()
+            .max_height(96.0)
+            .show(ui, |ui| {
+                if layout.ai_log.is_empty() {
+                    ui.label(egui::RichText::new("暂无命令记录").weak());
+                }
+                for entry in layout.ai_log.iter().rev().take(40) {
+                    ui.label(format!("· {entry}"));
+                }
+            });
     }
 
     /// 面板分离为独立 secondary viewport（状态保留，重开 <1s 恢复）。
@@ -360,21 +389,27 @@ impl ViewportBridge {
         if layout.outliner_detached {
             ctx.show_viewport_immediate(
                 egui::ViewportId::from_hash_of("outliner"),
-                egui::ViewportBuilder::default().with_title("场景大纲").with_inner_size(egui::Vec2::new(260.0, 420.0)),
+                egui::ViewportBuilder::default()
+                    .with_title("场景大纲")
+                    .with_inner_size(egui::Vec2::new(260.0, 420.0)),
                 |ui, _class| self.outliner_panel(ui, layout),
             );
         }
         if layout.inspector_detached {
             ctx.show_viewport_immediate(
                 egui::ViewportId::from_hash_of("inspector"),
-                egui::ViewportBuilder::default().with_title("Inspector").with_inner_size(egui::Vec2::new(300.0, 420.0)),
+                egui::ViewportBuilder::default()
+                    .with_title("Inspector")
+                    .with_inner_size(egui::Vec2::new(300.0, 420.0)),
                 |ui, _class| self.inspector_panel(ui, layout),
             );
         }
         if layout.timeline_detached {
             ctx.show_viewport_immediate(
                 egui::ViewportId::from_hash_of("timeline"),
-                egui::ViewportBuilder::default().with_title("时间轴 / AI 日志").with_inner_size(egui::Vec2::new(520.0, 220.0)),
+                egui::ViewportBuilder::default()
+                    .with_title("时间轴 / AI 日志")
+                    .with_inner_size(egui::Vec2::new(520.0, 220.0)),
                 |ui, _class| self.timeline_panel(ui, layout),
             );
         }

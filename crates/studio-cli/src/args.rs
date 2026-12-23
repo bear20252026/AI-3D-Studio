@@ -28,7 +28,12 @@ pub struct Cli {
 #[derive(Args, Debug)]
 pub struct ConnOpts {
     /// 实例名（环境变量 STUDIO_INSTANCE，默认 `default`）。
-    #[arg(long, env = "STUDIO_INSTANCE", global = true, default_value = "default")]
+    #[arg(
+        long,
+        env = "STUDIO_INSTANCE",
+        global = true,
+        default_value = "default"
+    )]
     pub instance: String,
 
     /// 直接指定端点（Unix socket 路径或 Windows 管道名）；优先于发现文件。
@@ -180,10 +185,7 @@ pub enum Command {
 /// 解析会话名：参数 > 环境变量 `STUDIO_SESSION`；校验协议 ID 格式。
 ///
 /// `required = true` 时缺失返回错误；否则返回 `None`（hello / result / open 回退场景）。
-pub fn resolve_session(
-    opt: &Option<String>,
-    required: bool,
-) -> Result<Option<SessionId>, String> {
+pub fn resolve_session(opt: &Option<String>, required: bool) -> Result<Option<SessionId>, String> {
     let raw = opt
         .clone()
         .or_else(|| std::env::var("STUDIO_SESSION").ok())

@@ -10,9 +10,9 @@ use crate::ffi::{FitPlane, FitPoint, FitWind};
 use crate::heatmap::HeatmapReport;
 use crate::native::{NativeLibrary, NativeStatus, Solver};
 use crate::ring::{TripleRing, VertexFrame};
-use std::sync::mpsc::{sync_channel, SyncSender, Receiver};
+use std::sync::mpsc::{sync_channel, Receiver, SyncSender};
 use std::sync::{Arc, Mutex};
-use std::thread::{JoinHandle, Builder};
+use std::thread::{Builder, JoinHandle};
 
 enum Command {
     Step {
@@ -48,11 +48,22 @@ pub struct PhysicsRuntime {
 
 impl PhysicsRuntime {
     /// 加载原生库并按资产字节打开实例；原生库不可用或资产非法时显式返回错误。
-    pub fn open(profile: &[u8], config: &crate::config::PhysicsConfig) -> Result<Self, PhysicsError> {
+    pub fn open(
+        profile: &[u8],
+        config: &crate::config::PhysicsConfig,
+    ) -> Result<Self, PhysicsError> {
         let library = NativeLibrary::load()?;
         let status = NativeStatus::Available {
-            dir: library.located.parent().map(|p| p.display().to_string()).unwrap_or_default(),
-            library: library.located.file_name().map(|n| n.to_string_lossy().to_string()).unwrap_or_default(),
+            dir: library
+                .located
+                .parent()
+                .map(|p| p.display().to_string())
+                .unwrap_or_default(),
+            library: library
+                .located
+                .file_name()
+                .map(|n| n.to_string_lossy().to_string())
+                .unwrap_or_default(),
         };
         let instance = library.open_instance(profile, config)?;
         let parts = instance.parts();
@@ -62,11 +73,7 @@ impl PhysicsRuntime {
     }
 
     /// 注入求解器抽象（测试/离线推演用）。`status` 如实标注原生库状态。
-    pub fn with_solver(
-        solver: Box<dyn Solver + Send>,
-        status: NativeStatus,
-        parts: usize,
-    ) -> Self {
+    pub fn with_solver(solver: Box<dyn Solver + Send>, status: NativeStatus, parts: usize) -> Self {
         let (sender, rx): (SyncSender<Command>, Receiver<Command>) = sync_channel(16);
         let ring = Arc::new(TripleRing::new());
         let ring_worker = ring.clone();
@@ -81,9 +88,11 @@ impl PhysicsRuntime {
                 while let Ok(cmd) = rx.recv() {
                     let outcome = match cmd {
                         Command::Step { cmd, winds } => solver.step(&cmd, &winds),
-                        Command::Pose { layer, points, planes } => {
-                            solver.set_pose(layer, points, planes)
-                        }
+                        Command::Pose {
+                            layer,
+                            points,
+                            planes,
+                        } => solver.set_pose(layer, points, planes),
                         Command::LocalSleep(quiet) => solver.set_local_sleep(quiet),
                         Command::Reset => solver.reset(),
                         Command::Discontinuity => solver.discontinuity(),
@@ -101,10 +110,7 @@ impl PhysicsRuntime {
 
                     match solver.read_frame() {
                         Ok(layers) => {
-                            ring_worker.publish(VertexFrame {
-                                seq: 0,
-                                layers,
-                            });
+                            ring_worker.publish(VertexFrame { seq: 0, layers });
                         }
                         Err(e) => *last_error_worker.lock().unwrap() = Some(e),
                     }
@@ -153,7 +159,11 @@ impl PhysicsRuntime {
         planes: Vec<FitPlane>,
     ) -> Result<(), PhysicsError> {
         self.sender
-            .send(Command::Pose { layer, points, planes })
+            .send(Command::Pose {
+                layer,
+                points,
+                planes,
+            })
             .map_err(|e| PhysicsError::ChannelClosed(e.to_string()))
     }
 

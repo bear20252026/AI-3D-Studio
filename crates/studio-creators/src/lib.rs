@@ -36,7 +36,11 @@ pub struct GeneratedAsset {
 pub trait CreatorGenerator: Send + Sync {
     fn id(&self) -> &str;
     fn description(&self) -> &str;
-    fn generate(&self, params: &Value, doc: &mut GeometryDocument) -> GeneratorResult<GeneratedAsset>;
+    fn generate(
+        &self,
+        params: &Value,
+        doc: &mut GeometryDocument,
+    ) -> GeneratorResult<GeneratedAsset>;
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -52,26 +56,49 @@ pub struct CreatorRegistry {
 }
 
 impl CreatorRegistry {
-    pub fn new() -> Self { Self::default() }
+    pub fn new() -> Self {
+        Self::default()
+    }
     pub fn register(&mut self, generator: Arc<dyn CreatorGenerator>) -> GeneratorResult<()> {
         let id = generator.id().trim().to_string();
-        if id.is_empty() { return Err("生成器 id 不能为空".into()); }
-        if self.generators.contains_key(&id) { return Err(format!("生成器已注册: {id}")); }
+        if id.is_empty() {
+            return Err("生成器 id 不能为空".into());
+        }
+        if self.generators.contains_key(&id) {
+            return Err(format!("生成器已注册: {id}"));
+        }
         self.generators.insert(id, generator);
         Ok(())
     }
-    pub fn get(&self, id: &str) -> Option<Arc<dyn CreatorGenerator>> { self.generators.get(id).cloned() }
-    pub fn list(&self) -> Vec<GeneratorInfo> {
-        self.generators.values().map(|g| GeneratorInfo { id: g.id().to_string(), description: g.description().to_string() }).collect()
+    pub fn get(&self, id: &str) -> Option<Arc<dyn CreatorGenerator>> {
+        self.generators.get(id).cloned()
     }
-    pub fn generate(&self, id: &str, params: &Value, doc: &mut GeometryDocument) -> GeneratorResult<GeneratedAsset> {
+    pub fn list(&self) -> Vec<GeneratorInfo> {
+        self.generators
+            .values()
+            .map(|g| GeneratorInfo {
+                id: g.id().to_string(),
+                description: g.description().to_string(),
+            })
+            .collect()
+    }
+    pub fn generate(
+        &self,
+        id: &str,
+        params: &Value,
+        doc: &mut GeometryDocument,
+    ) -> GeneratorResult<GeneratedAsset> {
         let g = self.get(id).ok_or_else(|| format!("生成器未注册: {id}"))?;
         let asset = g.generate(params, doc)?;
         doc.validate()?;
         Ok(asset)
     }
     /// 生成到全新文档并返回资产与文档。
-    pub fn generate_document(&self, id: &str, params: &Value) -> GeneratorResult<(GeometryDocument, GeneratedAsset)> {
+    pub fn generate_document(
+        &self,
+        id: &str,
+        params: &Value,
+    ) -> GeneratorResult<(GeometryDocument, GeneratedAsset)> {
         let mut doc = GeometryDocument::new();
         let asset = self.generate(id, params, &mut doc)?;
         Ok((doc, asset))
@@ -80,30 +107,52 @@ impl CreatorRegistry {
 
 // ---------------- 共用网格工具 ----------------
 
-struct MeshBuilder { vertices: Vec<f32>, indices: Vec<u32>, normals: Vec<f32>, uvs: Vec<f32> }
+struct MeshBuilder {
+    vertices: Vec<f32>,
+    indices: Vec<u32>,
+    normals: Vec<f32>,
+    uvs: Vec<f32>,
+}
 
 impl MeshBuilder {
-    fn new() -> Self { Self { vertices: vec![], indices: vec![], normals: vec![], uvs: vec![] } }
+    fn new() -> Self {
+        Self {
+            vertices: vec![],
+            indices: vec![],
+            normals: vec![],
+            uvs: vec![],
+        }
+    }
     fn quad(&mut self, a: [f32; 3], b: [f32; 3], c: [f32; 3], d: [f32; 3]) {
-        let e1 = [b[0]-a[0], b[1]-a[1], b[2]-a[2]];
-        let e2 = [c[0]-a[0], c[1]-a[1], c[2]-a[2]];
-        let n = [e1[1]*e2[2]-e1[2]*e2[1], e1[2]*e2[0]-e1[0]*e2[2], e1[0]*e2[1]-e1[1]*e2[0]];
-        let l = (n[0]*n[0]+n[1]*n[1]+n[2]*n[2]).sqrt().max(1e-9);
-        let nn = [n[0]/l, n[1]/l, n[2]/l];
+        let e1 = [b[0] - a[0], b[1] - a[1], b[2] - a[2]];
+        let e2 = [c[0] - a[0], c[1] - a[1], c[2] - a[2]];
+        let n = [
+            e1[1] * e2[2] - e1[2] * e2[1],
+            e1[2] * e2[0] - e1[0] * e2[2],
+            e1[0] * e2[1] - e1[1] * e2[0],
+        ];
+        let l = (n[0] * n[0] + n[1] * n[1] + n[2] * n[2]).sqrt().max(1e-9);
+        let nn = [n[0] / l, n[1] / l, n[2] / l];
         let base = (self.vertices.len() / 3) as u32;
         for (i, p) in [a, b, c, d].iter().enumerate() {
             self.vertices.extend_from_slice(p);
             self.normals.extend_from_slice(&nn);
-            self.uvs.extend_from_slice(&[(i == 1 || i == 2) as u8 as f32, (i >= 2) as u8 as f32]);
+            self.uvs
+                .extend_from_slice(&[(i == 1 || i == 2) as u8 as f32, (i >= 2) as u8 as f32]);
         }
-        self.indices.extend_from_slice(&[base, base + 1, base + 2, base, base + 2, base + 3]);
+        self.indices
+            .extend_from_slice(&[base, base + 1, base + 2, base, base + 2, base + 3]);
     }
     fn tri(&mut self, a: [f32; 3], b: [f32; 3], c: [f32; 3]) {
-        let e1 = [b[0]-a[0], b[1]-a[1], b[2]-a[2]];
-        let e2 = [c[0]-a[0], c[1]-a[1], c[2]-a[2]];
-        let n = [e1[1]*e2[2]-e1[2]*e2[1], e1[2]*e2[0]-e1[0]*e2[2], e1[0]*e2[1]-e1[1]*e2[0]];
-        let l = (n[0]*n[0]+n[1]*n[1]+n[2]*n[2]).sqrt().max(1e-9);
-        let nn = [n[0]/l, n[1]/l, n[2]/l];
+        let e1 = [b[0] - a[0], b[1] - a[1], b[2] - a[2]];
+        let e2 = [c[0] - a[0], c[1] - a[1], c[2] - a[2]];
+        let n = [
+            e1[1] * e2[2] - e1[2] * e2[1],
+            e1[2] * e2[0] - e1[0] * e2[2],
+            e1[0] * e2[1] - e1[1] * e2[0],
+        ];
+        let l = (n[0] * n[0] + n[1] * n[1] + n[2] * n[2]).sqrt().max(1e-9);
+        let nn = [n[0] / l, n[1] / l, n[2] / l];
         let base = (self.vertices.len() / 3) as u32;
         for p in [a, b, c] {
             self.vertices.extend_from_slice(&p);
@@ -117,19 +166,53 @@ impl MeshBuilder {
         let (hx, hy, hz) = (half[0], half[1], half[2]);
         let p = |sx: f32, sy: f32, sz: f32| [cx + sx * hx, cy + sy * hy, cz + sz * hz];
         // 外法线逆时针（从外部看）
-        self.quad(p(-1.0,-1.0,1.0), p(1.0,-1.0,1.0), p(1.0,1.0,1.0), p(-1.0,1.0,1.0)); // +z
-        self.quad(p(1.0,-1.0,-1.0), p(-1.0,-1.0,-1.0), p(-1.0,1.0,-1.0), p(1.0,1.0,-1.0)); // -z
-        self.quad(p(1.0,-1.0,1.0), p(1.0,-1.0,-1.0), p(1.0,1.0,-1.0), p(1.0,1.0,1.0)); // +x
-        self.quad(p(-1.0,-1.0,-1.0), p(-1.0,-1.0,1.0), p(-1.0,1.0,1.0), p(-1.0,1.0,-1.0)); // -x
-        self.quad(p(-1.0,1.0,1.0), p(1.0,1.0,1.0), p(1.0,1.0,-1.0), p(-1.0,1.0,-1.0)); // +y
-        self.quad(p(-1.0,-1.0,-1.0), p(1.0,-1.0,-1.0), p(1.0,-1.0,1.0), p(-1.0,-1.0,1.0)); // -y
+        self.quad(
+            p(-1.0, -1.0, 1.0),
+            p(1.0, -1.0, 1.0),
+            p(1.0, 1.0, 1.0),
+            p(-1.0, 1.0, 1.0),
+        ); // +z
+        self.quad(
+            p(1.0, -1.0, -1.0),
+            p(-1.0, -1.0, -1.0),
+            p(-1.0, 1.0, -1.0),
+            p(1.0, 1.0, -1.0),
+        ); // -z
+        self.quad(
+            p(1.0, -1.0, 1.0),
+            p(1.0, -1.0, -1.0),
+            p(1.0, 1.0, -1.0),
+            p(1.0, 1.0, 1.0),
+        ); // +x
+        self.quad(
+            p(-1.0, -1.0, -1.0),
+            p(-1.0, -1.0, 1.0),
+            p(-1.0, 1.0, 1.0),
+            p(-1.0, 1.0, -1.0),
+        ); // -x
+        self.quad(
+            p(-1.0, 1.0, 1.0),
+            p(1.0, 1.0, 1.0),
+            p(1.0, 1.0, -1.0),
+            p(-1.0, 1.0, -1.0),
+        ); // +y
+        self.quad(
+            p(-1.0, -1.0, -1.0),
+            p(1.0, -1.0, -1.0),
+            p(1.0, -1.0, 1.0),
+            p(-1.0, -1.0, 1.0),
+        ); // -y
     }
     fn add_prism(&mut self, center: [f32; 3], radius: f32, height: f32, sides: usize) {
         let sides = sides.max(3);
         let (cy, hy) = (center[1], height * 0.5);
         let ring = |y: f32, i: usize| {
             let a = (i as f32 / sides as f32) * std::f32::consts::TAU;
-            [center[0] + radius * a.cos(), cy + y, center[2] + radius * a.sin()]
+            [
+                center[0] + radius * a.cos(),
+                cy + y,
+                center[2] + radius * a.sin(),
+            ]
         };
         for i in 0..sides {
             let j = (i + 1) % sides;
@@ -149,7 +232,11 @@ impl MeshBuilder {
         let apex = [center[0], center[1] + height, center[2]];
         let ring = |i: usize| {
             let a = (i as f32 / sides as f32) * std::f32::consts::TAU;
-            [center[0] + radius * a.cos(), center[1], center[2] + radius * a.sin()]
+            [
+                center[0] + radius * a.cos(),
+                center[1],
+                center[2] + radius * a.sin(),
+            ]
         };
         for i in 0..sides {
             let j = (i + 1) % sides;
@@ -162,22 +249,40 @@ impl MeshBuilder {
     }
     fn finish(self, id: &str, name: &str, material: &str) -> GeometryObject {
         GeometryObject {
-            id: id.to_string(), name: name.to_string(), kind: "mesh".to_string(),
-            vertices: self.vertices, indices: self.indices, normals: self.normals, uvs: self.uvs,
-            material: Some(material.to_string()), skin: None,
+            id: id.to_string(),
+            name: name.to_string(),
+            kind: "mesh".to_string(),
+            vertices: self.vertices,
+            indices: self.indices,
+            normals: self.normals,
+            uvs: self.uvs,
+            material: Some(material.to_string()),
+            skin: None,
         }
     }
 }
 
 fn bounds_of(doc: &GeometryDocument) -> ([f32; 3], [f32; 3]) {
     let (mut min, mut max) = ([f32::INFINITY; 3], [f32::NEG_INFINITY; 3]);
-    for o in &doc.objects { for v in o.vertices.chunks_exact(3) { for k in 0..3 { min[k] = min[k].min(v[k]); max[k] = max[k].max(v[k]); } } }
-    if !min[0].is_finite() { min = [0.0; 3]; max = [0.0; 3]; }
+    for o in &doc.objects {
+        for v in o.vertices.chunks_exact(3) {
+            for k in 0..3 {
+                min[k] = min[k].min(v[k]);
+                max[k] = max[k].max(v[k]);
+            }
+        }
+    }
+    if !min[0].is_finite() {
+        min = [0.0; 3];
+        max = [0.0; 3];
+    }
     (min, max)
 }
 
 fn ensure_material(doc: &mut GeometryDocument, mat: Material) -> GeneratorResult<()> {
-    if doc.materials.iter().any(|m| m.id == mat.id) { return Ok(()); }
+    if doc.materials.iter().any(|m| m.id == mat.id) {
+        return Ok(());
+    }
     doc.add_material(mat).map_err(|e| e.to_string())
 }
 
@@ -186,33 +291,83 @@ fn ensure_material(doc: &mut GeometryDocument, mat: Material) -> GeneratorResult
 pub struct LanternGenerator;
 
 impl CreatorGenerator for LanternGenerator {
-    fn id(&self) -> &str { "lantern" }
-    fn description(&self) -> &str { "程序化非人物件：六角铜制提灯（底座 + 六角灯身 + 顶盖 + 提环），可选 scale / segments。" }
-    fn generate(&self, params: &Value, doc: &mut GeometryDocument) -> GeneratorResult<GeneratedAsset> {
+    fn id(&self) -> &str {
+        "lantern"
+    }
+    fn description(&self) -> &str {
+        "程序化非人物件：六角铜制提灯（底座 + 六角灯身 + 顶盖 + 提环），可选 scale / segments。"
+    }
+    fn generate(
+        &self,
+        params: &Value,
+        doc: &mut GeometryDocument,
+    ) -> GeneratorResult<GeneratedAsset> {
         let scale = params.get("scale").and_then(Value::as_f64).unwrap_or(1.0) as f32;
-        if !scale.is_finite() || scale <= 0.05 || scale > 100.0 { return Err(format!("lantern scale 非法: {scale}")); }
+        if !scale.is_finite() || scale <= 0.05 || scale > 100.0 {
+            return Err(format!("lantern scale 非法: {scale}"));
+        }
         let sides = params.get("segments").and_then(Value::as_u64).unwrap_or(6) as usize;
-        if sides < 3 || sides > 64 { return Err(format!("lantern segments 非法（3..64）: {sides}")); }
-        ensure_material(doc, Material { id: "mat:lantern_brass".into(), name: "LanternBrass".into(), base_color: [0.78, 0.55, 0.22, 1.0], metallic: 0.85, roughness: 0.35 })?;
-        ensure_material(doc, Material { id: "mat:lantern_glass".into(), name: "LanternGlass".into(), base_color: [1.0, 0.78, 0.35, 1.0], metallic: 0.0, roughness: 0.15 })?;
+        if sides < 3 || sides > 64 {
+            return Err(format!("lantern segments 非法（3..64）: {sides}"));
+        }
+        ensure_material(
+            doc,
+            Material {
+                id: "mat:lantern_brass".into(),
+                name: "LanternBrass".into(),
+                base_color: [0.78, 0.55, 0.22, 1.0],
+                metallic: 0.85,
+                roughness: 0.35,
+            },
+        )?;
+        ensure_material(
+            doc,
+            Material {
+                id: "mat:lantern_glass".into(),
+                name: "LanternGlass".into(),
+                base_color: [1.0, 0.78, 0.35, 1.0],
+                metallic: 0.0,
+                roughness: 0.15,
+            },
+        )?;
         let mut mb = MeshBuilder::new();
         // 底座 / 灯身 / 顶盖 / 提环（全部乘 scale）
-        mb.add_box([0.0, 0.05 * scale, 0.0], [0.32 * scale, 0.05 * scale, 0.32 * scale]);
+        mb.add_box(
+            [0.0, 0.05 * scale, 0.0],
+            [0.32 * scale, 0.05 * scale, 0.32 * scale],
+        );
         mb.add_prism([0.0, 0.42 * scale, 0.0], 0.24 * scale, 0.64 * scale, sides);
         mb.add_cone([0.0, 0.76 * scale, 0.0], 0.34 * scale, 0.22 * scale, sides);
-        mb.add_box([-0.12 * scale, 1.08 * scale, 0.0], [0.025 * scale, 0.10 * scale, 0.025 * scale]);
-        mb.add_box([0.12 * scale, 1.08 * scale, 0.0], [0.025 * scale, 0.10 * scale, 0.025 * scale]);
-        mb.add_box([0.0, 1.19 * scale, 0.0], [0.145 * scale, 0.025 * scale, 0.025 * scale]);
+        mb.add_box(
+            [-0.12 * scale, 1.08 * scale, 0.0],
+            [0.025 * scale, 0.10 * scale, 0.025 * scale],
+        );
+        mb.add_box(
+            [0.12 * scale, 1.08 * scale, 0.0],
+            [0.025 * scale, 0.10 * scale, 0.025 * scale],
+        );
+        mb.add_box(
+            [0.0, 1.19 * scale, 0.0],
+            [0.145 * scale, 0.025 * scale, 0.025 * scale],
+        );
         let obj = mb.finish("obj:lantern", "Lantern", "mat:lantern_glass");
         let asset = GeneratedAsset {
-            generator_id: "lantern".into(), object_ids: vec![obj.id.clone()],
-            material_ids: vec!["mat:lantern_brass".into(), "mat:lantern_glass".into()], bone_ids: vec![],
-            vertex_count: obj.vertices.len() / 3, triangle_count: obj.indices.len() / 3,
-            bounds_min: [0.0; 3], bounds_max: [0.0; 3],
+            generator_id: "lantern".into(),
+            object_ids: vec![obj.id.clone()],
+            material_ids: vec!["mat:lantern_brass".into(), "mat:lantern_glass".into()],
+            bone_ids: vec![],
+            vertex_count: obj.vertices.len() / 3,
+            triangle_count: obj.indices.len() / 3,
+            bounds_min: [0.0; 3],
+            bounds_max: [0.0; 3],
         };
         doc.add_object(obj).map_err(|e| e.to_string())?;
         let (min, max) = bounds_of(doc);
-        Ok(GeneratedAsset { bounds_min: min, bounds_max: max, ..asset })
+        Ok(GeneratedAsset {
+            bounds_min: min,
+            bounds_max: max,
+            ..asset
+        })
     }
 }
 
@@ -221,29 +376,77 @@ impl CreatorGenerator for LanternGenerator {
 pub struct ChairGenerator;
 
 impl CreatorGenerator for ChairGenerator {
-    fn id(&self) -> &str { "chair" }
-    fn description(&self) -> &str { "程序化非人物件：木椅（座面 + 四腿 + 靠背），可选 scale / leg_height。" }
-    fn generate(&self, params: &Value, doc: &mut GeometryDocument) -> GeneratorResult<GeneratedAsset> {
+    fn id(&self) -> &str {
+        "chair"
+    }
+    fn description(&self) -> &str {
+        "程序化非人物件：木椅（座面 + 四腿 + 靠背），可选 scale / leg_height。"
+    }
+    fn generate(
+        &self,
+        params: &Value,
+        doc: &mut GeometryDocument,
+    ) -> GeneratorResult<GeneratedAsset> {
         let scale = params.get("scale").and_then(Value::as_f64).unwrap_or(1.0) as f32;
-        if !scale.is_finite() || scale <= 0.05 || scale > 100.0 { return Err(format!("chair scale 非法: {scale}")); }
-        let leg = params.get("leg_height").and_then(Value::as_f64).unwrap_or(0.45) as f32;
-        if !leg.is_finite() || leg <= 0.05 || leg > 5.0 { return Err(format!("chair leg_height 非法: {leg}")); }
-        ensure_material(doc, Material { id: "mat:wood".into(), name: "Wood".into(), base_color: [0.45, 0.30, 0.16, 1.0], metallic: 0.0, roughness: 0.75 })?;
+        if !scale.is_finite() || scale <= 0.05 || scale > 100.0 {
+            return Err(format!("chair scale 非法: {scale}"));
+        }
+        let leg = params
+            .get("leg_height")
+            .and_then(Value::as_f64)
+            .unwrap_or(0.45) as f32;
+        if !leg.is_finite() || leg <= 0.05 || leg > 5.0 {
+            return Err(format!("chair leg_height 非法: {leg}"));
+        }
+        ensure_material(
+            doc,
+            Material {
+                id: "mat:wood".into(),
+                name: "Wood".into(),
+                base_color: [0.45, 0.30, 0.16, 1.0],
+                metallic: 0.0,
+                roughness: 0.75,
+            },
+        )?;
         let mut mb = MeshBuilder::new();
         let seat_y = leg * scale;
-        mb.add_box([0.0, seat_y + 0.04 * scale, 0.0], [0.32 * scale, 0.04 * scale, 0.30 * scale]);
-        for (x, z) in [(-0.26f32, -0.24f32), (0.26, -0.24), (-0.26, 0.24), (0.26, 0.24)] {
-            mb.add_box([x * scale, seat_y * 0.5, z * scale], [0.035 * scale, seat_y * 0.5, 0.035 * scale]);
+        mb.add_box(
+            [0.0, seat_y + 0.04 * scale, 0.0],
+            [0.32 * scale, 0.04 * scale, 0.30 * scale],
+        );
+        for (x, z) in [
+            (-0.26f32, -0.24f32),
+            (0.26, -0.24),
+            (-0.26, 0.24),
+            (0.26, 0.24),
+        ] {
+            mb.add_box(
+                [x * scale, seat_y * 0.5, z * scale],
+                [0.035 * scale, seat_y * 0.5, 0.035 * scale],
+            );
         }
-        mb.add_box([0.0, seat_y + 0.34 * scale, -0.27 * scale], [0.32 * scale, 0.30 * scale, 0.035 * scale]);
+        mb.add_box(
+            [0.0, seat_y + 0.34 * scale, -0.27 * scale],
+            [0.32 * scale, 0.30 * scale, 0.035 * scale],
+        );
         let obj = mb.finish("obj:chair", "Chair", "mat:wood");
         let asset = GeneratedAsset {
-            generator_id: "chair".into(), object_ids: vec![obj.id.clone()], material_ids: vec!["mat:wood".into()], bone_ids: vec![],
-            vertex_count: obj.vertices.len() / 3, triangle_count: obj.indices.len() / 3, bounds_min: [0.0; 3], bounds_max: [0.0; 3],
+            generator_id: "chair".into(),
+            object_ids: vec![obj.id.clone()],
+            material_ids: vec!["mat:wood".into()],
+            bone_ids: vec![],
+            vertex_count: obj.vertices.len() / 3,
+            triangle_count: obj.indices.len() / 3,
+            bounds_min: [0.0; 3],
+            bounds_max: [0.0; 3],
         };
         doc.add_object(obj).map_err(|e| e.to_string())?;
         let (min, max) = bounds_of(doc);
-        Ok(GeneratedAsset { bounds_min: min, bounds_max: max, ..asset })
+        Ok(GeneratedAsset {
+            bounds_min: min,
+            bounds_max: max,
+            ..asset
+        })
     }
 }
 
@@ -294,13 +497,24 @@ pub struct CreationPipelineReport {
 
 fn scale_object(obj: &GeometryObject, factor: f32) -> GeometryObject {
     let mut out = obj.clone();
-    for v in out.vertices.chunks_exact_mut(3) { v[0] *= factor; v[1] *= factor; v[2] *= factor; }
+    for v in out.vertices.chunks_exact_mut(3) {
+        v[0] *= factor;
+        v[1] *= factor;
+        v[2] *= factor;
+    }
     out
 }
 
 /// 完整通用创作流程：生成 → 校验 → 落盘重载 → 候选提交 → variant 候选 → 回退 → 非法候选拒绝 → 多视角渲染 + 差异报告。
-pub fn run_creation_pipeline(registry: &CreatorRegistry, generator_id: &str, params: &Value, work_root: &Path) -> GeneratorResult<CreationPipelineReport> {
-    let gen = registry.get(generator_id).ok_or_else(|| format!("生成器未注册: {generator_id}"))?;
+pub fn run_creation_pipeline(
+    registry: &CreatorRegistry,
+    generator_id: &str,
+    params: &Value,
+    work_root: &Path,
+) -> GeneratorResult<CreationPipelineReport> {
+    let gen = registry
+        .get(generator_id)
+        .ok_or_else(|| format!("生成器未注册: {generator_id}"))?;
     std::fs::create_dir_all(work_root).map_err(|e| e.to_string())?;
     let out_dir = work_root.join("creation").join(generator_id);
     std::fs::create_dir_all(&out_dir).map_err(|e| e.to_string())?;
@@ -313,8 +527,16 @@ pub fn run_creation_pipeline(registry: &CreatorRegistry, generator_id: &str, par
     doc.write_atomic(&geometry_path)?;
     let reloaded = GeometryDocument::read(&geometry_path)?;
     let roundtrip_equal = reloaded == doc;
-    let geometry_sha256: String = sha2::Sha256::digest(std::fs::read(&geometry_path).map_err(|e| e.to_string())?).iter().map(|b| format!("{b:02x}")).collect();
-    let object_id = asset.object_ids.first().cloned().ok_or_else(|| "生成器未返回对象 ID".to_string())?;
+    let geometry_sha256: String =
+        sha2::Sha256::digest(std::fs::read(&geometry_path).map_err(|e| e.to_string())?)
+            .iter()
+            .map(|b| format!("{b:02x}"))
+            .collect();
+    let object_id = asset
+        .object_ids
+        .first()
+        .cloned()
+        .ok_or_else(|| "生成器未返回对象 ID".to_string())?;
 
     // 2) revision 单一写端：初始化 + 候选提交
     let store_path = work_root.join("revisions.json");
@@ -322,103 +544,216 @@ pub fn run_creation_pipeline(registry: &CreatorRegistry, generator_id: &str, par
     let store0 = mgr.ensure_init("creator").map_err(|e| e.message)?;
     let base_revision = store0.current_revision.clone();
     let cand = format!("cand-{generator_id}-base");
-    if mgr.load_store().map_err(|e| e.message)?.candidates.contains_key(&cand) {
+    if mgr
+        .load_store()
+        .map_err(|e| e.message)?
+        .candidates
+        .contains_key(&cand)
+    {
         return Err(format!("演示目录已有同名候选 {cand}，请使用新的工作目录"));
     }
     mgr.fork(&cand, None, "creator").map_err(|e| e.message)?;
     let obj = doc.get_object(&object_id)?.clone();
     let payload = serde_json::to_value(&obj).map_err(|e| e.to_string())?;
     let deps = doc.object_bone_dependencies(&object_id)?;
-    mgr.edit_object(&cand, &object_id, payload.clone(), None, deps.clone()).map_err(|e| e.message)?;
+    mgr.edit_object(&cand, &object_id, payload.clone(), None, deps.clone())
+        .map_err(|e| e.message)?;
     let commit1 = mgr.commit(&cand).map_err(|e| e.message)?;
     let committed_revision = commit1.revision.id.clone();
-    let committed_state = mgr.state_at(Some(&committed_revision)).map_err(|e| e.message)?;
-    let committed_object_hash = committed_state.objects.get(&object_id).ok_or_else(|| "提交后缺少生成对象".to_string())?.content_hash.clone();
+    let committed_state = mgr
+        .state_at(Some(&committed_revision))
+        .map_err(|e| e.message)?;
+    let committed_object_hash = committed_state
+        .objects
+        .get(&object_id)
+        .ok_or_else(|| "提交后缺少生成对象".to_string())?
+        .content_hash
+        .clone();
 
     // 3) variant 候选：修改对象（按 params.variant_scale 缩放，默认 1.15）并提交
-    let variant_factor = params.get("variant_scale").and_then(Value::as_f64).unwrap_or(1.15) as f32;
+    let variant_factor = params
+        .get("variant_scale")
+        .and_then(Value::as_f64)
+        .unwrap_or(1.15) as f32;
     let variant_obj = scale_object(&obj, variant_factor);
     let variant_payload = serde_json::to_value(&variant_obj).map_err(|e| e.to_string())?;
     let cand_var = format!("cand-{generator_id}-variant");
-    mgr.fork(&cand_var, None, "creator").map_err(|e| e.message)?;
-    mgr.edit_object(&cand_var, &object_id, variant_payload.clone(), Some(committed_object_hash.clone()), deps.clone()).map_err(|e| e.message)?;
+    mgr.fork(&cand_var, None, "creator")
+        .map_err(|e| e.message)?;
+    mgr.edit_object(
+        &cand_var,
+        &object_id,
+        variant_payload.clone(),
+        Some(committed_object_hash.clone()),
+        deps.clone(),
+    )
+    .map_err(|e| e.message)?;
     let commit2 = mgr.commit(&cand_var).map_err(|e| e.message)?;
     let variant_revision = commit2.revision.id.clone();
-    let variant_object_hash = mgr.state_at(Some(&variant_revision)).map_err(|e| e.message)?.objects.get(&object_id).map(|o| o.content_hash.clone()).unwrap_or_default();
-    let variant_changed_vertices = variant_obj.vertices.iter().zip(obj.vertices.iter()).filter(|(a, b)| (*a - *b).abs() > 1e-5).count() / 3;
-    let variant_doc = { let mut d = doc.clone(); *d.get_object_mut(&object_id)? = variant_obj; d };
+    let variant_object_hash = mgr
+        .state_at(Some(&variant_revision))
+        .map_err(|e| e.message)?
+        .objects
+        .get(&object_id)
+        .map(|o| o.content_hash.clone())
+        .unwrap_or_default();
+    let variant_changed_vertices = variant_obj
+        .vertices
+        .iter()
+        .zip(obj.vertices.iter())
+        .filter(|(a, b)| (*a - *b).abs() > 1e-5)
+        .count()
+        / 3;
+    let variant_doc = {
+        let mut d = doc.clone();
+        *d.get_object_mut(&object_id)? = variant_obj;
+        d
+    };
 
     // 4) 回退到已提交版本
-    let rollback = mgr.rollback_to(&committed_revision, "creator").map_err(|e| e.message)?;
+    let rollback = mgr
+        .rollback_to(&committed_revision, "creator")
+        .map_err(|e| e.message)?;
     let rollback_revision = rollback.id.clone();
     let rolled_back_to = rollback.rolled_back_to.clone().unwrap_or_default();
-    let rollback_state = mgr.state_at(Some(&rollback_revision)).map_err(|e| e.message)?;
+    let rollback_state = mgr
+        .state_at(Some(&rollback_revision))
+        .map_err(|e| e.message)?;
     let rollback_entry = rollback_state.objects.get(&object_id).cloned();
     let object_present_after_rollback = rollback_entry.is_some();
-    let rolled_back_object_hash = rollback_entry.as_ref().map(|e| e.content_hash.clone()).unwrap_or_default();
+    let rolled_back_object_hash = rollback_entry
+        .as_ref()
+        .map(|e| e.content_hash.clone())
+        .unwrap_or_default();
     let rollback_state_equals_committed = rollback_state == committed_state;
-    let rollback_doc = studio_validation::document_from_state(&rollback_state).map_err(|e| format!("回退状态几何重建失败: {e}"))?;
+    let rollback_doc = studio_validation::document_from_state(&rollback_state)
+        .map_err(|e| format!("回退状态几何重建失败: {e}"))?;
 
     // 5) 非法候选：写入越界索引，几何校验拒绝并可追溯保留
     let invalid_candidate = format!("cand-{generator_id}-invalid");
-    mgr.fork(&invalid_candidate, None, "creator").map_err(|e| e.message)?;
+    mgr.fork(&invalid_candidate, None, "creator")
+        .map_err(|e| e.message)?;
     let mut bad_obj = obj.clone();
-    if let Some(first) = bad_obj.indices.first_mut() { *first = 999_999; }
+    if let Some(first) = bad_obj.indices.first_mut() {
+        *first = 999_999;
+    }
     let bad_payload = serde_json::to_value(&bad_obj).map_err(|e| e.to_string())?;
     let invalid_candidate_rejected;
     let invalid_candidate_error;
     let mut invalid_candidate_retained = false;
     // 如果 revision 层接受写入，则由几何校验拒绝后回退候选编辑（候选记录保留）。
-    match mgr.edit_object(&invalid_candidate, &object_id, bad_payload, None, deps.clone()) {
+    match mgr.edit_object(
+        &invalid_candidate,
+        &object_id,
+        bad_payload,
+        None,
+        deps.clone(),
+    ) {
         Ok(_) => {
             let mut view_state = mgr.state_at(None).map_err(|e| e.message)?;
-            if let Some(stored) = view_state.objects.get_mut(&object_id) { stored.payload = serde_json::to_value(&bad_obj).unwrap(); }
+            if let Some(stored) = view_state.objects.get_mut(&object_id) {
+                stored.payload = serde_json::to_value(&bad_obj).unwrap();
+            }
             match studio_validation::document_from_state(&view_state) {
                 Err(e) => {
                     invalid_candidate_rejected = true;
                     invalid_candidate_error = Some(e);
                     let _ = mgr.rollback_candidate(&invalid_candidate);
-                    invalid_candidate_retained = mgr.load_store().map_err(|e| e.message)?.candidates.contains_key(&invalid_candidate);
+                    invalid_candidate_retained = mgr
+                        .load_store()
+                        .map_err(|e| e.message)?
+                        .candidates
+                        .contains_key(&invalid_candidate);
                 }
-                Ok(_) => { invalid_candidate_rejected = false; invalid_candidate_error = Some("几何校验未按预期拒绝越界索引".into()); }
+                Ok(_) => {
+                    invalid_candidate_rejected = false;
+                    invalid_candidate_error = Some("几何校验未按预期拒绝越界索引".into());
+                }
             }
         }
-        Err(e) => { invalid_candidate_rejected = true; invalid_candidate_error = Some(e.message); invalid_candidate_retained = mgr.load_store().map_err(|e| e.message)?.candidates.contains_key(&invalid_candidate); }
+        Err(e) => {
+            invalid_candidate_rejected = true;
+            invalid_candidate_error = Some(e.message);
+            invalid_candidate_retained = mgr
+                .load_store()
+                .map_err(|e| e.message)?
+                .candidates
+                .contains_key(&invalid_candidate);
+        }
     }
 
     // 6) 多视角无头渲染 + 修改前后图像 diff
     let cams = canonical_views(256, 256);
-    let committed_doc = { let mut d = doc.clone(); *d.get_object_mut(&object_id)? = obj.clone(); d };
+    let committed_doc = {
+        let mut d = doc.clone();
+        *d.get_object_mut(&object_id)? = obj.clone();
+        d
+    };
     let t0 = Instant::now();
     let mut renders_committed = Vec::new();
     let mut renders_rollback = Vec::new();
     for cam in &cams {
-        let p1 = out_dir.join("renders").join(format!("committed_{}.png", cam.name));
+        let p1 = out_dir
+            .join("renders")
+            .join(format!("committed_{}.png", cam.name));
         let c = render_document_png(cam, &committed_doc, &p1)?;
         renders_committed.push(c);
     }
     let vb_path = out_dir.join("renders").join("variant_front.png");
     let variant_render = render_document_png(&cams[0], &variant_doc, &vb_path)?;
     for cam in &cams {
-        let p2 = out_dir.join("renders").join(format!("rollback_{}.png", cam.name));
+        let p2 = out_dir
+            .join("renders")
+            .join(format!("rollback_{}.png", cam.name));
         let r = render_document_png(cam, &rollback_doc, &p2)?;
         renders_rollback.push(r);
     }
     let software_render_ms = t0.elapsed().as_secs_f64() * 1000.0;
-    let render_diff = Some(diff_images(Path::new(&variant_render.path), Path::new(&renders_rollback[0].path), Some(&out_dir.join("renders").join("variant_vs_rollback_diff.png")))?);
+    let render_diff = Some(diff_images(
+        Path::new(&variant_render.path),
+        Path::new(&renders_rollback[0].path),
+        Some(&out_dir.join("renders").join("variant_vs_rollback_diff.png")),
+    )?);
 
     let mut report = CreationPipelineReport {
-        schema_version: 1, generator_id: generator_id.to_string(), generator_description: gen.description().to_string(),
-        registered_generators: registry.list(), params: params.clone(), asset, geometry_path: geometry_path.to_string_lossy().to_string(),
-        geometry_sha256, geometry_valid, geometry_validation_error: None, roundtrip_equal,
-        base_revision, committed_revision, committed_object_hash, variant_revision, variant_object_hash, variant_changed_vertices,
-        rollback_revision: rollback_revision.clone(), rolled_back_to, object_present_after_rollback, rolled_back_object_hash,
-        rollback_state_equals_committed, invalid_candidate, invalid_candidate_rejected, invalid_candidate_error,
-        invalid_candidate_retained, renders_committed, renders_rollback, render_diff, software_render_ms: (software_render_ms * 100.0).round() / 100.0,
+        schema_version: 1,
+        generator_id: generator_id.to_string(),
+        generator_description: gen.description().to_string(),
+        registered_generators: registry.list(),
+        params: params.clone(),
+        asset,
+        geometry_path: geometry_path.to_string_lossy().to_string(),
+        geometry_sha256,
+        geometry_valid,
+        geometry_validation_error: None,
+        roundtrip_equal,
+        base_revision,
+        committed_revision,
+        committed_object_hash,
+        variant_revision,
+        variant_object_hash,
+        variant_changed_vertices,
+        rollback_revision: rollback_revision.clone(),
+        rolled_back_to,
+        object_present_after_rollback,
+        rolled_back_object_hash,
+        rollback_state_equals_committed,
+        invalid_candidate,
+        invalid_candidate_rejected,
+        invalid_candidate_error,
+        invalid_candidate_retained,
+        renders_committed,
+        renders_rollback,
+        render_diff,
+        software_render_ms: (software_render_ms * 100.0).round() / 100.0,
         report_path: None,
     };
     let report_path = out_dir.join("creation-report.json");
-    std::fs::write(&report_path, serde_json::to_vec_pretty(&report).map_err(|e| e.to_string())?).map_err(|e| e.to_string())?;
+    std::fs::write(
+        &report_path,
+        serde_json::to_vec_pretty(&report).map_err(|e| e.to_string())?,
+    )
+    .map_err(|e| e.to_string())?;
     report.report_path = Some(report_path.to_string_lossy().to_string());
     Ok(report)
 }
@@ -449,26 +784,62 @@ mod tests {
     use std::path::PathBuf;
     use std::sync::atomic::{AtomicUsize, Ordering};
 
-    struct TestPyramid { counter: Arc<AtomicUsize> }
+    struct TestPyramid {
+        counter: Arc<AtomicUsize>,
+    }
     impl CreatorGenerator for TestPyramid {
-        fn id(&self) -> &str { "test-pyramid" }
-        fn description(&self) -> &str { "测试用四棱锥生成器（验证注册 / 复用机制）" }
-        fn generate(&self, params: &Value, doc: &mut GeometryDocument) -> GeneratorResult<GeneratedAsset> {
+        fn id(&self) -> &str {
+            "test-pyramid"
+        }
+        fn description(&self) -> &str {
+            "测试用四棱锥生成器（验证注册 / 复用机制）"
+        }
+        fn generate(
+            &self,
+            params: &Value,
+            doc: &mut GeometryDocument,
+        ) -> GeneratorResult<GeneratedAsset> {
             self.counter.fetch_add(1, Ordering::SeqCst);
             let h = params.get("height").and_then(Value::as_f64).unwrap_or(0.5) as f32;
-            ensure_material(doc, Material { id: "mat:test".into(), name: "Test".into(), base_color: [0.6, 0.6, 0.9, 1.0], metallic: 0.0, roughness: 0.5 })?;
+            ensure_material(
+                doc,
+                Material {
+                    id: "mat:test".into(),
+                    name: "Test".into(),
+                    base_color: [0.6, 0.6, 0.9, 1.0],
+                    metallic: 0.0,
+                    roughness: 0.5,
+                },
+            )?;
             let mut mb = MeshBuilder::new();
             mb.add_cone([0.0, 0.0, 0.0], 0.3, h, 4);
             let obj = mb.finish("obj:test-pyramid", "TestPyramid", "mat:test");
-            let vc = obj.vertices.len() / 3; let tc = obj.indices.len() / 3;
+            let vc = obj.vertices.len() / 3;
+            let tc = obj.indices.len() / 3;
             doc.add_object(obj).map_err(|e| e.to_string())?;
             let (min, max) = bounds_of(doc);
-            Ok(GeneratedAsset { generator_id: "test-pyramid".into(), object_ids: vec!["obj:test-pyramid".into()], material_ids: vec![], bone_ids: vec![], vertex_count: vc, triangle_count: tc, bounds_min: min, bounds_max: max })
+            Ok(GeneratedAsset {
+                generator_id: "test-pyramid".into(),
+                object_ids: vec!["obj:test-pyramid".into()],
+                material_ids: vec![],
+                bone_ids: vec![],
+                vertex_count: vc,
+                triangle_count: tc,
+                bounds_min: min,
+                bounds_max: max,
+            })
         }
     }
 
     fn tmp(name: &str) -> PathBuf {
-        std::env::temp_dir().join(format!("studio-creators-{name}-{}-{}", std::process::id(), std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap().as_nanos()))
+        std::env::temp_dir().join(format!(
+            "studio-creators-{name}-{}-{}",
+            std::process::id(),
+            std::time::SystemTime::now()
+                .duration_since(std::time::UNIX_EPOCH)
+                .unwrap()
+                .as_nanos()
+        ))
     }
 
     #[test]
@@ -479,20 +850,33 @@ mod tests {
         // 重复注册拒绝
         assert!(reg.register(Arc::new(LanternGenerator)).is_err());
         let counter = Arc::new(AtomicUsize::new(0));
-        reg.register(Arc::new(TestPyramid { counter: counter.clone() })).unwrap();
+        reg.register(Arc::new(TestPyramid {
+            counter: counter.clone(),
+        }))
+        .unwrap();
         assert!(reg.get("test-pyramid").is_some());
-        let (doc, asset) = reg.generate_document("test-pyramid", &json!({"height": 0.8})).unwrap();
+        let (doc, asset) = reg
+            .generate_document("test-pyramid", &json!({"height": 0.8}))
+            .unwrap();
         assert_eq!(asset.generator_id, "test-pyramid");
         assert!(doc.validate().is_ok());
         assert_eq!(counter.load(Ordering::SeqCst), 1);
         // 复用：同一生成器多次生成到独立文档，结果一致
-        let (d1, _) = reg.generate_document("lantern", &json!({"segments": 6})).unwrap();
-        let (d2, _) = reg.generate_document("lantern", &json!({"segments": 6})).unwrap();
+        let (d1, _) = reg
+            .generate_document("lantern", &json!({"segments": 6}))
+            .unwrap();
+        let (d2, _) = reg
+            .generate_document("lantern", &json!({"segments": 6}))
+            .unwrap();
         assert_eq!(d1, d2);
         assert_ne!(d1.objects[0].vertices.len(), 0);
         assert!(reg.generate_document("missing", &json!({})).is_err());
-        assert!(reg.generate_document("lantern", &json!({"segments": 2})).is_err());
-        assert!(reg.generate_document("chair", &json!({"scale": -1.0})).is_err());
+        assert!(reg
+            .generate_document("lantern", &json!({"segments": 2}))
+            .is_err());
+        assert!(reg
+            .generate_document("chair", &json!({"scale": -1.0}))
+            .is_err());
     }
 
     #[test]
@@ -503,9 +887,18 @@ mod tests {
         for (id, name) in [("lantern", "obj:lantern"), ("chair", "obj:chair")] {
             let (doc, asset) = reg.generate_document(id, &json!({})).unwrap();
             assert!(doc.validate().is_ok());
-            assert!(asset.vertex_count > 20 && asset.triangle_count > 20, "{asset:?}");
-            assert!(asset.bounds_min.iter().all(|v| v.is_finite()) && asset.bounds_max.iter().all(|v| v.is_finite()));
-            assert!(asset.material_ids.iter().all(|m| doc.materials.iter().any(|x| &x.id == m)));
+            assert!(
+                asset.vertex_count > 20 && asset.triangle_count > 20,
+                "{asset:?}"
+            );
+            assert!(
+                asset.bounds_min.iter().all(|v| v.is_finite())
+                    && asset.bounds_max.iter().all(|v| v.is_finite())
+            );
+            assert!(asset
+                .material_ids
+                .iter()
+                .all(|m| doc.materials.iter().any(|x| &x.id == m)));
             let p = dir.join(format!("{id}.geom.json"));
             doc.write_atomic(&p).unwrap();
             let load = GeometryDocument::read(&p).unwrap();
@@ -519,7 +912,13 @@ mod tests {
     fn full_pipeline_generate_validate_candidate_rollback_render() {
         let reg = default_registry().unwrap();
         let dir = tmp("pipeline");
-        let rep = run_creation_pipeline(&reg, "lantern", &json!({"segments": 6, "scale": 1.0, "variant_scale": 1.2}), &dir).unwrap();
+        let rep = run_creation_pipeline(
+            &reg,
+            "lantern",
+            &json!({"segments": 6, "scale": 1.0, "variant_scale": 1.2}),
+            &dir,
+        )
+        .unwrap();
         assert!(rep.geometry_valid, "{:?}", rep.geometry_validation_error);
         assert!(rep.roundtrip_equal);
         assert!(Path::new(&rep.geometry_path).is_file());
@@ -535,22 +934,39 @@ mod tests {
         assert_eq!(rep.rolled_back_object_hash, rep.committed_object_hash);
         assert!(rep.rollback_state_equals_committed);
         // 非法候选被几何校验拒绝且候选记录保留
-        assert!(rep.invalid_candidate_rejected, "{:?}", rep.invalid_candidate_error);
-        assert!(rep.invalid_candidate_error.as_ref().unwrap().contains("越界"), "{:?}", rep.invalid_candidate_error);
+        assert!(
+            rep.invalid_candidate_rejected,
+            "{:?}",
+            rep.invalid_candidate_error
+        );
+        assert!(
+            rep.invalid_candidate_error
+                .as_ref()
+                .unwrap()
+                .contains("越界"),
+            "{:?}",
+            rep.invalid_candidate_error
+        );
         assert!(rep.invalid_candidate_retained);
-        let store = RevisionManager::new(dir.join("revisions.json")).load_store().unwrap();
+        let store = RevisionManager::new(dir.join("revisions.json"))
+            .load_store()
+            .unwrap();
         assert!(store.candidates.contains_key("cand-lantern-invalid"));
         assert_eq!(store.current_revision, rep.rollback_revision);
         // 渲染多视角 + 回退后状态 + 修改前后图像差异
         assert_eq!(rep.renders_committed.len(), 3);
         assert_eq!(rep.renders_rollback.len(), 3);
-        assert!(rep.renders_committed.iter().all(|r| Path::new(&r.path).is_file() && r.pixels_covered > 500));
+        assert!(rep
+            .renders_committed
+            .iter()
+            .all(|r| Path::new(&r.path).is_file() && r.pixels_covered > 500));
         let rd = rep.render_diff.as_ref().unwrap();
         assert!(!rd.identical && rd.changed_pixels > 0);
         assert!(Path::new(rd.diff_image_path.as_ref().unwrap()).is_file());
         // 报告落盘可重载
         let rp = rep.report_path.as_ref().unwrap();
-        let loaded: CreationPipelineReport = serde_json::from_slice(&std::fs::read(rp).unwrap()).unwrap();
+        let loaded: CreationPipelineReport =
+            serde_json::from_slice(&std::fs::read(rp).unwrap()).unwrap();
         assert_eq!(loaded.committed_revision, rep.committed_revision);
         assert_eq!(loaded.rollback_revision, rep.rollback_revision);
         assert!(loaded.software_render_ms >= 0.0);
@@ -561,7 +977,13 @@ mod tests {
     fn chair_pipeline_is_generator_agnostic() {
         let reg = default_registry().unwrap();
         let dir = tmp("chair");
-        let rep = run_creation_pipeline(&reg, "chair", &json!({"leg_height": 0.5, "variant_scale": 1.1}), &dir).unwrap();
+        let rep = run_creation_pipeline(
+            &reg,
+            "chair",
+            &json!({"leg_height": 0.5, "variant_scale": 1.1}),
+            &dir,
+        )
+        .unwrap();
         assert!(rep.geometry_valid && rep.roundtrip_equal);
         assert_eq!(rep.asset.object_ids, vec!["obj:chair".to_string()]);
         assert!(rep.rollback_state_equals_committed);

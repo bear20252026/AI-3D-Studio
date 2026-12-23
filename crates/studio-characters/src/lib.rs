@@ -11,7 +11,9 @@ use serde::{Deserialize, Serialize};
 use serde_json::json;
 
 use studio_geometry::{Bone, GeometryDocument, GeometryObject, Material, Skin};
-use studio_validation::{evaluate_sequence, mesh::translate_object_in_place, FrameScene, SequenceCollisionReport};
+use studio_validation::{
+    evaluate_sequence, mesh::translate_object_in_place, FrameScene, SequenceCollisionReport,
+};
 
 pub const FINGERS: [&str; 5] = ["thumb", "index", "middle", "ring", "pinky"];
 pub const HANDS: [&str; 2] = ["l", "r"];
@@ -35,7 +37,11 @@ impl BodyType {
         }
     }
     pub fn as_str(&self) -> &'static str {
-        match self { BodyType::Slim => "slim", BodyType::Standard => "standard", BodyType::Heavy => "heavy" }
+        match self {
+            BodyType::Slim => "slim",
+            BodyType::Standard => "standard",
+            BodyType::Heavy => "heavy",
+        }
     }
 }
 
@@ -64,25 +70,93 @@ pub struct CharacterBuild {
     pub finger_objects: Vec<String>,
 }
 
-fn box_mesh(id: &str, name: &str, center: [f32; 3], half: [f32; 3], material: Option<String>) -> GeometryObject {
+fn box_mesh(
+    id: &str,
+    name: &str,
+    center: [f32; 3],
+    half: [f32; 3],
+    material: Option<String>,
+) -> GeometryObject {
     let mut vertices = Vec::new();
     let mut indices = Vec::new();
     let faces: [([f32; 3], [[f32; 3]; 4]); 6] = [
-        ([0.0, 0.0, 1.0], [[-1.0, -1.0, 1.0], [1.0, -1.0, 1.0], [1.0, 1.0, 1.0], [-1.0, 1.0, 1.0]]),
-        ([0.0, 0.0, -1.0], [[1.0, -1.0, -1.0], [-1.0, -1.0, -1.0], [-1.0, 1.0, -1.0], [1.0, 1.0, -1.0]]),
-        ([1.0, 0.0, 0.0], [[1.0, -1.0, 1.0], [1.0, -1.0, -1.0], [1.0, 1.0, -1.0], [1.0, 1.0, 1.0]]),
-        ([-1.0, 0.0, 0.0], [[-1.0, -1.0, -1.0], [-1.0, -1.0, 1.0], [-1.0, 1.0, 1.0], [-1.0, 1.0, -1.0]]),
-        ([0.0, 1.0, 0.0], [[-1.0, 1.0, 1.0], [1.0, 1.0, 1.0], [1.0, 1.0, -1.0], [-1.0, 1.0, -1.0]]),
-        ([0.0, -1.0, 0.0], [[-1.0, -1.0, -1.0], [1.0, -1.0, -1.0], [1.0, -1.0, 1.0], [-1.0, -1.0, 1.0]]),
+        (
+            [0.0, 0.0, 1.0],
+            [
+                [-1.0, -1.0, 1.0],
+                [1.0, -1.0, 1.0],
+                [1.0, 1.0, 1.0],
+                [-1.0, 1.0, 1.0],
+            ],
+        ),
+        (
+            [0.0, 0.0, -1.0],
+            [
+                [1.0, -1.0, -1.0],
+                [-1.0, -1.0, -1.0],
+                [-1.0, 1.0, -1.0],
+                [1.0, 1.0, -1.0],
+            ],
+        ),
+        (
+            [1.0, 0.0, 0.0],
+            [
+                [1.0, -1.0, 1.0],
+                [1.0, -1.0, -1.0],
+                [1.0, 1.0, -1.0],
+                [1.0, 1.0, 1.0],
+            ],
+        ),
+        (
+            [-1.0, 0.0, 0.0],
+            [
+                [-1.0, -1.0, -1.0],
+                [-1.0, -1.0, 1.0],
+                [-1.0, 1.0, 1.0],
+                [-1.0, 1.0, -1.0],
+            ],
+        ),
+        (
+            [0.0, 1.0, 0.0],
+            [
+                [-1.0, 1.0, 1.0],
+                [1.0, 1.0, 1.0],
+                [1.0, 1.0, -1.0],
+                [-1.0, 1.0, -1.0],
+            ],
+        ),
+        (
+            [0.0, -1.0, 0.0],
+            [
+                [-1.0, -1.0, -1.0],
+                [1.0, -1.0, -1.0],
+                [1.0, -1.0, 1.0],
+                [-1.0, -1.0, 1.0],
+            ],
+        ),
     ];
     for (_n, corners) in faces {
         let base = (vertices.len() / 3) as u32;
         for c in corners {
-            vertices.extend_from_slice(&[center[0] + c[0] * half[0], center[1] + c[1] * half[1], center[2] + c[2] * half[2]]);
+            vertices.extend_from_slice(&[
+                center[0] + c[0] * half[0],
+                center[1] + c[1] * half[1],
+                center[2] + c[2] * half[2],
+            ]);
         }
         indices.extend_from_slice(&[base, base + 1, base + 2, base, base + 2, base + 3]);
     }
-    GeometryObject { id: id.into(), name: name.into(), kind: "mesh".into(), vertices, indices, normals: vec![], uvs: vec![], material, skin: None }
+    GeometryObject {
+        id: id.into(),
+        name: name.into(),
+        kind: "mesh".into(),
+        vertices,
+        indices,
+        normals: vec![],
+        uvs: vec![],
+        material,
+        skin: None,
+    }
 }
 
 fn bind_all(obj: &mut GeometryObject, bone: &str) {
@@ -97,15 +171,83 @@ pub fn garment_catalog(body: BodyType) -> Vec<GarmentSpec> {
     let [w, _, _d] = body.scale();
     let front = 0.20 * w;
     let mut out = Vec::new();
-    let mk = |id: &str, name: &str, kind: &str, slot: &str, bone: &str, center: [f32; 3], half: [f32; 3], material: &str| GarmentSpec {
-        id: id.into(), name: name.into(), kind: kind.into(), slot: slot.into(), bone: bone.into(), center, half, material: material.into(),
+    let mk = |id: &str,
+              name: &str,
+              kind: &str,
+              slot: &str,
+              bone: &str,
+              center: [f32; 3],
+              half: [f32; 3],
+              material: &str| GarmentSpec {
+        id: id.into(),
+        name: name.into(),
+        kind: kind.into(),
+        slot: slot.into(),
+        bone: bone.into(),
+        center,
+        half,
+        material: material.into(),
     };
-    out.push(mk("obj:hair", "Hair", "hair", "hair", "bone:hair", [0.0, 2.25, 0.0], [0.20 * w, 0.15, 0.18 * w], "mat:hair"));
-    out.push(mk("obj:wing_l", "WingLeft", "wing", "wings", "bone:wing_l", [-(0.40 * w + 0.25), 1.45, -0.12], [0.22, 0.30, 0.04], "mat:feather"));
-    out.push(mk("obj:wing_r", "WingRight", "wing", "wings", "bone:wing_r", [(0.40 * w + 0.25), 1.45, -0.12], [0.22, 0.30, 0.04], "mat:feather"));
-    out.push(mk("obj:tail", "Tail", "tail", "tail", "bone:tail", [0.0, 0.75, -(0.20 * w + 0.16)], [0.08, 0.32, 0.04], "mat:hair"));
-    out.push(mk("obj:inner_shirt", "InnerShirt", "inner", "inner", "bone:chest", [0.0, 1.15, front + 0.05], [0.30 * w, 0.42, 0.03], "mat:cloth"));
-    out.push(mk("obj:outer_coat", "OuterCoat", "outer", "outer", "bone:coat", [0.0, 1.00, front + 0.14], [0.34 * w, 0.62, 0.03], "mat:cloth"));
+    out.push(mk(
+        "obj:hair",
+        "Hair",
+        "hair",
+        "hair",
+        "bone:hair",
+        [0.0, 2.25, 0.0],
+        [0.20 * w, 0.15, 0.18 * w],
+        "mat:hair",
+    ));
+    out.push(mk(
+        "obj:wing_l",
+        "WingLeft",
+        "wing",
+        "wings",
+        "bone:wing_l",
+        [-(0.40 * w + 0.25), 1.45, -0.12],
+        [0.22, 0.30, 0.04],
+        "mat:feather",
+    ));
+    out.push(mk(
+        "obj:wing_r",
+        "WingRight",
+        "wing",
+        "wings",
+        "bone:wing_r",
+        [(0.40 * w + 0.25), 1.45, -0.12],
+        [0.22, 0.30, 0.04],
+        "mat:feather",
+    ));
+    out.push(mk(
+        "obj:tail",
+        "Tail",
+        "tail",
+        "tail",
+        "bone:tail",
+        [0.0, 0.75, -(0.20 * w + 0.16)],
+        [0.08, 0.32, 0.04],
+        "mat:hair",
+    ));
+    out.push(mk(
+        "obj:inner_shirt",
+        "InnerShirt",
+        "inner",
+        "inner",
+        "bone:chest",
+        [0.0, 1.15, front + 0.05],
+        [0.30 * w, 0.42, 0.03],
+        "mat:cloth",
+    ));
+    out.push(mk(
+        "obj:outer_coat",
+        "OuterCoat",
+        "outer",
+        "outer",
+        "bone:coat",
+        [0.0, 1.00, front + 0.14],
+        [0.34 * w, 0.62, 0.03],
+        "mat:cloth",
+    ));
     out
 }
 
@@ -119,23 +261,100 @@ pub fn build_character(body: BodyType) -> Result<CharacterBuild, String> {
         ("mat:feather", "Feather", [0.82, 0.84, 0.90, 1.0]),
         ("mat:cloth", "Cloth", [0.22, 0.36, 0.62, 1.0]),
     ] {
-        doc.add_material(Material { id: id.into(), name: name.into(), base_color: color, metallic: 0.05, roughness: 0.8 })?;
+        doc.add_material(Material {
+            id: id.into(),
+            name: name.into(),
+            base_color: color,
+            metallic: 0.05,
+            roughness: 0.8,
+        })?;
     }
-    let mk_bone = |id: &str, name: &str, parent: Option<&str>, head: [f32; 3], tail: [f32; 3]| Bone {
-        id: id.into(), name: name.into(), parent: parent.map(|s| s.to_string()), head, tail,
-    };
-    doc.add_bone(mk_bone("bone:spine", "spine", None, [0.0, 0.9, 0.0], [0.0, 1.55, 0.0]))?;
-    doc.add_bone(mk_bone("bone:chest", "chest", Some("bone:spine"), [0.0, 1.15, 0.0], [0.0, 1.55, 0.0]))?;
-    doc.add_bone(mk_bone("bone:head", "head", Some("bone:spine"), [0.0, 1.9, 0.0], [0.0, 2.1, 0.0]))?;
-    doc.add_bone(mk_bone("bone:hair", "hair_dynamic", Some("bone:head"), [0.0, 2.1, 0.0], [0.0, 2.4, 0.0]))?;
-    doc.add_bone(mk_bone("bone:wing_l", "wing_l_dynamic", Some("bone:spine"), [-(0.4 * w + 0.05), 1.45, -0.12], [-(0.4 * w + 0.5), 1.45, -0.12]))?;
-    doc.add_bone(mk_bone("bone:wing_r", "wing_r_dynamic", Some("bone:spine"), [(0.4 * w + 0.05), 1.45, -0.12], [(0.4 * w + 0.5), 1.45, -0.12]))?;
-    doc.add_bone(mk_bone("bone:tail", "tail_dynamic", Some("bone:spine"), [0.0, 1.0, -(0.2 * w)], [0.0, 0.5, -(0.2 * w + 0.3)]))?;
-    doc.add_bone(mk_bone("bone:coat", "coat_cloth", Some("bone:spine"), [0.0, 1.0, 0.2 * w], [0.0, 0.4, 0.2 * w]))?;
-    doc.add_bone(mk_bone("bone:hand_l", "hand_l", Some("bone:spine"), [-(0.35 * w + 0.1), 1.0, 0.0], [-(0.35 * w + 0.1), 0.85, 0.0]))?;
-    doc.add_bone(mk_bone("bone:hand_r", "hand_r", Some("bone:spine"), [(0.35 * w + 0.1), 1.0, 0.0], [(0.35 * w + 0.1), 0.85, 0.0]))?;
+    let mk_bone =
+        |id: &str, name: &str, parent: Option<&str>, head: [f32; 3], tail: [f32; 3]| Bone {
+            id: id.into(),
+            name: name.into(),
+            parent: parent.map(|s| s.to_string()),
+            head,
+            tail,
+        };
+    doc.add_bone(mk_bone(
+        "bone:spine",
+        "spine",
+        None,
+        [0.0, 0.9, 0.0],
+        [0.0, 1.55, 0.0],
+    ))?;
+    doc.add_bone(mk_bone(
+        "bone:chest",
+        "chest",
+        Some("bone:spine"),
+        [0.0, 1.15, 0.0],
+        [0.0, 1.55, 0.0],
+    ))?;
+    doc.add_bone(mk_bone(
+        "bone:head",
+        "head",
+        Some("bone:spine"),
+        [0.0, 1.9, 0.0],
+        [0.0, 2.1, 0.0],
+    ))?;
+    doc.add_bone(mk_bone(
+        "bone:hair",
+        "hair_dynamic",
+        Some("bone:head"),
+        [0.0, 2.1, 0.0],
+        [0.0, 2.4, 0.0],
+    ))?;
+    doc.add_bone(mk_bone(
+        "bone:wing_l",
+        "wing_l_dynamic",
+        Some("bone:spine"),
+        [-(0.4 * w + 0.05), 1.45, -0.12],
+        [-(0.4 * w + 0.5), 1.45, -0.12],
+    ))?;
+    doc.add_bone(mk_bone(
+        "bone:wing_r",
+        "wing_r_dynamic",
+        Some("bone:spine"),
+        [(0.4 * w + 0.05), 1.45, -0.12],
+        [(0.4 * w + 0.5), 1.45, -0.12],
+    ))?;
+    doc.add_bone(mk_bone(
+        "bone:tail",
+        "tail_dynamic",
+        Some("bone:spine"),
+        [0.0, 1.0, -(0.2 * w)],
+        [0.0, 0.5, -(0.2 * w + 0.3)],
+    ))?;
+    doc.add_bone(mk_bone(
+        "bone:coat",
+        "coat_cloth",
+        Some("bone:spine"),
+        [0.0, 1.0, 0.2 * w],
+        [0.0, 0.4, 0.2 * w],
+    ))?;
+    doc.add_bone(mk_bone(
+        "bone:hand_l",
+        "hand_l",
+        Some("bone:spine"),
+        [-(0.35 * w + 0.1), 1.0, 0.0],
+        [-(0.35 * w + 0.1), 0.85, 0.0],
+    ))?;
+    doc.add_bone(mk_bone(
+        "bone:hand_r",
+        "hand_r",
+        Some("bone:spine"),
+        [(0.35 * w + 0.1), 1.0, 0.0],
+        [(0.35 * w + 0.1), 0.85, 0.0],
+    ))?;
 
-    let mut body_obj = box_mesh(BODY_ID, "Body", [0.0, 1.0, 0.0], [0.35 * w, 1.0, 0.20 * d], Some("mat:skin".into()));
+    let mut body_obj = box_mesh(
+        BODY_ID,
+        "Body",
+        [0.0, 1.0, 0.0],
+        [0.35 * w, 1.0, 0.20 * d],
+        Some("mat:skin".into()),
+    );
     bind_all(&mut body_obj, "bone:spine");
     doc.add_object(body_obj)?;
 
@@ -150,9 +369,21 @@ pub fn build_character(body: BodyType) -> Result<CharacterBuild, String> {
             let z = -0.08 + i as f32 * 0.04;
             let head = [hand_x, 0.95, z];
             let tail = [hand_x, 0.80, z];
-            doc.add_bone(mk_bone(&bone_id, &format!("finger_{hand}_{finger}"), Some(&hand_bone), head, tail))?;
+            doc.add_bone(mk_bone(
+                &bone_id,
+                &format!("finger_{hand}_{finger}"),
+                Some(&hand_bone),
+                head,
+                tail,
+            ))?;
             let obj_id = format!("obj:hand_{hand}:finger_{finger}");
-            let mut f = box_mesh(&obj_id, &format!("Finger_{hand}_{finger}"), [hand_x, 0.875, z], [0.018, 0.06, 0.016], Some("mat:skin".into()));
+            let mut f = box_mesh(
+                &obj_id,
+                &format!("Finger_{hand}_{finger}"),
+                [hand_x, 0.875, z],
+                [0.018, 0.06, 0.016],
+                Some("mat:skin".into()),
+            );
             bind_all(&mut f, &bone_id);
             doc.add_object(f)?;
             finger_bones.push(bone_id);
@@ -161,17 +392,30 @@ pub fn build_character(body: BodyType) -> Result<CharacterBuild, String> {
     }
     doc.validate()?;
     Ok(CharacterBuild {
-        body_type: body, doc, catalog: garment_catalog(body), equipped: BTreeSet::new(),
-        finger_bones, finger_objects,
+        body_type: body,
+        doc,
+        catalog: garment_catalog(body),
+        equipped: BTreeSet::new(),
+        finger_bones,
+        finger_objects,
     })
 }
 
 impl CharacterBuild {
     pub fn spec(&self, id: &str) -> Result<&GarmentSpec, String> {
-        self.catalog.iter().find(|g| g.id == id).ok_or_else(|| format!("服装 / 附件不存在: {id}"))
+        self.catalog
+            .iter()
+            .find(|g| g.id == id)
+            .ok_or_else(|| format!("服装 / 附件不存在: {id}"))
     }
     pub fn garment_object(&self, spec: &GarmentSpec) -> GeometryObject {
-        let mut o = box_mesh(&spec.id, &spec.name, spec.center, spec.half, Some(spec.material.clone()));
+        let mut o = box_mesh(
+            &spec.id,
+            &spec.name,
+            spec.center,
+            spec.half,
+            Some(spec.material.clone()),
+        );
         bind_all(&mut o, &spec.bone);
         o
     }
@@ -186,21 +430,34 @@ impl CharacterBuild {
         let _ = self.spec(id)?;
         Ok(self.equipped.remove(id))
     }
-    pub fn equip_all(&mut self) { for g in &self.catalog { self.equipped.insert(g.id.clone()); } }
+    pub fn equip_all(&mut self) {
+        for g in &self.catalog {
+            self.equipped.insert(g.id.clone());
+        }
+    }
     pub fn equipped_specs(&self) -> Result<Vec<GarmentSpec>, String> {
-        Ok(self.catalog.iter().filter(|g| self.equipped.contains(&g.id)).cloned().collect())
+        Ok(self
+            .catalog
+            .iter()
+            .filter(|g| self.equipped.contains(&g.id))
+            .cloned()
+            .collect())
     }
     /// 基础对象 + 当前已装备件（其余件不在场景内）。
     pub fn objects(&self) -> Result<Vec<GeometryObject>, String> {
         let mut objs = self.doc.objects.clone();
-        for spec in self.equipped_specs()? { objs.push(self.garment_object(&spec)); }
+        for spec in self.equipped_specs()? {
+            objs.push(self.garment_object(&spec));
+        }
         Ok(objs)
     }
     /// 当前应参与碰撞检测的对象对：身体 × 各件 + 各件之间（含多层衣物、翼/尾/头发相互）。
     pub fn pairs(&self) -> Result<Vec<(String, String)>, String> {
         let specs = self.equipped_specs()?;
         let mut pairs = Vec::new();
-        for g in &specs { pairs.push((BODY_ID.to_string(), g.id.clone())); }
+        for g in &specs {
+            pairs.push((BODY_ID.to_string(), g.id.clone()));
+        }
         for i in 0..specs.len() {
             for j in (i + 1)..specs.len() {
                 pairs.push((specs[i].id.clone(), specs[j].id.clone()));
@@ -240,18 +497,34 @@ pub struct CharacterAction {
 }
 
 fn object_bound_bones(obj: &GeometryObject) -> Vec<String> {
-    obj.skin.as_ref().map(|s| s.bone_weights.keys().cloned().collect()).unwrap_or_default()
+    obj.skin
+        .as_ref()
+        .map(|s| s.bone_weights.keys().cloned().collect())
+        .unwrap_or_default()
 }
 
 fn aabb_center(obj: &GeometryObject) -> [f32; 3] {
     let (mut min, mut max) = ([f32::INFINITY; 3], [f32::NEG_INFINITY; 3]);
     for v in obj.vertices.chunks_exact(3) {
-        for k in 0..3 { min[k] = min[k].min(v[k]); max[k] = max[k].max(v[k]); }
+        for k in 0..3 {
+            min[k] = min[k].min(v[k]);
+            max[k] = max[k].max(v[k]);
+        }
     }
-    [(min[0] + max[0]) * 0.5, (min[1] + max[1]) * 0.5, (min[2] + max[2]) * 0.5]
+    [
+        (min[0] + max[0]) * 0.5,
+        (min[1] + max[1]) * 0.5,
+        (min[2] + max[2]) * 0.5,
+    ]
 }
 
-fn apply_frame_motions(base: &[GeometryObject], body_type: BodyType, build: &CharacterBuild, action: &CharacterAction, t: f32) -> Vec<GeometryObject> {
+fn apply_frame_motions(
+    base: &[GeometryObject],
+    body_type: BodyType,
+    build: &CharacterBuild,
+    action: &CharacterAction,
+    t: f32,
+) -> Vec<GeometryObject> {
     let mut objs: Vec<GeometryObject> = base.to_vec();
     let mut bone_offsets: BTreeMap<String, [f32; 3]> = BTreeMap::new();
     // 动态骨骼附加静止姿态摆动：头发 / 翼 / 尾随动作相位有微小确定性摆动（保证全有限值）。
@@ -264,7 +537,9 @@ fn apply_frame_motions(base: &[GeometryObject], body_type: BodyType, build: &Cha
     let _ = (w, build);
     for m in &action.motions {
         let e = bone_offsets.entry(m.bone.clone()).or_insert([0.0; 3]);
-        for k in 0..3 { e[k] += m.offset[k] * t; }
+        for k in 0..3 {
+            e[k] += m.offset[k] * t;
+        }
     }
     for o in objs.iter_mut() {
         let deps = object_bound_bones(o);
@@ -272,12 +547,18 @@ fn apply_frame_motions(base: &[GeometryObject], body_type: BodyType, build: &Cha
         let mut moved = false;
         for b in &deps {
             if let Some(d) = bone_offsets.get(b) {
-                for k in 0..3 { delta[k] += d[k]; }
+                for k in 0..3 {
+                    delta[k] += d[k];
+                }
                 moved = true;
             }
         }
         if moved {
-            for v in o.vertices.chunks_exact_mut(3) { for k in 0..3 { v[k] += delta[k]; } }
+            for v in o.vertices.chunks_exact_mut(3) {
+                for k in 0..3 {
+                    v[k] += delta[k];
+                }
+            }
         }
     }
     objs
@@ -285,43 +566,70 @@ fn apply_frame_motions(base: &[GeometryObject], body_type: BodyType, build: &Cha
 
 fn norm_dir(v: [f32; 3]) -> [f32; 3] {
     let l = (v[0] * v[0] + v[1] * v[1] + v[2] * v[2]).sqrt();
-    if l < 1e-6 { [0.0, 0.0, 1.0] } else { [v[0] / l, v[1] / l, v[2] / l] }
+    if l < 1e-6 {
+        [0.0, 0.0, 1.0]
+    } else {
+        [v[0] / l, v[1] / l, v[2] / l]
+    }
 }
 
 /// 单帧 ThreadFit 接触投影：对每个 (a,b) 对检测穿透，把服装 / 附件沿远离对方质心方向推出；
 /// 两件服装之间双向分摊（各自反向推开），身体与服装之间只推服装。
 /// 返回本轮收敛前累计处理的接触次数。
-pub fn solve_contacts(objects: &mut [GeometryObject], pairs: &[(String, String)], tuning: &ThreadFitTuning) -> usize {
+pub fn solve_contacts(
+    objects: &mut [GeometryObject],
+    pairs: &[(String, String)],
+    tuning: &ThreadFitTuning,
+) -> usize {
     let mut contacts = 0usize;
     for _ in 0..tuning.iterations.max(1) {
         let mut any = false;
         for (a_id, b_id) in pairs {
-            let (Some(ia), Some(ib)) = (objects.iter().position(|o| &o.id == a_id), objects.iter().position(|o| &o.id == b_id)) else { continue; };
+            let (Some(ia), Some(ib)) = (
+                objects.iter().position(|o| &o.id == a_id),
+                objects.iter().position(|o| &o.id == b_id),
+            ) else {
+                continue;
+            };
             let hit = studio_validation::detect_pair(a_id, &objects[ia], b_id, &objects[ib]);
-            if hit.is_empty() { continue; }
+            if hit.is_empty() {
+                continue;
+            }
             any = true;
             contacts += 1;
             let depth = hit.max_penetration_depth.max(0.005);
             let push = depth + tuning.margin;
             let dir = norm_dir({
-                let ca = aabb_center(&objects[ia]); let cb = aabb_center(&objects[ib]);
+                let ca = aabb_center(&objects[ia]);
+                let cb = aabb_center(&objects[ib]);
                 [cb[0] - ca[0], cb[1] - ca[1], cb[2] - ca[2]]
             });
             let a_garment = a_id.starts_with("obj:");
             let b_garment = b_id.starts_with("obj:");
             if a_garment && b_garment {
                 let half = push * tuning.push_fraction * 0.5;
-                translate_object_in_place(&mut objects[ia], [-dir[0] * half, -dir[1] * half, -dir[2] * half]);
-                translate_object_in_place(&mut objects[ib], [dir[0] * half, dir[1] * half, dir[2] * half]);
+                translate_object_in_place(
+                    &mut objects[ia],
+                    [-dir[0] * half, -dir[1] * half, -dir[2] * half],
+                );
+                translate_object_in_place(
+                    &mut objects[ib],
+                    [dir[0] * half, dir[1] * half, dir[2] * half],
+                );
             } else if b_garment {
                 let p = push * tuning.push_fraction;
                 translate_object_in_place(&mut objects[ib], [dir[0] * p, dir[1] * p, dir[2] * p]);
             } else if a_garment {
                 let p = push * tuning.push_fraction;
-                translate_object_in_place(&mut objects[ia], [-dir[0] * p, -dir[1] * p, -dir[2] * p]);
+                translate_object_in_place(
+                    &mut objects[ia],
+                    [-dir[0] * p, -dir[1] * p, -dir[2] * p],
+                );
             }
         }
-        if !any { break; }
+        if !any {
+            break;
+        }
     }
     contacts
 }
@@ -342,31 +650,60 @@ pub struct ActionResidual {
     pub worst_frame_path: Option<String>,
 }
 
-fn run_variant(build: &CharacterBuild, action: &CharacterAction, tuning: &ThreadFitTuning, apply_solver: bool, output_dir: Option<&Path>, tag: &str) -> Result<(SequenceCollisionReport, usize), String> {
+fn run_variant(
+    build: &CharacterBuild,
+    action: &CharacterAction,
+    tuning: &ThreadFitTuning,
+    apply_solver: bool,
+    output_dir: Option<&Path>,
+    tag: &str,
+) -> Result<(SequenceCollisionReport, usize), String> {
     let base = build.objects()?;
     let pairs = build.pairs()?;
     let n = action.frames.max(1);
     let mut frames = Vec::with_capacity(n as usize);
     let mut steps_total = 0usize;
     for fi in 0..n {
-        let t = if n <= 1 { 0.0 } else { fi as f32 / (n - 1) as f32 };
+        let t = if n <= 1 {
+            0.0
+        } else {
+            fi as f32 / (n - 1) as f32
+        };
         let mut objs = apply_frame_motions(&base, build.body_type, build, action, t);
-        if apply_solver { steps_total += solve_contacts(&mut objs, &pairs, tuning); }
-        frames.push(FrameScene { action: action.name.clone(), frame_index: fi, objects: objs });
+        if apply_solver {
+            steps_total += solve_contacts(&mut objs, &pairs, tuning);
+        }
+        frames.push(FrameScene {
+            action: action.name.clone(),
+            frame_index: fi,
+            objects: objs,
+        });
     }
-    let camera = studio_validation::canonical_views(192, 192).into_iter().next().unwrap();
+    let camera = studio_validation::canonical_views(192, 192)
+        .into_iter()
+        .next()
+        .unwrap();
     let out_dir = output_dir.map(|d| d.join(format!("{tag}_{}", action.name)));
     let report = evaluate_sequence(&frames, &pairs, out_dir.as_deref(), &camera);
     Ok((report, steps_total))
 }
 
 /// 模拟一个角色动作：同时给出未求解（raw）与 ThreadFit 求解后的碰撞 / 穿透残留报告。
-pub fn simulate_action(build: &CharacterBuild, action: &CharacterAction, tuning: &ThreadFitTuning, output_dir: Option<&Path>) -> Result<ActionResidual, String> {
+pub fn simulate_action(
+    build: &CharacterBuild,
+    action: &CharacterAction,
+    tuning: &ThreadFitTuning,
+    output_dir: Option<&Path>,
+) -> Result<ActionResidual, String> {
     let (raw, _) = run_variant(build, action, tuning, false, None, "raw")?;
     let (solved, steps) = run_variant(build, action, tuning, true, output_dir, "solved")?;
     Ok(ActionResidual {
-        action: action.name.clone(), held_out: action.held_out, frames: action.frames.max(1),
-        raw, solved: solved.clone(), solver_contact_steps: steps,
+        action: action.name.clone(),
+        held_out: action.held_out,
+        frames: action.frames.max(1),
+        raw,
+        solved: solved.clone(),
+        solver_contact_steps: steps,
         residual_intersecting_triangles: solved.intersecting_triangles_peak,
         residual_persistent_frames: solved.persistent_frames_max,
         residual_max_penetration_depth: solved.max_penetration_depth,
@@ -396,12 +733,26 @@ pub fn ten_finger_action(build: &CharacterBuild, frames: u32) -> FingerReport {
         let hand = if i < FINGERS.len() { -1.0f32 } else { 1.0 };
         // 每个手指独立卷曲量（按手指序号差异化），朝掌心方向 + 轻微向内。
         let curl = 0.03 + 0.004 * finger_idx as f32;
-        motions.push(BoneMotion { bone: bone.clone(), offset: [hand * -0.015 - hand * curl * 0.4, -curl, 0.02 + 0.003 * finger_idx as f32] });
+        motions.push(BoneMotion {
+            bone: bone.clone(),
+            offset: [
+                hand * -0.015 - hand * curl * 0.4,
+                -curl,
+                0.02 + 0.003 * finger_idx as f32,
+            ],
+        });
     }
-    let action = CharacterAction { name: "ten_finger_tap".into(), frames: frames.max(2), motions, held_out: true };
+    let action = CharacterAction {
+        name: "ten_finger_tap".into(),
+        frames: frames.max(2),
+        motions,
+        held_out: true,
+    };
     let mut initial: BTreeMap<String, [f32; 3]> = BTreeMap::new();
     for id in &build.finger_objects {
-        if let Some(o) = base.iter().find(|o| &o.id == id) { initial.insert(id.clone(), aabb_center(o)); }
+        if let Some(o) = base.iter().find(|o| &o.id == id) {
+            initial.insert(id.clone(), aabb_center(o));
+        }
     }
     let end = apply_frame_motions(&base, build.body_type, build, &action, 1.0);
     let mut moved_objects = Vec::new();
@@ -412,82 +763,188 @@ pub fn ten_finger_action(build: &CharacterBuild, frames: u32) -> FingerReport {
             let c = aabb_center(o);
             let p = initial[id];
             let d = ((c[0] - p[0]).powi(2) + (c[1] - p[1]).powi(2) + (c[2] - p[2]).powi(2)).sqrt();
-            if d > 1e-5 { moved_objects.push(id.clone()); }
+            if d > 1e-5 {
+                moved_objects.push(id.clone());
+            }
             max_disp = max_disp.max(d);
-            if !o.vertices.iter().all(|v| v.is_finite()) { all_finite = false; }
+            if !o.vertices.iter().all(|v| v.is_finite()) {
+                all_finite = false;
+            }
         }
     }
     // 手指之间两两检测有无意外接触（应为 0）。
     let mut contacts = 0usize;
     for i in 0..build.finger_objects.len() {
         for j in (i + 1)..build.finger_objects.len() {
-            let (Some(a), Some(b)) = (end.iter().find(|o| o.id == build.finger_objects[i]), end.iter().find(|o| o.id == build.finger_objects[j])) else { continue; };
-            if !studio_validation::detect_pair(&a.id, a, &b.id, b).is_empty() { contacts += 1; }
+            let (Some(a), Some(b)) = (
+                end.iter().find(|o| o.id == build.finger_objects[i]),
+                end.iter().find(|o| o.id == build.finger_objects[j]),
+            ) else {
+                continue;
+            };
+            if !studio_validation::detect_pair(&a.id, a, &b.id, b).is_empty() {
+                contacts += 1;
+            }
         }
     }
     FingerReport {
-        finger_bones: build.finger_bones.len(), finger_objects: build.finger_objects.len(),
-        action: action.name, frames: action.frames, moved_objects, max_finger_displacement: max_disp,
-        all_finite, contacts_with_other_objects: contacts,
+        finger_bones: build.finger_bones.len(),
+        finger_objects: build.finger_objects.len(),
+        action: action.name,
+        frames: action.frames,
+        moved_objects,
+        max_finger_displacement: max_disp,
+        all_finite,
+        contacts_with_other_objects: contacts,
     }
 }
 
 /// 标准动作库：调参动作（calibration）与未用于调参的保留动作（held-out）严格分开。
 pub fn standard_actions() -> (Vec<CharacterAction>, Vec<CharacterAction>) {
     let calib = vec![
-        CharacterAction { name: "walk".into(), frames: 6, held_out: false, motions: vec![
-            BoneMotion { bone: "bone:coat".into(), offset: [0.0, -0.03, -0.14] },
-            BoneMotion { bone: "bone:tail".into(), offset: [0.03, 0.0, 0.0] },
-        ]},
-        CharacterAction { name: "turn".into(), frames: 6, held_out: false, motions: vec![
-            BoneMotion { bone: "bone:chest".into(), offset: [0.04, 0.0, -0.12] },
-            BoneMotion { bone: "bone:wing_l".into(), offset: [0.14, 0.0, 0.04] },
-            BoneMotion { bone: "bone:wing_r".into(), offset: [-0.14, 0.0, 0.04] },
-        ]},
+        CharacterAction {
+            name: "walk".into(),
+            frames: 6,
+            held_out: false,
+            motions: vec![
+                BoneMotion {
+                    bone: "bone:coat".into(),
+                    offset: [0.0, -0.03, -0.14],
+                },
+                BoneMotion {
+                    bone: "bone:tail".into(),
+                    offset: [0.03, 0.0, 0.0],
+                },
+            ],
+        },
+        CharacterAction {
+            name: "turn".into(),
+            frames: 6,
+            held_out: false,
+            motions: vec![
+                BoneMotion {
+                    bone: "bone:chest".into(),
+                    offset: [0.04, 0.0, -0.12],
+                },
+                BoneMotion {
+                    bone: "bone:wing_l".into(),
+                    offset: [0.14, 0.0, 0.04],
+                },
+                BoneMotion {
+                    bone: "bone:wing_r".into(),
+                    offset: [-0.14, 0.0, 0.04],
+                },
+            ],
+        },
     ];
     let held = vec![
-        CharacterAction { name: "jump".into(), frames: 8, held_out: true, motions: vec![
-            BoneMotion { bone: "bone:coat".into(), offset: [0.0, -0.06, -0.17] },
-            BoneMotion { bone: "bone:chest".into(), offset: [0.0, 0.0, -0.12] },
-            BoneMotion { bone: "bone:tail".into(), offset: [0.0, 0.05, 0.15] },
-        ]},
-        CharacterAction { name: "spin".into(), frames: 8, held_out: true, motions: vec![
-            BoneMotion { bone: "bone:wing_l".into(), offset: [0.16, 0.0, 0.06] },
-            BoneMotion { bone: "bone:wing_r".into(), offset: [-0.16, 0.0, 0.06] },
-            BoneMotion { bone: "bone:coat".into(), offset: [0.0, 0.0, -0.10] },
-            BoneMotion { bone: "bone:hair".into(), offset: [0.0, -0.18, 0.0] },
-        ]},
-        CharacterAction { name: "sit".into(), frames: 8, held_out: true, motions: vec![
-            BoneMotion { bone: "bone:coat".into(), offset: [0.0, -0.25, -0.17] },
-            BoneMotion { bone: "bone:chest".into(), offset: [0.0, -0.10, -0.12] },
-            BoneMotion { bone: "bone:tail".into(), offset: [0.0, -0.15, 0.15] },
-        ]},
+        CharacterAction {
+            name: "jump".into(),
+            frames: 8,
+            held_out: true,
+            motions: vec![
+                BoneMotion {
+                    bone: "bone:coat".into(),
+                    offset: [0.0, -0.06, -0.17],
+                },
+                BoneMotion {
+                    bone: "bone:chest".into(),
+                    offset: [0.0, 0.0, -0.12],
+                },
+                BoneMotion {
+                    bone: "bone:tail".into(),
+                    offset: [0.0, 0.05, 0.15],
+                },
+            ],
+        },
+        CharacterAction {
+            name: "spin".into(),
+            frames: 8,
+            held_out: true,
+            motions: vec![
+                BoneMotion {
+                    bone: "bone:wing_l".into(),
+                    offset: [0.16, 0.0, 0.06],
+                },
+                BoneMotion {
+                    bone: "bone:wing_r".into(),
+                    offset: [-0.16, 0.0, 0.06],
+                },
+                BoneMotion {
+                    bone: "bone:coat".into(),
+                    offset: [0.0, 0.0, -0.10],
+                },
+                BoneMotion {
+                    bone: "bone:hair".into(),
+                    offset: [0.0, -0.18, 0.0],
+                },
+            ],
+        },
+        CharacterAction {
+            name: "sit".into(),
+            frames: 8,
+            held_out: true,
+            motions: vec![
+                BoneMotion {
+                    bone: "bone:coat".into(),
+                    offset: [0.0, -0.25, -0.17],
+                },
+                BoneMotion {
+                    bone: "bone:chest".into(),
+                    offset: [0.0, -0.10, -0.12],
+                },
+                BoneMotion {
+                    bone: "bone:tail".into(),
+                    offset: [0.0, -0.15, 0.15],
+                },
+            ],
+        },
     ];
     (calib, held)
 }
 
 fn residual_score(actions: &[ActionResidual]) -> (usize, usize, f32) {
-    let tris: usize = actions.iter().map(|a| a.residual_intersecting_triangles).sum();
+    let tris: usize = actions
+        .iter()
+        .map(|a| a.residual_intersecting_triangles)
+        .sum();
     let persist: usize = actions.iter().map(|a| a.residual_persistent_frames).sum();
-    let depth: f32 = actions.iter().map(|a| a.residual_max_penetration_depth).sum();
+    let depth: f32 = actions
+        .iter()
+        .map(|a| a.residual_max_penetration_depth)
+        .sum();
     (tris, persist, depth)
 }
 
 /// 只在 calibration 动作上选择 ThreadFit 参数（最小 margin 优先、残留最小）。
-pub fn tune_on_calibration(build: &CharacterBuild, calibration: &[CharacterAction]) -> Result<(ThreadFitTuning, Vec<ActionResidual>), String> {
+pub fn tune_on_calibration(
+    build: &CharacterBuild,
+    calibration: &[CharacterAction],
+) -> Result<(ThreadFitTuning, Vec<ActionResidual>), String> {
     let mut best: Option<(ThreadFitTuning, Vec<ActionResidual>, (usize, usize, f32))> = None;
     for margin in [0.0f32, 0.01, 0.02, 0.04, 0.08] {
-        let tuning = ThreadFitTuning { margin, iterations: 6, push_fraction: 0.9 };
+        let tuning = ThreadFitTuning {
+            margin,
+            iterations: 6,
+            push_fraction: 0.9,
+        };
         let mut results = Vec::new();
-        for a in calibration { results.push(simulate_action(build, a, &tuning, None)?); }
+        for a in calibration {
+            results.push(simulate_action(build, a, &tuning, None)?);
+        }
         let score = residual_score(&results);
         let better = match &best {
             None => true,
             Some((bt, _, bs)) => {
-                (score.0, score.1) < (bs.0, bs.1) || ((score.0, score.1) == (bs.0, bs.1) && (score.2 < bs.2 - 1e-6 || ((score.2 - bs.2).abs() <= 1e-6 && tuning.margin < bt.margin)))
+                (score.0, score.1) < (bs.0, bs.1)
+                    || ((score.0, score.1) == (bs.0, bs.1)
+                        && (score.2 < bs.2 - 1e-6
+                            || ((score.2 - bs.2).abs() <= 1e-6 && tuning.margin < bt.margin)))
             }
         };
-        if better { best = Some((tuning, results, score)); }
+        if better {
+            best = Some((tuning, results, score));
+        }
     }
     let (t, r, _) = best.ok_or_else(|| "没有可用的 calibration 参数".to_string())?;
     Ok((t, r))
@@ -527,23 +984,55 @@ pub fn run_character_stress(output_dir: &Path) -> Result<CharacterStressReport, 
     for body in [BodyType::Slim, BodyType::Standard, BodyType::Heavy] {
         let mut build = build_character(body)?;
         build.equip_all();
-        if finger_report.is_none() { finger_report = Some(ten_finger_action(&build, 6)); }
+        if finger_report.is_none() {
+            finger_report = Some(ten_finger_action(&build, 6));
+        }
         let (tuning, cal_res) = tune_on_calibration(&build, &calib)?;
         let mut eval = Vec::new();
         let dir = output_dir.join(body.as_str());
         for a in &held {
             eval.push(simulate_action(&build, a, &tuning, Some(&dir))?);
         }
-        let max_tris = eval.iter().map(|a| a.residual_intersecting_triangles).max().unwrap_or(0);
-        let max_persist = eval.iter().map(|a| a.residual_persistent_frames).max().unwrap_or(0);
-        let max_depth = eval.iter().map(|a| a.residual_max_penetration_depth).fold(0.0f32, f32::max);
-        let max_aff = eval.iter().map(|a| a.residual_affected_vertices).max().unwrap_or(0);
-        let worst = eval.iter().max_by(|a, b| a.residual_intersecting_triangles.cmp(&b.residual_intersecting_triangles).then(a.residual_max_penetration_depth.partial_cmp(&b.residual_max_penetration_depth).unwrap_or(std::cmp::Ordering::Equal)))
+        let max_tris = eval
+            .iter()
+            .map(|a| a.residual_intersecting_triangles)
+            .max()
+            .unwrap_or(0);
+        let max_persist = eval
+            .iter()
+            .map(|a| a.residual_persistent_frames)
+            .max()
+            .unwrap_or(0);
+        let max_depth = eval
+            .iter()
+            .map(|a| a.residual_max_penetration_depth)
+            .fold(0.0f32, f32::max);
+        let max_aff = eval
+            .iter()
+            .map(|a| a.residual_affected_vertices)
+            .max()
+            .unwrap_or(0);
+        let worst = eval
+            .iter()
+            .max_by(|a, b| {
+                a.residual_intersecting_triangles
+                    .cmp(&b.residual_intersecting_triangles)
+                    .then(
+                        a.residual_max_penetration_depth
+                            .partial_cmp(&b.residual_max_penetration_depth)
+                            .unwrap_or(std::cmp::Ordering::Equal),
+                    )
+            })
             .and_then(|a| a.worst_frame_path.clone());
         body_results.push(BodyTypeResidual {
-            body_type: body.as_str().into(), tuning, calibration: cal_res, evaluation: eval,
-            max_residual_intersecting_triangles: max_tris, max_residual_persistent_frames: max_persist,
-            max_residual_penetration_depth: max_depth, max_residual_affected_vertices: max_aff,
+            body_type: body.as_str().into(),
+            tuning,
+            calibration: cal_res,
+            evaluation: eval,
+            max_residual_intersecting_triangles: max_tris,
+            max_residual_persistent_frames: max_persist,
+            max_residual_penetration_depth: max_depth,
+            max_residual_affected_vertices: max_aff,
             worst_frame_path: worst,
         });
     }
@@ -560,7 +1049,11 @@ pub fn run_character_stress(output_dir: &Path) -> Result<CharacterStressReport, 
         report_path: None,
     };
     let path = output_dir.join("stress-report.json");
-    std::fs::write(&path, serde_json::to_vec_pretty(&report).map_err(|e| e.to_string())?).map_err(|e| e.to_string())?;
+    std::fs::write(
+        &path,
+        serde_json::to_vec_pretty(&report).map_err(|e| e.to_string())?,
+    )
+    .map_err(|e| e.to_string())?;
     let mut report = report;
     report.report_path = Some(path.to_string_lossy().to_string());
     Ok(report)
@@ -600,7 +1093,14 @@ mod tests {
     use studio_validation::mesh::translate_object;
 
     fn tmp(name: &str) -> std::path::PathBuf {
-        std::env::temp_dir().join(format!("studio-char-{name}-{}-{}", std::process::id(), std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap().as_nanos()))
+        std::env::temp_dir().join(format!(
+            "studio-char-{name}-{}-{}",
+            std::process::id(),
+            std::time::SystemTime::now()
+                .duration_since(std::time::UNIX_EPOCH)
+                .unwrap()
+                .as_nanos()
+        ))
     }
 
     #[test]
@@ -610,13 +1110,17 @@ mod tests {
         assert_eq!(b.finger_objects.len(), 10);
         assert_eq!(b.catalog.len(), 6);
         let kinds: BTreeSet<&str> = b.catalog.iter().map(|g| g.kind.as_str()).collect();
-        for k in ["hair", "wing", "tail", "inner", "outer"] { assert!(kinds.contains(k), "missing {k}"); }
+        for k in ["hair", "wing", "tail", "inner", "outer"] {
+            assert!(kinds.contains(k), "missing {k}");
+        }
         // 全装备时对象和属性全有限
         let mut b = b;
         b.equip_all();
         let objs = b.objects().unwrap();
         assert!(objs.len() >= 17);
-        assert!(objs.iter().all(|o| o.vertices.iter().all(|v| v.is_finite())));
+        assert!(objs
+            .iter()
+            .all(|o| o.vertices.iter().all(|v| v.is_finite())));
         let fr = ten_finger_action(&b, 6);
         assert_eq!(fr.moved_objects.len(), 10, "{fr:?}");
         assert!(fr.all_finite);
@@ -630,8 +1134,16 @@ mod tests {
         b.equip("obj:hair").unwrap();
         b.equip("obj:wing_l").unwrap();
         b.equip("obj:wing_r").unwrap();
-        let ids: BTreeSet<String> = b.objects().unwrap().into_iter().filter(|o| o.id.starts_with("obj:h") || o.id.starts_with("obj:w")).map(|o| o.id).collect();
-        assert!(ids.contains("obj:hair") && ids.contains("obj:wing_l") && ids.contains("obj:wing_r"));
+        let ids: BTreeSet<String> = b
+            .objects()
+            .unwrap()
+            .into_iter()
+            .filter(|o| o.id.starts_with("obj:h") || o.id.starts_with("obj:w"))
+            .map(|o| o.id)
+            .collect();
+        assert!(
+            ids.contains("obj:hair") && ids.contains("obj:wing_l") && ids.contains("obj:wing_r")
+        );
         assert!(b.unequip("obj:hair").unwrap());
         assert!(!b.equipped.contains("obj:hair"));
         assert!(b.equipped.contains("obj:wing_l") && b.equipped.contains("obj:wing_r"));
@@ -660,7 +1172,8 @@ mod tests {
         assert_eq!(h1.intersecting_triangles, h2.intersecting_triangles);
         assert!((h1.max_penetration_depth - h2.max_penetration_depth).abs() < 1e-6);
         // 多层：外衣与内衣互相遮挡也成对检测
-        let mut bb = b.clone(); bb.equip_all();
+        let mut bb = b.clone();
+        bb.equip_all();
         let pairs = bb.pairs().unwrap();
         assert!(pairs.contains(&(BODY_ID.into(), "obj:outer_coat".into())));
         assert!(pairs.contains(&("obj:inner_shirt".into(), "obj:outer_coat".into())));
@@ -673,38 +1186,89 @@ mod tests {
         b.equip_all();
         let (calib, held) = standard_actions();
         // 确认保留动作与调参动作名称不相交
-        for h in &held { assert!(!calib.iter().any(|c| c.name == h.name)); assert!(h.held_out); }
-        let tuning = ThreadFitTuning { margin: 0.02, iterations: 6, push_fraction: 0.9 };
+        for h in &held {
+            assert!(!calib.iter().any(|c| c.name == h.name));
+            assert!(h.held_out);
+        }
+        let tuning = ThreadFitTuning {
+            margin: 0.02,
+            iterations: 6,
+            push_fraction: 0.9,
+        };
         let dir = tmp("stress-std");
         let mut any_solved_zero = false;
         for a in calib.iter().chain(held.iter()) {
             let r = simulate_action(&b, a, &tuning, Some(&dir)).unwrap();
-            assert!(r.raw.intersecting_triangles_peak > 0, "动作 {} 应触发穿透用于验证求解器", a.name);
-            assert!(r.residual_intersecting_triangles <= r.raw.intersecting_triangles_peak, "求解后不应比原始更差: {}", a.name);
-            assert!(r.residual_max_penetration_depth <= r.raw.max_penetration_depth + 1e-6, "{}", a.name);
-            if r.residual_intersecting_triangles == 0 { any_solved_zero = true; }
-            assert!(r.worst_frame_path.as_ref().map(|p| Path::new(p).is_file()).unwrap_or(false));
+            assert!(
+                r.raw.intersecting_triangles_peak > 0,
+                "动作 {} 应触发穿透用于验证求解器",
+                a.name
+            );
+            assert!(
+                r.residual_intersecting_triangles <= r.raw.intersecting_triangles_peak,
+                "求解后不应比原始更差: {}",
+                a.name
+            );
+            assert!(
+                r.residual_max_penetration_depth <= r.raw.max_penetration_depth + 1e-6,
+                "{}",
+                a.name
+            );
+            if r.residual_intersecting_triangles == 0 {
+                any_solved_zero = true;
+            }
+            assert!(r
+                .worst_frame_path
+                .as_ref()
+                .map(|p| Path::new(p).is_file())
+                .unwrap_or(false));
         }
         assert!(any_solved_zero, "至少一个动作应被 ThreadFit 完全消除穿透");
 
         let out = tmp("stress-report");
         let rep = run_character_stress(&out).unwrap();
         assert_eq!(rep.body_type_results.len(), 3);
-        assert_eq!(rep.body_type_results.iter().map(|b| b.body_type.as_str()).collect::<Vec<_>>(), vec!["slim", "standard", "heavy"]);
+        assert_eq!(
+            rep.body_type_results
+                .iter()
+                .map(|b| b.body_type.as_str())
+                .collect::<Vec<_>>(),
+            vec!["slim", "standard", "heavy"]
+        );
         for b in &rep.body_type_results {
             assert_eq!(b.evaluation.len(), held.len());
             assert!(b.evaluation.iter().all(|a| a.held_out));
-            assert!(b.evaluation.iter().all(|a| a.worst_frame_path.as_ref().map(|p| Path::new(p).is_file()).unwrap_or(false)));
+            assert!(b.evaluation.iter().all(|a| a
+                .worst_frame_path
+                .as_ref()
+                .map(|p| Path::new(p).is_file())
+                .unwrap_or(false)));
             assert!(b.calibration.iter().all(|a| !a.held_out));
         }
         // 不同体型穿透残留可区分（非全部相同）
-        let heavies: Vec<(usize, f32)> = rep.body_type_results.iter().map(|b| (b.max_residual_intersecting_triangles, b.max_residual_penetration_depth)).collect();
-        assert!(heavies.windows(2).any(|w| w[0] != w[1]), "不同体型残留应有差异: {heavies:?}");
+        let heavies: Vec<(usize, f32)> = rep
+            .body_type_results
+            .iter()
+            .map(|b| {
+                (
+                    b.max_residual_intersecting_triangles,
+                    b.max_residual_penetration_depth,
+                )
+            })
+            .collect();
+        assert!(
+            heavies.windows(2).any(|w| w[0] != w[1]),
+            "不同体型残留应有差异: {heavies:?}"
+        );
         let path = rep.report_path.clone().unwrap();
         assert!(Path::new(&path).is_file());
-        let reloaded: CharacterStressReport = serde_json::from_slice(&std::fs::read(&path).unwrap()).unwrap();
+        let reloaded: CharacterStressReport =
+            serde_json::from_slice(&std::fs::read(&path).unwrap()).unwrap();
         assert_eq!(reloaded.body_type_results.len(), 3);
-        assert_eq!(reloaded.calibration_action_names, rep.calibration_action_names);
+        assert_eq!(
+            reloaded.calibration_action_names,
+            rep.calibration_action_names
+        );
         let _ = std::fs::remove_dir_all(&dir);
         let _ = std::fs::remove_dir_all(&out);
     }

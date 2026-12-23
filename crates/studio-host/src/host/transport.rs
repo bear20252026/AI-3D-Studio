@@ -25,7 +25,10 @@ pub enum Listener {
     #[cfg(unix)]
     Unix(UnixListener),
     #[cfg(windows)]
-    Pipe { name: String, options: ServerOptions },
+    Pipe {
+        name: String,
+        options: ServerOptions,
+    },
 }
 
 /// 一条已接受的控制连接（读 / 写半通道分离）。
@@ -79,12 +82,18 @@ impl Listener {
 
     #[cfg(not(unix))]
     fn bind_unix(_path: &PathBuf) -> io::Result<Self> {
-        Err(io::Error::new(io::ErrorKind::Unsupported, "当前平台不支持 Unix socket"))
+        Err(io::Error::new(
+            io::ErrorKind::Unsupported,
+            "当前平台不支持 Unix socket",
+        ))
     }
 
     #[cfg(not(windows))]
     fn bind_pipe(_name: &str) -> io::Result<Self> {
-        Err(io::Error::new(io::ErrorKind::Unsupported, "当前平台不支持命名管道"))
+        Err(io::Error::new(
+            io::ErrorKind::Unsupported,
+            "当前平台不支持命名管道",
+        ))
     }
 
     /// 接受下一条连接。

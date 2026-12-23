@@ -63,18 +63,12 @@ impl Session {
         task_id: String,
         tx: oneshot::Sender<Result<CaptureImage, ErrorBody>>,
     ) {
-        self.capture_waiters
-            .lock()
-            .insert(task_id, tx);
+        self.capture_waiters.lock().insert(task_id, tx);
     }
 
     /// 完成抓帧任务：取回等待通道并回传图片。
     pub fn resolve_capture_waiter(&self, task_id: &str, image: CaptureImage) {
-        if let Some(tx) = self
-            .capture_waiters
-            .lock()
-            .remove(task_id)
-        {
+        if let Some(tx) = self.capture_waiters.lock().remove(task_id) {
             let _ = tx.send(Ok(image));
         }
     }

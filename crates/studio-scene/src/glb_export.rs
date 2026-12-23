@@ -121,7 +121,11 @@ pub fn export_glb(doc: &SceneDocument, path: &Path) -> Result<u64, SceneError> {
             let idx_view = bin.push_indices(&mesh.indices)?;
             let idx_acc = accessors.len();
             let max = mesh.indices.iter().copied().max().unwrap_or(0);
-            let component_type = if max < 65536 { UNSIGNED_SHORT } else { UNSIGNED_INT };
+            let component_type = if max < 65536 {
+                UNSIGNED_SHORT
+            } else {
+                UNSIGNED_INT
+            };
             accessors.push(json!({
                 "bufferView": idx_view, "componentType": component_type,
                 "count": mesh.indices.len(), "type": "SCALAR",
@@ -172,7 +176,8 @@ pub fn export_glb(doc: &SceneDocument, path: &Path) -> Result<u64, SceneError> {
         },
     });
 
-    let json_bytes = serde_json::to_vec(&gltf_json).map_err(|e| SceneError::new("glb_encode", e.to_string()))?;
+    let json_bytes =
+        serde_json::to_vec(&gltf_json).map_err(|e| SceneError::new("glb_encode", e.to_string()))?;
     let json_padded = pad_chunk(json_bytes, 0x20);
     let bin_padded = pad_chunk(bin.data, 0);
 

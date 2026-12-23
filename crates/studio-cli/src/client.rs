@@ -24,9 +24,7 @@ use studio_protocol::ids::{RequestId, SessionId};
 use studio_protocol::version::PROTOCOL_VERSION;
 
 use crate::endpoint::Endpoint;
-use crate::exit::{
-    self, error_envelope, exit_for_protocol, success_envelope, local_code,
-};
+use crate::exit::{self, error_envelope, exit_for_protocol, local_code, success_envelope};
 use crate::request_id;
 use crate::transport::{Connection, ReadError};
 
@@ -84,11 +82,7 @@ impl Client {
 
     // —— 只读请求：传输层有限次重试，同一请求 ID ——
 
-    async fn call_read(
-        &self,
-        envelope: RequestEnvelope,
-        req: &PreparedRequest,
-    ) -> CliOutcome {
+    async fn call_read(&self, envelope: RequestEnvelope, req: &PreparedRequest) -> CliOutcome {
         let mut attempt = 0;
         loop {
             match self.roundtrip(envelope.clone()).await {
@@ -98,9 +92,7 @@ impl Client {
                         return self.transport_failure(&req.request_id, err);
                     }
                     attempt += 1;
-                    crate::exit::stderr_hint(&format!(
-                        "请求失败（第 {attempt} 次重试）：{err}"
-                    ));
+                    crate::exit::stderr_hint(&format!("请求失败（第 {attempt} 次重试）：{err}"));
                     tokio::time::sleep(RETRY_BACKOFF).await;
                 }
             }
@@ -109,11 +101,7 @@ impl Client {
 
     // —— 写请求：不重发；丢失响应后按原 request_id 查 result ——
 
-    async fn call_write(
-        &self,
-        envelope: RequestEnvelope,
-        req: &PreparedRequest,
-    ) -> CliOutcome {
+    async fn call_write(&self, envelope: RequestEnvelope, req: &PreparedRequest) -> CliOutcome {
         match self.roundtrip(envelope).await {
             Ok(resp) => self.from_response(req, resp),
             // 连接阶段失败：请求字节尚未发出，按后台不可达处理，不进入丢失恢复。
@@ -142,20 +130,15 @@ impl Client {
     async fn recover_lost_write(&self, req: &PreparedRequest) -> CliOutcome {
         let query_id = request_id::generate();
         let query_params = json!({ "request_id": req.request_id.as_str() });
-        let query_envelope = RequestEnvelope::new(
-            query_id.clone(),
-            None,
-            Method::Result,
-            query_params,
-        );
+        let query_envelope =
+            RequestEnvelope::new(query_id.clone(), None, Method::Result, query_params);
 
         match self.roundtrip(query_envelope).await {
             Ok(resp) => {
                 if !resp.ok {
-                    let body = resp.error.unwrap_or(ErrorBody::new(
-                        ErrorCode::Internal,
-                        "结果查询返回错误",
-                    ));
+                    let body = resp
+                        .error
+                        .unwrap_or(ErrorBody::new(ErrorCode::Internal, "结果查询返回错误"));
                     // 任务记录不存在：仍属“结果未知”，退出码 13。
                     if body.code == ErrorCode::TaskNotFound {
                         return Self::unknown_outcome(
@@ -168,7 +151,9 @@ impl Client {
                         body.code.as_str(),
                         &body.message,
                         body.retryable,
-                        body.details.as_ref().map(|d| serde_json::to_value(d).unwrap_or(Value::Null)),
+                        body.details
+                            .as_ref()
+                            .map(|d| serde_json::to_value(d).unwrap_or(Value::Null)),
                     );
                     CliOutcome {
                         exit_code: exit_for_protocol(&body.code),
@@ -181,9 +166,7 @@ impl Client {
                     CliOutcome {
                         exit_code: exit::EXIT_OK,
                         envelope,
-                        hint: Some(
-                            "原响应丢失，已按原 request_id 查询到留存结果".into(),
-                        ),
+                        hint: Some("原响应丢失，已按原 request_id 查询到留存结果".into()),
                     }
                 }
             }
@@ -214,63 +197,58 @@ impl Client {
     }
 
     /// 传输层失败（连不上 / 超时 / 中断）分类为本地错误信封。
-    fn transport_failure(
-        &self,
-        request_id: &RequestId,
-        err: RoundtripErrorShim,
-    ) -> CliOutcome {
-        let (code, message, retryable, exit_code, details): (&str, String, bool, i32, Option<Value>) =
-            match &err {
-                RoundtripErrorShim::Connect(io) => (
-                    local_code::DAEMON_UNAVAILABLE,
-                    format!("无法连接后台服务（{}）：{}", self.endpoint.describe(), io),
-                    true,
-                    exit::EXIT_DAEMON_UNAVAILABLE,
-                    Some(json!({ "endpoint": self.endpoint.describe() })),
-                ),
-                RoundtripErrorShim::Read(ReadError::Timeout) => (
-                    local_code::TIMEOUT,
-                    "等待响应超时".to_string(),
-                    true,
-                    exit::EXIT_TIMEOUT,
-                    None,
-                ),
-                RoundtripErrorShim::Read(ReadError::Closed) => (
-                    local_code::DAEMON_UNAVAILABLE,
-                    "后台服务在响应前关闭了连接".to_string(),
-                    true,
-                    exit::EXIT_DAEMON_UNAVAILABLE,
-                    None,
-                ),
-                RoundtripErrorShim::Read(ReadError::Io(io)) => (
-                    local_code::DAEMON_UNAVAILABLE,
-                    format!("连接 IO 错误: {io}"),
-                    true,
-                    exit::EXIT_DAEMON_UNAVAILABLE,
-                    None,
-                ),
-                RoundtripErrorShim::Read(ReadError::Malformed(m)) => (
-                    local_code::MALFORMED_RESPONSE,
-                    format!("响应格式错误: {m}"),
-                    false,
-                    exit::EXIT_SERVICE_ERROR,
-                    None,
-                ),
-                RoundtripErrorShim::Write(io) => (
-                    local_code::DAEMON_UNAVAILABLE,
-                    format!("写入连接失败: {io}"),
-                    true,
-                    exit::EXIT_DAEMON_UNAVAILABLE,
-                    None,
-                ),
-            };
-        let envelope = error_envelope(
-            Some(request_id),
-            code,
-            &message,
-            retryable,
-            details,
-        );
+    fn transport_failure(&self, request_id: &RequestId, err: RoundtripErrorShim) -> CliOutcome {
+        let (code, message, retryable, exit_code, details): (
+            &str,
+            String,
+            bool,
+            i32,
+            Option<Value>,
+        ) = match &err {
+            RoundtripErrorShim::Connect(io) => (
+                local_code::DAEMON_UNAVAILABLE,
+                format!("无法连接后台服务（{}）：{}", self.endpoint.describe(), io),
+                true,
+                exit::EXIT_DAEMON_UNAVAILABLE,
+                Some(json!({ "endpoint": self.endpoint.describe() })),
+            ),
+            RoundtripErrorShim::Read(ReadError::Timeout) => (
+                local_code::TIMEOUT,
+                "等待响应超时".to_string(),
+                true,
+                exit::EXIT_TIMEOUT,
+                None,
+            ),
+            RoundtripErrorShim::Read(ReadError::Closed) => (
+                local_code::DAEMON_UNAVAILABLE,
+                "后台服务在响应前关闭了连接".to_string(),
+                true,
+                exit::EXIT_DAEMON_UNAVAILABLE,
+                None,
+            ),
+            RoundtripErrorShim::Read(ReadError::Io(io)) => (
+                local_code::DAEMON_UNAVAILABLE,
+                format!("连接 IO 错误: {io}"),
+                true,
+                exit::EXIT_DAEMON_UNAVAILABLE,
+                None,
+            ),
+            RoundtripErrorShim::Read(ReadError::Malformed(m)) => (
+                local_code::MALFORMED_RESPONSE,
+                format!("响应格式错误: {m}"),
+                false,
+                exit::EXIT_SERVICE_ERROR,
+                None,
+            ),
+            RoundtripErrorShim::Write(io) => (
+                local_code::DAEMON_UNAVAILABLE,
+                format!("写入连接失败: {io}"),
+                true,
+                exit::EXIT_DAEMON_UNAVAILABLE,
+                None,
+            ),
+        };
+        let envelope = error_envelope(Some(request_id), code, &message, retryable, details);
         CliOutcome {
             exit_code,
             envelope,
@@ -301,13 +279,12 @@ impl Client {
             }
         };
 
-        let line = serde_json::to_string(&envelope)
-            .map_err(|e| {
-                RoundtripErrorShim::Write(std::io::Error::new(
-                    std::io::ErrorKind::Other,
-                    format!("信封序列化失败: {e}"),
-                ))
-            })?;
+        let line = serde_json::to_string(&envelope).map_err(|e| {
+            RoundtripErrorShim::Write(std::io::Error::new(
+                std::io::ErrorKind::Other,
+                format!("信封序列化失败: {e}"),
+            ))
+        })?;
         conn.write_line(&line)
             .await
             .map_err(RoundtripErrorShim::Write)?;
@@ -353,17 +330,18 @@ impl Client {
             };
         }
 
-        let body = resp.error.unwrap_or(ErrorBody::new(
-            ErrorCode::Internal,
-            "响应缺少错误体",
-        ));
+        let body = resp
+            .error
+            .unwrap_or(ErrorBody::new(ErrorCode::Internal, "响应缺少错误体"));
         let code_str = body.code.as_str().to_string();
         let envelope = error_envelope(
             Some(&req.request_id),
             &code_str,
             &body.message,
             body.retryable,
-            body.details.as_ref().map(|d| serde_json::to_value(d).unwrap_or(Value::Null)),
+            body.details
+                .as_ref()
+                .map(|d| serde_json::to_value(d).unwrap_or(Value::Null)),
         );
         CliOutcome {
             exit_code: exit_for_protocol(&body.code),
@@ -414,11 +392,16 @@ mod tests {
                 body.code.as_str(),
                 &body.message,
                 body.retryable,
-                body.details.as_ref().map(|d| serde_json::to_value(d).unwrap_or(Value::Null)),
+                body.details
+                    .as_ref()
+                    .map(|d| serde_json::to_value(d).unwrap_or(Value::Null)),
             );
             let rendered = envelope["error"]["code"].as_str().unwrap_or_default();
             assert_eq!(rendered, code.as_str());
-            assert!(!rendered.contains('"'), "错误码不得被 JSON 双引号包裹: {rendered}");
+            assert!(
+                !rendered.contains('"'),
+                "错误码不得被 JSON 双引号包裹: {rendered}"
+            );
         }
     }
 }

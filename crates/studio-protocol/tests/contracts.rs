@@ -12,8 +12,7 @@ use std::path::{Path, PathBuf};
 use studio_protocol::*;
 
 fn samples_dir() -> PathBuf {
-    PathBuf::from(env!("CARGO_MANIFEST_DIR"))
-        .join("../../tests/contracts/samples")
+    PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../tests/contracts/samples")
 }
 
 fn read_json(rel: &str) -> Value {
@@ -54,8 +53,7 @@ fn request_samples_parse_and_validate() {
     for path in list_json("requests") {
         let value: Value = serde_json::from_str(&fs::read_to_string(&path).unwrap()).unwrap();
         let req: RequestEnvelope = roundtrip(&value);
-        validate_request(&req)
-            .unwrap_or_else(|e| panic!("样例 {:?} 校验失败: {e:?}", path));
+        validate_request(&req).unwrap_or_else(|e| panic!("样例 {:?} 校验失败: {e:?}", path));
     }
 }
 
@@ -103,14 +101,23 @@ fn success_response_samples_parse_typed() {
 #[test]
 fn error_response_samples_parse_typed() {
     let expected = [
-        ("protocol_version_mismatch.response.json", ErrorCode::ProtocolVersionMismatch),
+        (
+            "protocol_version_mismatch.response.json",
+            ErrorCode::ProtocolVersionMismatch,
+        ),
         ("invalid_argument.response.json", ErrorCode::InvalidArgument),
         ("request_conflict.response.json", ErrorCode::RequestConflict),
         ("consent_required.response.json", ErrorCode::ConsentRequired),
         ("missing_assets.response.json", ErrorCode::MissingAssets),
-        ("session_not_found.response.json", ErrorCode::SessionNotFound),
+        (
+            "session_not_found.response.json",
+            ErrorCode::SessionNotFound,
+        ),
         ("busy.response.json", ErrorCode::Busy),
-        ("webgl_context_lost.response.json", ErrorCode::WebglContextLost),
+        (
+            "webgl_context_lost.response.json",
+            ErrorCode::WebglContextLost,
+        ),
     ];
     for (name, code) in expected {
         let value = read_json(&format!("responses/errors/{name}"));
@@ -188,11 +195,19 @@ fn unknown_version_rejected() {
 
 #[test]
 fn invalid_argument_rejected() {
-    let req = sample_request(Method::Open, serde_json::json!({ "project_path": "" }), Some("demo"));
+    let req = sample_request(
+        Method::Open,
+        serde_json::json!({ "project_path": "" }),
+        Some("demo"),
+    );
     let err = validate_request(&req).expect_err("缺参数应拒绝");
     assert_eq!(err.code, ErrorCode::InvalidArgument);
 
-    let req = sample_request(Method::Motion, serde_json::json!({ "sequence": [] }), Some("demo"));
+    let req = sample_request(
+        Method::Motion,
+        serde_json::json!({ "sequence": [] }),
+        Some("demo"),
+    );
     assert!(validate_request(&req).is_err());
 }
 
@@ -249,7 +264,10 @@ fn error_code_strings_are_stable_and_complete() {
     ];
     for code in expected {
         let parsed: ErrorCode = serde_json::from_str(&format!("\"{code}\"")).unwrap();
-        assert_eq!(serde_json::to_string(&parsed).unwrap(), format!("\"{code}\""));
+        assert_eq!(
+            serde_json::to_string(&parsed).unwrap(),
+            format!("\"{code}\"")
+        );
     }
     // 枚举数量与表中一致，新增取值时必须同步 PROTOCOL.md。
     assert_eq!(expected.len(), 16);
@@ -270,7 +288,10 @@ fn load_phase_strings_are_stable() {
     ];
     for phase in expected {
         let parsed: LoadPhase = serde_json::from_str(&format!("\"{phase}\"")).unwrap();
-        assert_eq!(serde_json::to_string(&parsed).unwrap(), format!("\"{phase}\""));
+        assert_eq!(
+            serde_json::to_string(&parsed).unwrap(),
+            format!("\"{phase}\"")
+        );
     }
 }
 
@@ -372,9 +393,7 @@ fn capture_response_carries_project_version() {
 #[test]
 fn invalid_version_and_target_ids_rejected() {
     assert!(serde_json::from_value::<ProjectVersion>(serde_json::json!("pv1:short")).is_err());
-    assert!(
-        serde_json::from_value::<ProjectVersion>(serde_json::json!("sha256:9f86")).is_err()
-    );
+    assert!(serde_json::from_value::<ProjectVersion>(serde_json::json!("sha256:9f86")).is_err());
     assert!(serde_json::from_value::<TargetObjectId>(serde_json::json!("obj:Bad NS:x")).is_err());
     assert!(serde_json::from_value::<TargetObjectId>(serde_json::json!("bone:hair-01")).is_err());
 }

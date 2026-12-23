@@ -36,9 +36,9 @@ pub fn file_key(meta: &std::fs::Metadata) -> (u64, u128) {
 
 impl DigestCache {
     pub fn get_fresh(&self, path: &str, len: u64, modified_ns: u128) -> Option<ProjectDigest> {
-        self.entries.get(path).and_then(|c| {
-            (c.len == len && c.modified_ns == modified_ns).then(|| c.digest.clone())
-        })
+        self.entries
+            .get(path)
+            .and_then(|c| (c.len == len && c.modified_ns == modified_ns).then(|| c.digest.clone()))
     }
 
     /// 返回是否存在旧条目（用于判断是否为失效而非常次未命中）。
@@ -47,10 +47,19 @@ impl DigestCache {
     }
 
     pub fn insert(&mut self, path: &str, len: u64, modified_ns: u128, digest: ProjectDigest) {
-        self.entries.insert(path.to_string(), CachedDigest { len, modified_ns, digest });
+        self.entries.insert(
+            path.to_string(),
+            CachedDigest {
+                len,
+                modified_ns,
+                digest,
+            },
+        );
     }
 
-    pub fn len(&self) -> usize { self.entries.len() }
+    pub fn len(&self) -> usize {
+        self.entries.len()
+    }
 }
 
 /// 读取文件元数据键；文件不存在时返回 InvalidArgument 风格消息。

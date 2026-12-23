@@ -69,16 +69,32 @@ mod tests {
 
     #[test]
     fn same_id_same_content_is_replay() {
-        let a = make("req-01J7FP0001", Method::Open, json!({ "project_path": "a.humanoit" }));
-        let b = make("req-01J7FP0001", Method::Open, json!({ "project_path": "a.humanoit" }));
+        let a = make(
+            "req-01J7FP0001",
+            Method::Open,
+            json!({ "project_path": "a.humanoit" }),
+        );
+        let b = make(
+            "req-01J7FP0001",
+            Method::Open,
+            json!({ "project_path": "a.humanoit" }),
+        );
         assert_eq!(classify(&a, &b), ReplayDecision::Replay);
         assert_eq!(fingerprint(&a), fingerprint(&b));
     }
 
     #[test]
     fn same_id_different_params_is_conflict() {
-        let a = make("req-01J7FP0002", Method::Open, json!({ "project_path": "a.humanoit" }));
-        let b = make("req-01J7FP0002", Method::Open, json!({ "project_path": "b.humanoit" }));
+        let a = make(
+            "req-01J7FP0002",
+            Method::Open,
+            json!({ "project_path": "a.humanoit" }),
+        );
+        let b = make(
+            "req-01J7FP0002",
+            Method::Open,
+            json!({ "project_path": "b.humanoit" }),
+        );
         assert_eq!(classify(&a, &b), ReplayDecision::Conflict);
     }
 

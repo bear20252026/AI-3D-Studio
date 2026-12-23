@@ -163,8 +163,8 @@ impl ConsentStore {
         if text.trim().is_empty() {
             return Ok(Self::default());
         }
-        let store: ConsentStore = serde_json::from_str(&text)
-            .map_err(|e| AssetError::StateParse(e.to_string()))?;
+        let store: ConsentStore =
+            serde_json::from_str(&text).map_err(|e| AssetError::StateParse(e.to_string()))?;
         Ok(store)
     }
 

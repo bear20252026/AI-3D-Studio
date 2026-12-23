@@ -13,6 +13,6 @@ pub mod fonts;
 pub mod process;
 pub mod sandbox;
 
-pub use process::{current_process_metrics, ProcessMetrics};
 pub use fonts::find_cjk_font;
+pub use process::{current_process_metrics, ProcessMetrics};
 pub use sandbox::{default_backend, SandboxBackend, SandboxKind};

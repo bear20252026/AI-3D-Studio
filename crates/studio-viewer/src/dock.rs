@@ -23,7 +23,11 @@ impl InspectorTab {
     }
 
     pub fn all() -> &'static [InspectorTab] {
-        &[InspectorTab::Material, InspectorTab::Physics, InspectorTab::Ai]
+        &[
+            InspectorTab::Material,
+            InspectorTab::Physics,
+            InspectorTab::Ai,
+        ]
     }
 }
 

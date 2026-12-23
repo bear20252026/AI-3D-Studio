@@ -25,14 +25,14 @@
 pub mod bootstrap;
 pub mod checkpoint;
 pub mod config;
-pub mod events;
-pub mod incremental;
-pub mod metrics;
 pub mod diagnostics;
 pub mod discovery;
+pub mod events;
+pub mod incremental;
 pub mod ledger;
 pub mod lifecycle;
 pub mod lock;
+pub mod metrics;
 pub mod rpc;
 pub mod session;
 pub mod state;

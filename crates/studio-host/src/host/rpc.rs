@@ -13,18 +13,17 @@ use serde_json::json;
 use tokio::sync::{mpsc, oneshot};
 
 use studio_protocol::{
-    validate_request, CaptureParams, CaptureResult, ErrorBody, ErrorCode,
-    ErrorDetails, HelloParams, LoadPhase, Method, MetricsParams,
-    MotionParams, MotionResult, OpenParams, PROTOCOL_VERSION, RequestEnvelope,
-    RequestId, ResponseEnvelope, ResultParams, ServerInfo, SessionId, SessionSnapshot,
-    StatusParams, StatusResult, StopParams, StopResult, SubscribeParams, SubscribeResult,
-    SubscriptionEventEnvelope, TaskRecord, TaskStatus, Topic, WorkerCapture, WorkerCommand,
-    WorkerIdentity, WorkerMotion, MAX_LINE_BYTES,
+    validate_request, CaptureParams, CaptureResult, ErrorBody, ErrorCode, ErrorDetails,
+    HelloParams, LoadPhase, Method, MetricsParams, MotionParams, MotionResult, OpenParams,
+    RequestEnvelope, RequestId, ResponseEnvelope, ResultParams, ServerInfo, SessionId,
+    SessionSnapshot, StatusParams, StatusResult, StopParams, StopResult, SubscribeParams,
+    SubscribeResult, SubscriptionEventEnvelope, TaskRecord, TaskStatus, Topic, WorkerCapture,
+    WorkerCommand, WorkerIdentity, WorkerMotion, MAX_LINE_BYTES, PROTOCOL_VERSION,
 };
 
 use super::ledger::Admission;
-use super::subscriptions::Subscription;
 use super::state::ServiceInner;
+use super::subscriptions::Subscription;
 use super::Service;
 
 /// 抓帧等待超时（worker 未在该时间内回 `capture_done` 即判失败）。
@@ -39,9 +38,10 @@ impl ServiceInner {
 
         let admission = self.ledger.lock().admit(req.clone());
         match admission {
-            Admission::Replay(entry) => entry.response.clone().unwrap_or_else(|| {
-                Self::replay_from_record(&entry.record)
-            }),
+            Admission::Replay(entry) => entry
+                .response
+                .clone()
+                .unwrap_or_else(|| Self::replay_from_record(&entry.record)),
             Admission::Conflict => {
                 let err = ErrorBody::new(
                     ErrorCode::RequestConflict,
@@ -97,13 +97,12 @@ impl ServiceInner {
         } else if let Some(error) = &record.error {
             ResponseEnvelope::failure(fallback_request_id(), error.clone())
         } else {
-            ResponseEnvelope::success(fallback_request_id(), record)
-                .unwrap_or_else(|_| {
-                    ResponseEnvelope::failure(
-                        fallback_request_id(),
-                        ErrorBody::new(ErrorCode::Internal, "回放失败"),
-                    )
-                })
+            ResponseEnvelope::success(fallback_request_id(), record).unwrap_or_else(|_| {
+                ResponseEnvelope::failure(
+                    fallback_request_id(),
+                    ErrorBody::new(ErrorCode::Internal, "回放失败"),
+                )
+            })
         }
     }
 
@@ -325,10 +324,9 @@ impl ServiceInner {
             _ => {
                 self.perf.capture_failed();
                 session.take_pending(seq);
-                self.ledger.lock().complete_failure(
-                    &task_id,
-                    ErrorBody::new(ErrorCode::Timeout, "抓帧等待超时"),
-                );
+                self.ledger
+                    .lock()
+                    .complete_failure(&task_id, ErrorBody::new(ErrorCode::Timeout, "抓帧等待超时"));
                 return Err(ErrorBody::new(ErrorCode::Timeout, "抓帧等待工作进程超时"));
             }
         };
@@ -364,7 +362,10 @@ impl ServiceInner {
             session_id: session_id.to_string(),
             generation: state.generation,
             stopped: true,
-            stopped_at: state.stopped_at.clone().unwrap_or_else(super::time::now_rfc3339),
+            stopped_at: state
+                .stopped_at
+                .clone()
+                .unwrap_or_else(super::time::now_rfc3339),
         })
     }
 
@@ -381,11 +382,12 @@ impl ServiceInner {
             ));
         };
         record.ok_or_else(|| {
-            ErrorBody::new(ErrorCode::TaskNotFound, "任务号不存在或已被清理")
-                .with_details(ErrorDetails {
+            ErrorBody::new(ErrorCode::TaskNotFound, "任务号不存在或已被清理").with_details(
+                ErrorDetails {
                     task_id: params.task_id.clone(),
                     ..Default::default()
-                })
+                },
+            )
         })
     }
 
@@ -393,7 +395,14 @@ impl ServiceInner {
     pub async fn dispatch_subscribe(
         self: &Service,
         req: RequestEnvelope,
-    ) -> Result<(ResponseEnvelope, Arc<Subscription>, mpsc::Receiver<SubscriptionEventEnvelope>), ErrorBody> {
+    ) -> Result<
+        (
+            ResponseEnvelope,
+            Arc<Subscription>,
+            mpsc::Receiver<SubscriptionEventEnvelope>,
+        ),
+        ErrorBody,
+    > {
         if let Err(err) = validate_request(&req) {
             return Err(err);
         }
@@ -426,14 +435,13 @@ impl ServiceInner {
             .map(|t| parse_topic(t))
             .collect::<Result<Vec<_>, _>>()?;
 
-        let sub_id = format!(
-            "sub-{}",
-            self.sub_seq.fetch_add(1, Ordering::Relaxed) + 1
-        );
+        let sub_id = format!("sub-{}", self.sub_seq.fetch_add(1, Ordering::Relaxed) + 1);
         let (sub, rx) = self.subs.register(sub_id.clone(), topics.clone());
-        let latest = params.include_latest.unwrap_or(false).then(|| {
-            session.state.lock().snapshot.clone()
-        }).flatten();
+        let latest = params
+            .include_latest
+            .unwrap_or(false)
+            .then(|| session.state.lock().snapshot.clone())
+            .flatten();
 
         let topics_str = topics
             .iter()
@@ -475,11 +483,14 @@ fn parse_topic(value: &str) -> Result<Topic, ErrorBody> {
 }
 
 pub(crate) fn session_not_found(id: &SessionId) -> ErrorBody {
-    ErrorBody::new(ErrorCode::SessionNotFound, format!("会话 {id} 不存在或已停止"))
-        .with_details(ErrorDetails {
-            session_id: Some(id.to_string()),
-            ..Default::default()
-        })
+    ErrorBody::new(
+        ErrorCode::SessionNotFound,
+        format!("会话 {id} 不存在或已停止"),
+    )
+    .with_details(ErrorDetails {
+        session_id: Some(id.to_string()),
+        ..Default::default()
+    })
 }
 
 pub(crate) fn worker_failed(message: &str) -> ErrorBody {

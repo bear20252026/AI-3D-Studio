@@ -135,9 +135,7 @@ impl Connection {
     pub async fn connect(ep: &Endpoint, timeout: Duration) -> std::io::Result<Self> {
         let stream = tokio::time::timeout(timeout, RawStream::connect(ep))
             .await
-            .map_err(|_| {
-                std::io::Error::new(std::io::ErrorKind::TimedOut, "连接后台服务超时")
-            })??;
+            .map_err(|_| std::io::Error::new(std::io::ErrorKind::TimedOut, "连接后台服务超时"))??;
         Ok(Self {
             inner: BufReader::new(stream),
         })

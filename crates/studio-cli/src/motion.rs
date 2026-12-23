@@ -108,10 +108,10 @@ pub fn parse_step_token(token: &str) -> Result<MotionStep, String> {
 
 /// 从 JSON 文件读取 `MotionStep[]`。
 pub fn load_steps_file(path: &Path) -> Result<Vec<MotionStep>, String> {
-    let text = std::fs::read_to_string(path)
-        .map_err(|e| format!("读取动作文件 {path:?} 失败：{e}"))?;
-    let steps: Vec<MotionStep> = serde_json::from_str(&text)
-        .map_err(|e| format!("动作文件不是 MotionStep[] JSON：{e}"))?;
+    let text =
+        std::fs::read_to_string(path).map_err(|e| format!("读取动作文件 {path:?} 失败：{e}"))?;
+    let steps: Vec<MotionStep> =
+        serde_json::from_str(&text).map_err(|e| format!("动作文件不是 MotionStep[] JSON：{e}"))?;
     if steps.is_empty() {
         return Err("动作序列不能为空".to_string());
     }
@@ -120,7 +120,10 @@ pub fn load_steps_file(path: &Path) -> Result<Vec<MotionStep>, String> {
             return Err(format!("未知动作 {:?}", step.action));
         }
         if step.duration_ms == 0 {
-            return Err(format!("动作 {:?} 的 duration_ms 必须为正整数", step.action));
+            return Err(format!(
+                "动作 {:?} 的 duration_ms 必须为正整数",
+                step.action
+            ));
         }
     }
     Ok(steps)

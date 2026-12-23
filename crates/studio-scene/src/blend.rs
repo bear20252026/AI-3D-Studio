@@ -89,9 +89,16 @@ pub fn convert_blend_to_glb(
     out_dir: &Path,
     progress: &mut dyn FnMut(LoadProgress),
 ) -> Result<PathBuf, SceneError> {
-    progress(LoadProgress::new(LoadPhase::ReadSource, 10, "检查 .blend 与 Blender 环境"));
+    progress(LoadProgress::new(
+        LoadPhase::ReadSource,
+        10,
+        "检查 .blend 与 Blender 环境",
+    ));
     if !blend_path.is_file() {
-        return Err(SceneError::new("io", format!("找不到 .blend 文件: {}", blend_path.display())));
+        return Err(SceneError::new(
+            "io",
+            format!("找不到 .blend 文件: {}", blend_path.display()),
+        ));
     }
     let blender = find_blender().ok_or_else(|| {
         SceneError::new(
@@ -100,17 +107,27 @@ pub fn convert_blend_to_glb(
         )
     })?;
 
-    std::fs::create_dir_all(out_dir).map_err(|e| SceneError::new("io", format!("创建输出目录失败: {e}")))?;
-    let stem = blend_path.file_stem().unwrap_or_default().to_string_lossy().to_string();
+    std::fs::create_dir_all(out_dir)
+        .map_err(|e| SceneError::new("io", format!("创建输出目录失败: {e}")))?;
+    let stem = blend_path
+        .file_stem()
+        .unwrap_or_default()
+        .to_string_lossy()
+        .to_string();
     let out_glb = out_dir.join(format!("{stem}.glb"));
 
     // 驱动脚本写入临时目录（不写回仓库、不写回原 .blend 旁）。
     let tmp_dir = std::env::temp_dir().join("studio-scene-blend");
     std::fs::create_dir_all(&tmp_dir).map_err(|e| SceneError::new("io", e.to_string()))?;
     let script_path = tmp_dir.join(format!("export-{}.py", std::process::id()));
-    std::fs::write(&script_path, EXPORT_SCRIPT).map_err(|e| SceneError::new("io", e.to_string()))?;
+    std::fs::write(&script_path, EXPORT_SCRIPT)
+        .map_err(|e| SceneError::new("io", e.to_string()))?;
 
-    progress(LoadProgress::new(LoadPhase::Finalize, 60, "无头调用 Blender 导出 GLB"));
+    progress(LoadProgress::new(
+        LoadPhase::Finalize,
+        60,
+        "无头调用 Blender 导出 GLB",
+    ));
     let output = Command::new(&blender)
         .arg("--background")
         .arg(blend_path)
@@ -128,7 +145,10 @@ pub fn convert_blend_to_glb(
     if !output.status.success() {
         return Err(SceneError::new(
             "blender_export",
-            format!("Blender 退出码 {:?}；stdout: {stdout}；stderr: {stderr}", output.status.code()),
+            format!(
+                "Blender 退出码 {:?}；stdout: {stdout}；stderr: {stderr}",
+                output.status.code()
+            ),
         ));
     }
     if !out_glb.is_file() {
@@ -137,6 +157,10 @@ pub fn convert_blend_to_glb(
             format!("Blender 结束但未生成 GLB；stdout: {stdout}；stderr: {stderr}"),
         ));
     }
-    progress(LoadProgress::new(LoadPhase::Done, 100, "BLEND → GLB 导出完成"));
+    progress(LoadProgress::new(
+        LoadPhase::Done,
+        100,
+        "BLEND → GLB 导出完成",
+    ));
     Ok(out_glb)
 }

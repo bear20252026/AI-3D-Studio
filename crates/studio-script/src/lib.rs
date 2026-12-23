@@ -50,24 +50,44 @@ pub struct ScriptPolicy {
     pub max_output_bytes: usize,
 }
 
-fn default_memory_mb() -> u64 { 128 }
-fn default_timeout_ms() -> u64 { 5_000 }
-fn default_output_bytes() -> usize { 64 * 1024 }
+fn default_memory_mb() -> u64 {
+    128
+}
+fn default_timeout_ms() -> u64 {
+    5_000
+}
+fn default_output_bytes() -> usize {
+    64 * 1024
+}
 
 impl ScriptPolicy {
     pub fn new(root: impl Into<PathBuf>) -> Self {
         Self {
-            root: root.into(), allowed_paths: vec![".".into()], writable_paths: vec![],
-            allow_network: false, memory_mb: default_memory_mb(),
-            timeout_ms: default_timeout_ms(), max_output_bytes: default_output_bytes(),
+            root: root.into(),
+            allowed_paths: vec![".".into()],
+            writable_paths: vec![],
+            allow_network: false,
+            memory_mb: default_memory_mb(),
+            timeout_ms: default_timeout_ms(),
+            max_output_bytes: default_output_bytes(),
         }
     }
     pub fn writable(mut self, paths: &[&str]) -> Self {
-        self.writable_paths = paths.iter().map(|s| s.to_string()).collect(); self
+        self.writable_paths = paths.iter().map(|s| s.to_string()).collect();
+        self
     }
-    pub fn allow_network(mut self, allow: bool) -> Self { self.allow_network = allow; self }
-    pub fn memory_mb(mut self, mb: u64) -> Self { self.memory_mb = mb; self }
-    pub fn timeout_ms(mut self, ms: u64) -> Self { self.timeout_ms = ms; self }
+    pub fn allow_network(mut self, allow: bool) -> Self {
+        self.allow_network = allow;
+        self
+    }
+    pub fn memory_mb(mut self, mb: u64) -> Self {
+        self.memory_mb = mb;
+        self
+    }
+    pub fn timeout_ms(mut self, ms: u64) -> Self {
+        self.timeout_ms = ms;
+        self
+    }
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -119,7 +139,9 @@ pub struct ScriptError {
     pub message: String,
 }
 impl std::fmt::Display for ScriptError {
-    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result { write!(f, "{}: {}", self.code, self.message) }
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        write!(f, "{}: {}", self.code, self.message)
+    }
 }
 impl std::error::Error for ScriptError {}
 
@@ -200,7 +222,11 @@ exec(code, {"__name__": "__main__", "__file__": script_path})
 "#;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-enum OsSandboxKind { None, Unshare, Bwrap }
+enum OsSandboxKind {
+    None,
+    Unshare,
+    Bwrap,
+}
 
 #[derive(Debug, Clone)]
 struct OsSandboxInfo {
@@ -214,8 +240,14 @@ struct OsSandboxInfo {
 }
 
 fn probe_command_ok(program: &str, args: &[&str]) -> bool {
-    Command::new(program).args(args).stdin(Stdio::null()).stdout(Stdio::null()).stderr(Stdio::null())
-        .status().map(|s| s.success()).unwrap_or(false)
+    Command::new(program)
+        .args(args)
+        .stdin(Stdio::null())
+        .stdout(Stdio::null())
+        .stderr(Stdio::null())
+        .status()
+        .map(|s| s.success())
+        .unwrap_or(false)
 }
 
 fn os_sandbox_info() -> &'static OsSandboxInfo {
@@ -224,38 +256,96 @@ fn os_sandbox_info() -> &'static OsSandboxInfo {
         // 仅检查 cgroup v2 挂载，并用写打开 cgroup.procs 实际验证当前进程是否有写权限；
         // 不创建/移动 cgroup，避免探针本身带来副作用。当前实现不会启用 cgroup 限制。
         let cgroup_v2_writable = std::fs::metadata("/sys/fs/cgroup/cgroup.controllers").is_ok()
-            && std::fs::OpenOptions::new().write(true).open("/sys/fs/cgroup/cgroup.procs").is_ok();
-        let bwrap = probe_command_ok("bwrap", &["--ro-bind", "/", "/", "--dev", "/dev", "--proc", "/proc", "--unshare-all", "true"]);
+            && std::fs::OpenOptions::new()
+                .write(true)
+                .open("/sys/fs/cgroup/cgroup.procs")
+                .is_ok();
+        let bwrap = probe_command_ok(
+            "bwrap",
+            &[
+                "--ro-bind",
+                "/",
+                "/",
+                "--dev",
+                "/dev",
+                "--proc",
+                "/proc",
+                "--unshare-all",
+                "true",
+            ],
+        );
         if bwrap {
             return OsSandboxInfo {
-                kind: OsSandboxKind::Bwrap, mechanism: "bwrap", os_network_isolated: true,
-                os_mount_namespace: true, os_user_namespace: true, os_fs_readonly_root: true, cgroup_v2_writable,
+                kind: OsSandboxKind::Bwrap,
+                mechanism: "bwrap",
+                os_network_isolated: true,
+                os_mount_namespace: true,
+                os_user_namespace: true,
+                os_fs_readonly_root: true,
+                cgroup_v2_writable,
             };
         }
-        let unshare = probe_command_ok("unshare", &["--user", "--net", "--mount", "--map-root-user", "--fork", "--kill-child", "true"]);
+        let unshare = probe_command_ok(
+            "unshare",
+            &[
+                "--user",
+                "--net",
+                "--mount",
+                "--map-root-user",
+                "--fork",
+                "--kill-child",
+                "true",
+            ],
+        );
         if unshare {
             return OsSandboxInfo {
-                kind: OsSandboxKind::Unshare, mechanism: "unshare", os_network_isolated: true,
-                os_mount_namespace: true, os_user_namespace: true, os_fs_readonly_root: false, cgroup_v2_writable,
+                kind: OsSandboxKind::Unshare,
+                mechanism: "unshare",
+                os_network_isolated: true,
+                os_mount_namespace: true,
+                os_user_namespace: true,
+                os_fs_readonly_root: false,
+                cgroup_v2_writable,
             };
         }
         OsSandboxInfo {
-            kind: OsSandboxKind::None, mechanism: "none", os_network_isolated: false,
-            os_mount_namespace: false, os_user_namespace: false, os_fs_readonly_root: false, cgroup_v2_writable,
+            kind: OsSandboxKind::None,
+            mechanism: "none",
+            os_network_isolated: false,
+            os_mount_namespace: false,
+            os_user_namespace: false,
+            os_fs_readonly_root: false,
+            cgroup_v2_writable,
         }
     })
 }
 
 /// 在独立子进程中执行 Python 脚本。
 pub fn run_python_script(policy: &ScriptPolicy, script: &str) -> Result<ScriptResult, ScriptError> {
-    std::fs::create_dir_all(&policy.root).map_err(|e| ScriptError { code: "sandbox_io".into(), message: format!("创建沙箱根目录失败: {e}") })?;
+    std::fs::create_dir_all(&policy.root).map_err(|e| ScriptError {
+        code: "sandbox_io".into(),
+        message: format!("创建沙箱根目录失败: {e}"),
+    })?;
     let root = std::fs::canonicalize(&policy.root).unwrap_or_else(|_| policy.root.clone());
-    let work = root.join(format!(".studio-sandbox-{}-{}", std::process::id(), unix_nanos()));
-    std::fs::create_dir_all(&work).map_err(|e| ScriptError { code: "sandbox_io".into(), message: format!("创建工作目录失败: {e}") })?;
+    let work = root.join(format!(
+        ".studio-sandbox-{}-{}",
+        std::process::id(),
+        unix_nanos()
+    ));
+    std::fs::create_dir_all(&work).map_err(|e| ScriptError {
+        code: "sandbox_io".into(),
+        message: format!("创建工作目录失败: {e}"),
+    })?;
     let script_path = work.join("user_script.py");
     let wrapper_path = work.join("sandbox_wrapper.py");
-    std::fs::write(&script_path, script).map_err(|e| ScriptError { code: "sandbox_io".into(), message: e.to_string() })?;
-    std::fs::write(&wrapper_path, WRAPPER).map_err(|e| ScriptError { code: "sandbox_io".into(), message: e.to_string() })?;
+    std::fs::write(&script_path, script).map_err(|e| ScriptError {
+        code: "sandbox_io".into(),
+        message: e.to_string(),
+    })?;
+    std::fs::write(&wrapper_path, WRAPPER).map_err(|e| ScriptError {
+        code: "sandbox_io".into(),
+        message: e.to_string(),
+    })?;
 
     let python = std::env::var("STUDIO_PYTHON").unwrap_or_else(|_| "python3".to_string());
     let os_info = os_sandbox_info();
@@ -263,14 +353,43 @@ pub fn run_python_script(policy: &ScriptPolicy, script: &str) -> Result<ScriptRe
     match os_info.kind {
         OsSandboxKind::Bwrap => {
             cmd = Command::new("bwrap");
-            cmd.args(["--unshare-all", "--die-with-parent", "--ro-bind", "/", "/", "--dev", "/dev", "--proc", "/proc", "--tmpfs", "/tmp", "--bind"])
-                .arg(&root).arg(&root).arg("--chdir").arg(&root)
-                .arg(&python).arg("-I").arg("-S").arg(&wrapper_path);
+            cmd.args([
+                "--unshare-all",
+                "--die-with-parent",
+                "--ro-bind",
+                "/",
+                "/",
+                "--dev",
+                "/dev",
+                "--proc",
+                "/proc",
+                "--tmpfs",
+                "/tmp",
+                "--bind",
+            ])
+            .arg(&root)
+            .arg(&root)
+            .arg("--chdir")
+            .arg(&root)
+            .arg(&python)
+            .arg("-I")
+            .arg("-S")
+            .arg(&wrapper_path);
         }
         OsSandboxKind::Unshare => {
             cmd = Command::new("unshare");
-            cmd.args(["--user", "--net", "--mount", "--map-root-user", "--fork", "--kill-child"])
-                .arg(&python).arg("-I").arg("-S").arg(&wrapper_path);
+            cmd.args([
+                "--user",
+                "--net",
+                "--mount",
+                "--map-root-user",
+                "--fork",
+                "--kill-child",
+            ])
+            .arg(&python)
+            .arg("-I")
+            .arg("-S")
+            .arg(&wrapper_path);
         }
         OsSandboxKind::None => {
             cmd = Command::new(&python);
@@ -285,9 +404,18 @@ pub fn run_python_script(policy: &ScriptPolicy, script: &str) -> Result<ScriptRe
         .env("LANG", "C.UTF-8")
         .env("PYTHONDONTWRITEBYTECODE", "1")
         .env("STUDIO_SANDBOX_ROOT", &root)
-        .env("STUDIO_SANDBOX_ALLOWED", serde_json::to_string(&policy.allowed_paths).unwrap_or_else(|_| "[\".\"]".into()))
-        .env("STUDIO_SANDBOX_WRITABLE", serde_json::to_string(&policy.writable_paths).unwrap_or_else(|_| "[]".into()))
-        .env("STUDIO_SANDBOX_NETWORK", if policy.allow_network { "1" } else { "0" })
+        .env(
+            "STUDIO_SANDBOX_ALLOWED",
+            serde_json::to_string(&policy.allowed_paths).unwrap_or_else(|_| "[\".\"]".into()),
+        )
+        .env(
+            "STUDIO_SANDBOX_WRITABLE",
+            serde_json::to_string(&policy.writable_paths).unwrap_or_else(|_| "[]".into()),
+        )
+        .env(
+            "STUDIO_SANDBOX_NETWORK",
+            if policy.allow_network { "1" } else { "0" },
+        )
         .env("STUDIO_SANDBOX_SCRIPT", &script_path)
         .stdin(Stdio::null())
         .stdout(Stdio::piped())
@@ -301,13 +429,25 @@ pub fn run_python_script(policy: &ScriptPolicy, script: &str) -> Result<ScriptRe
         unsafe {
             cmd.pre_exec(move || {
                 // 地址空间 / CPU / 打开文件数 / 输出文件大小上限。
-                let mem = libc::rlimit { rlim_cur: mem_bytes as libc::rlim_t, rlim_max: mem_bytes as libc::rlim_t };
+                let mem = libc::rlimit {
+                    rlim_cur: mem_bytes as libc::rlim_t,
+                    rlim_max: mem_bytes as libc::rlim_t,
+                };
                 let _ = libc::setrlimit(libc::RLIMIT_AS, &mem);
-                let cpu = libc::rlimit { rlim_cur: cpu_secs as libc::rlim_t, rlim_max: cpu_secs as libc::rlim_t };
+                let cpu = libc::rlimit {
+                    rlim_cur: cpu_secs as libc::rlim_t,
+                    rlim_max: cpu_secs as libc::rlim_t,
+                };
                 let _ = libc::setrlimit(libc::RLIMIT_CPU, &cpu);
-                let nofile = libc::rlimit { rlim_cur: 32, rlim_max: 32 };
+                let nofile = libc::rlimit {
+                    rlim_cur: 32,
+                    rlim_max: 32,
+                };
                 let _ = libc::setrlimit(libc::RLIMIT_NOFILE, &nofile);
-                let fsize = libc::rlimit { rlim_cur: 64 * 1024 * 1024, rlim_max: 64 * 1024 * 1024 };
+                let fsize = libc::rlimit {
+                    rlim_cur: 64 * 1024 * 1024,
+                    rlim_max: 64 * 1024 * 1024,
+                };
                 let _ = libc::setrlimit(libc::RLIMIT_FSIZE, &fsize);
                 Ok(())
             });
@@ -315,14 +455,27 @@ pub fn run_python_script(policy: &ScriptPolicy, script: &str) -> Result<ScriptRe
     }
 
     let started = Instant::now();
-    let mut child = cmd.spawn().map_err(|e| ScriptError { code: "spawn_failed".into(), message: format!("启动隔离脚本进程失败({python}): {e}") })?;
+    let mut child = cmd.spawn().map_err(|e| ScriptError {
+        code: "spawn_failed".into(),
+        message: format!("启动隔离脚本进程失败({python}): {e}"),
+    })?;
     let stdout_buf = Arc::new(Mutex::new(Vec::<u8>::new()));
     let stderr_buf = Arc::new(Mutex::new(Vec::<u8>::new()));
     let stdout_trunc = Arc::new(AtomicBool::new(false));
     let stderr_trunc = Arc::new(AtomicBool::new(false));
     let cap = policy.max_output_bytes.max(1024);
-    let out_thread = spawn_reader(child.stdout.take(), stdout_buf.clone(), cap, stdout_trunc.clone());
-    let err_thread = spawn_reader(child.stderr.take(), stderr_buf.clone(), cap, stderr_trunc.clone());
+    let out_thread = spawn_reader(
+        child.stdout.take(),
+        stdout_buf.clone(),
+        cap,
+        stdout_trunc.clone(),
+    );
+    let err_thread = spawn_reader(
+        child.stderr.take(),
+        stderr_buf.clone(),
+        cap,
+        stderr_trunc.clone(),
+    );
 
     let timeout = Duration::from_millis(policy.timeout_ms.max(1));
     let mut timed_out = false;
@@ -330,7 +483,10 @@ pub fn run_python_script(policy: &ScriptPolicy, script: &str) -> Result<ScriptRe
     let exit_code;
     loop {
         match child.try_wait() {
-            Ok(Some(status)) => { exit_code = status.code(); break; }
+            Ok(Some(status)) => {
+                exit_code = status.code();
+                break;
+            }
             Ok(None) => {
                 if started.elapsed() >= timeout {
                     timed_out = true;
@@ -344,24 +500,39 @@ pub fn run_python_script(policy: &ScriptPolicy, script: &str) -> Result<ScriptRe
             }
             Err(e) => {
                 let _ = child.kill();
-                return Err(ScriptError { code: "wait_failed".into(), message: format!("等待脚本进程失败: {e}") });
+                return Err(ScriptError {
+                    code: "wait_failed".into(),
+                    message: format!("等待脚本进程失败: {e}"),
+                });
             }
         }
     }
-    if let Some(h) = out_thread { let _ = h.join(); }
-    if let Some(h) = err_thread { let _ = h.join(); }
+    if let Some(h) = out_thread {
+        let _ = h.join();
+    }
+    if let Some(h) = err_thread {
+        let _ = h.join();
+    }
     let duration_ms = started.elapsed().as_secs_f64() * 1000.0;
     let stdout = String::from_utf8_lossy(&stdout_buf.lock().unwrap()).into_owned();
     let stderr = String::from_utf8_lossy(&stderr_buf.lock().unwrap()).into_owned();
     let _ = std::fs::remove_dir_all(&work);
     Ok(ScriptResult {
-        exit_code, timed_out, kill_reason, duration_ms, stdout, stderr,
+        exit_code,
+        timed_out,
+        kill_reason,
+        duration_ms,
+        stdout,
+        stderr,
         stdout_truncated: stdout_trunc.load(Ordering::Relaxed),
         stderr_truncated: stderr_trunc.load(Ordering::Relaxed),
         policy: PolicySummary {
             root: root.display().to_string(),
-            allowed_paths: policy.allowed_paths.clone(), writable_paths: policy.writable_paths.clone(),
-            allow_network: policy.allow_network, memory_mb: policy.memory_mb, timeout_ms: policy.timeout_ms,
+            allowed_paths: policy.allowed_paths.clone(),
+            writable_paths: policy.writable_paths.clone(),
+            allow_network: policy.allow_network,
+            memory_mb: policy.memory_mb,
+            timeout_ms: policy.timeout_ms,
             process_isolated: true,
             // 无 root 权限无法 setuid 到独立 OS 用户；user namespace 不等同于独立 OS 账户。
             os_user_separated: false,
@@ -388,37 +559,55 @@ pub fn run_python_script(policy: &ScriptPolicy, script: &str) -> Result<ScriptRe
 }
 
 fn spawn_reader<R: Read + Send + 'static>(
-    pipe: Option<R>, buf: Arc<Mutex<Vec<u8>>>, cap: usize, truncated: Arc<AtomicBool>,
+    pipe: Option<R>,
+    buf: Arc<Mutex<Vec<u8>>>,
+    cap: usize,
+    truncated: Arc<AtomicBool>,
 ) -> Option<std::thread::JoinHandle<()>> {
-    pipe.map(|mut pipe| std::thread::spawn(move || {
-        let mut chunk = [0u8; 4096];
-        loop {
-            match pipe.read(&mut chunk) {
-                Ok(0) | Err(_) => break,
-                Ok(n) => {
-                    let mut b = buf.lock().unwrap();
-                    let room = cap.saturating_sub(b.len());
-                    if room > 0 { b.extend_from_slice(&chunk[..n.min(room)]); }
-                    if n > room { truncated.store(true, Ordering::Relaxed); }
+    pipe.map(|mut pipe| {
+        std::thread::spawn(move || {
+            let mut chunk = [0u8; 4096];
+            loop {
+                match pipe.read(&mut chunk) {
+                    Ok(0) | Err(_) => break,
+                    Ok(n) => {
+                        let mut b = buf.lock().unwrap();
+                        let room = cap.saturating_sub(b.len());
+                        if room > 0 {
+                            b.extend_from_slice(&chunk[..n.min(room)]);
+                        }
+                        if n > room {
+                            truncated.store(true, Ordering::Relaxed);
+                        }
+                    }
                 }
             }
-        }
-    }))
+        })
+    })
 }
 
 fn unix_nanos() -> u128 {
-    std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_nanos()).unwrap_or(0)
+    std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map(|d| d.as_nanos())
+        .unwrap_or(0)
 }
 
 /// 便捷：判断脚本是否成功（退出码 0、未超时）。
-pub fn is_success(result: &ScriptResult) -> bool { result.exit_code == Some(0) && !result.timed_out }
+pub fn is_success(result: &ScriptResult) -> bool {
+    result.exit_code == Some(0) && !result.timed_out
+}
 
 #[cfg(test)]
 mod tests {
     use super::*;
 
     fn sandbox(tag: &str) -> PathBuf {
-        let dir = std::env::temp_dir().join(format!("studio-script-{tag}-{}-{}", std::process::id(), unix_nanos()));
+        let dir = std::env::temp_dir().join(format!(
+            "studio-script-{tag}-{}-{}",
+            std::process::id(),
+            unix_nanos()
+        ));
         std::fs::create_dir_all(&dir).unwrap();
         dir
     }
@@ -427,7 +616,11 @@ mod tests {
     fn runs_isolated_and_writes_only_inside_allowed_root() {
         let root = sandbox("write");
         let policy = ScriptPolicy::new(&root).writable(&["."]).timeout_ms(3000);
-        let res = run_python_script(&policy, "open('out.txt','w').write('ok')\nprint(open('out.txt').read())\n").unwrap();
+        let res = run_python_script(
+            &policy,
+            "open('out.txt','w').write('ok')\nprint(open('out.txt').read())\n",
+        )
+        .unwrap();
         assert!(res.exit_code == Some(0), "stderr={}", res.stderr);
         assert!(res.stdout.contains("ok"));
         assert_eq!(std::fs::read_to_string(root.join("out.txt")).unwrap(), "ok");
@@ -442,11 +635,27 @@ mod tests {
         let policy = ScriptPolicy::new(&root).writable(&["."]).timeout_ms(3000);
         let r1 = run_python_script(&policy, "open('/etc/hostname','r').read()\n").unwrap();
         assert_ne!(r1.exit_code, Some(0));
-        assert!(r1.stderr.contains("sandbox_read_denied"), "stderr={}", r1.stderr);
+        assert!(
+            r1.stderr.contains("sandbox_read_denied"),
+            "stderr={}",
+            r1.stderr
+        );
         let r2 = run_python_script(&policy, "import socket\ns=socket.socket()\n").unwrap();
-        assert!(r2.stderr.contains("sandbox_network_denied") || r2.exit_code != Some(0), "stderr={}", r2.stderr);
-        let r3 = run_python_script(&policy, "import subprocess\nsubprocess.Popen(['/bin/echo','hi'])\n").unwrap();
-        assert!(r3.stderr.contains("sandbox_exec_denied"), "stderr={}", r3.stderr);
+        assert!(
+            r2.stderr.contains("sandbox_network_denied") || r2.exit_code != Some(0),
+            "stderr={}",
+            r2.stderr
+        );
+        let r3 = run_python_script(
+            &policy,
+            "import subprocess\nsubprocess.Popen(['/bin/echo','hi'])\n",
+        )
+        .unwrap();
+        assert!(
+            r3.stderr.contains("sandbox_exec_denied"),
+            "stderr={}",
+            r3.stderr
+        );
         let _ = std::fs::remove_dir_all(root);
     }
 
@@ -459,16 +668,28 @@ mod tests {
         assert!(timeout.timed_out, "{timeout:?}");
         assert!(timeout.kill_reason.as_deref() == Some("timeout"));
         assert!(t0.elapsed() < Duration::from_secs(3));
-        let mem = run_python_script(&policy.timeout_ms(2000), "x = bytearray(256 * 1024 * 1024)\n").unwrap();
+        let mem = run_python_script(
+            &policy.timeout_ms(2000),
+            "x = bytearray(256 * 1024 * 1024)\n",
+        )
+        .unwrap();
         assert_ne!(mem.exit_code, Some(0), "大内存分配应失败: {mem:?}");
-        assert!(mem.stderr.contains("MemoryError") || mem.stderr.contains("Killed"), "stderr={}", mem.stderr);
+        assert!(
+            mem.stderr.contains("MemoryError") || mem.stderr.contains("Killed"),
+            "stderr={}",
+            mem.stderr
+        );
         let _ = std::fs::remove_dir_all(root);
     }
 
     #[test]
     fn blocks_symlink_dir_fd_ctypes_and_listdir_escape() {
         let root = sandbox("adversarial");
-        let outside = root.parent().unwrap().join(format!("studio-script-outside-{}-{}.txt", std::process::id(), unix_nanos()));
+        let outside = root.parent().unwrap().join(format!(
+            "studio-script-outside-{}-{}.txt",
+            std::process::id(),
+            unix_nanos()
+        ));
         std::fs::write(&outside, "secret").unwrap();
         let link = root.join("escape_link");
         #[cfg(unix)]
@@ -476,27 +697,61 @@ mod tests {
         let policy = ScriptPolicy::new(&root).writable(&["."]).timeout_ms(2000);
         let r_sym = run_python_script(&policy, "open('escape_link','r').read()\n").unwrap();
         assert_ne!(r_sym.exit_code, Some(0));
-        assert!(r_sym.stderr.contains("sandbox_read_denied"), "stderr={}", r_sym.stderr);
+        assert!(
+            r_sym.stderr.contains("sandbox_read_denied"),
+            "stderr={}",
+            r_sym.stderr
+        );
 
         let r_dirfd = run_python_script(&policy, "import os\nfd=os.open('.', os.O_RDONLY)\nos.open('../etc/hostname', os.O_RDONLY, dir_fd=fd)\n").unwrap();
         assert_ne!(r_dirfd.exit_code, Some(0));
-        assert!(r_dirfd.stderr.contains("sandbox_read_denied"), "stderr={}", r_dirfd.stderr);
+        assert!(
+            r_dirfd.stderr.contains("sandbox_read_denied"),
+            "stderr={}",
+            r_dirfd.stderr
+        );
 
-        let r_osopen = run_python_script(&policy, "import os\nos.open('/etc/hostname', os.O_RDONLY)\n").unwrap();
+        let r_osopen = run_python_script(
+            &policy,
+            "import os\nos.open('/etc/hostname', os.O_RDONLY)\n",
+        )
+        .unwrap();
         assert_ne!(r_osopen.exit_code, Some(0));
-        assert!(r_osopen.stderr.contains("sandbox_read_denied"), "stderr={}", r_osopen.stderr);
+        assert!(
+            r_osopen.stderr.contains("sandbox_read_denied"),
+            "stderr={}",
+            r_osopen.stderr
+        );
 
         let r_list = run_python_script(&policy, "import os\nos.listdir('/etc')\n").unwrap();
         assert_ne!(r_list.exit_code, Some(0));
-        assert!(r_list.stderr.contains("sandbox_read_denied"), "stderr={}", r_list.stderr);
+        assert!(
+            r_list.stderr.contains("sandbox_read_denied"),
+            "stderr={}",
+            r_list.stderr
+        );
 
-        let r_ctypes = run_python_script(&policy, "import ctypes\nctypes.CDLL('libc.so.6')\n").unwrap();
+        let r_ctypes =
+            run_python_script(&policy, "import ctypes\nctypes.CDLL('libc.so.6')\n").unwrap();
         assert_ne!(r_ctypes.exit_code, Some(0));
-        assert!(r_ctypes.stderr.contains("sandbox_exec_denied") || r_ctypes.stderr.contains("ModuleNotFoundError"), "stderr={}", r_ctypes.stderr);
+        assert!(
+            r_ctypes.stderr.contains("sandbox_exec_denied")
+                || r_ctypes.stderr.contains("ModuleNotFoundError"),
+            "stderr={}",
+            r_ctypes.stderr
+        );
 
-        let r_spawn = run_python_script(&policy, "import os\nos.posix_spawn('/bin/true', ['true'], {})\n").unwrap();
+        let r_spawn = run_python_script(
+            &policy,
+            "import os\nos.posix_spawn('/bin/true', ['true'], {})\n",
+        )
+        .unwrap();
         assert_ne!(r_spawn.exit_code, Some(0));
-        assert!(r_spawn.stderr.contains("sandbox_exec_denied"), "stderr={}", r_spawn.stderr);
+        assert!(
+            r_spawn.stderr.contains("sandbox_exec_denied"),
+            "stderr={}",
+            r_spawn.stderr
+        );
 
         let _ = std::fs::remove_file(&outside);
         let _ = std::fs::remove_dir_all(root);
@@ -507,20 +762,34 @@ mod tests {
         let root = sandbox("oslevel");
         let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
         let port = listener.local_addr().unwrap().port();
-        let policy = ScriptPolicy::new(&root).timeout_ms(3000).allow_network(true);
+        let policy = ScriptPolicy::new(&root)
+            .timeout_ms(3000)
+            .allow_network(true);
         let script = format!("import socket\ns=socket.create_connection(('127.0.0.1',{port}),timeout=0.3)\nprint('CONNECTED')\n");
         let r = run_python_script(&policy, &script).unwrap();
         assert!(r.policy.process_isolated);
         assert!(!r.policy.sandbox_level.is_empty());
         if r.policy.os_network_isolated {
-            assert!(!r.stdout.contains("CONNECTED"), "OS netns 应阻断 loopback 连接: stdout={} stderr={}", r.stdout, r.stderr);
+            assert!(
+                !r.stdout.contains("CONNECTED"),
+                "OS netns 应阻断 loopback 连接: stdout={} stderr={}",
+                r.stdout,
+                r.stderr
+            );
         }
         // 未指定 writable 时写 root 内文件仍被策略拒绝
-        let rw = run_python_script(&ScriptPolicy::new(&root).timeout_ms(2000), "open('x','w').write('x')\n").unwrap();
+        let rw = run_python_script(
+            &ScriptPolicy::new(&root).timeout_ms(2000),
+            "open('x','w').write('x')\n",
+        )
+        .unwrap();
         assert_ne!(rw.exit_code, Some(0));
-        assert!(rw.stderr.contains("sandbox_write_denied"), "stderr={}", rw.stderr);
+        assert!(
+            rw.stderr.contains("sandbox_write_denied"),
+            "stderr={}",
+            rw.stderr
+        );
         drop(listener);
         let _ = std::fs::remove_dir_all(root);
     }
-
 }

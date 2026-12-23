@@ -9,8 +9,8 @@ use thiserror::Error;
 use tokio::sync::mpsc;
 
 use studio_protocol::{
-    ErrorBody, ErrorCode, MAX_LINE_BYTES, Method, RequestEnvelope, ResponseEnvelope,
-    SubscriptionEventEnvelope,
+    ErrorBody, ErrorCode, Method, RequestEnvelope, ResponseEnvelope, SubscriptionEventEnvelope,
+    MAX_LINE_BYTES,
 };
 
 use super::config::HostConfig;
@@ -49,7 +49,9 @@ pub async fn handle_connection(svc: Service, mut conn: Connection) {
         if line.len() > MAX_LINE_BYTES as usize {
             let err = ErrorBody::new(ErrorCode::InvalidArgument, "请求行超过单行上限 65536 字节");
             let resp = ResponseEnvelope::failure(fallback_request_id(), err);
-            let _ = conn.write_line(&serde_json::to_string(&resp).unwrap_or_default()).await;
+            let _ = conn
+                .write_line(&serde_json::to_string(&resp).unwrap_or_default())
+                .await;
             continue;
         }
         let envelope: RequestEnvelope = match serde_json::from_str(&line) {
@@ -57,7 +59,9 @@ pub async fn handle_connection(svc: Service, mut conn: Connection) {
             Err(_) => {
                 let err = ErrorBody::new(ErrorCode::InvalidArgument, "畸形 JSON 请求");
                 let resp = ResponseEnvelope::failure(fallback_request_id(), err);
-                let _ = conn.write_line(&serde_json::to_string(&resp).unwrap_or_default()).await;
+                let _ = conn
+                    .write_line(&serde_json::to_string(&resp).unwrap_or_default())
+                    .await;
                 continue;
             }
         };
@@ -80,11 +84,10 @@ pub async fn handle_connection(svc: Service, mut conn: Connection) {
                     break;
                 }
                 Err(err) => {
-                    let resp = ResponseEnvelope::failure(
-                        fallback_request_id(),
-                        err,
-                    );
-                    let _ = conn.write_line(&serde_json::to_string(&resp).unwrap_or_default()).await;
+                    let resp = ResponseEnvelope::failure(fallback_request_id(), err);
+                    let _ = conn
+                        .write_line(&serde_json::to_string(&resp).unwrap_or_default())
+                        .await;
                 }
             }
         } else {
@@ -130,11 +133,11 @@ pub async fn run(config: HostConfig) -> Result<(), RunError> {
     discovery.write(&config.runtime_dir, &config.instance)?;
 
     #[cfg(unix)]
-    let mut sig_term = tokio::signal::unix::signal(tokio::signal::unix::SignalKind::terminate())
-        .ok();
+    let mut sig_term =
+        tokio::signal::unix::signal(tokio::signal::unix::SignalKind::terminate()).ok();
     #[cfg(unix)]
-    let mut sig_int = tokio::signal::unix::signal(tokio::signal::unix::SignalKind::interrupt())
-        .ok();
+    let mut sig_int =
+        tokio::signal::unix::signal(tokio::signal::unix::SignalKind::interrupt()).ok();
 
     loop {
         tokio::select! {

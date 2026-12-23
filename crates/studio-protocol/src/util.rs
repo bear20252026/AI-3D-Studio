@@ -19,7 +19,8 @@ pub fn is_rfc3339(value: &str) -> bool {
     if time.ends_with('Z') {
         return true;
     }
-    matches!(time.find('+'), Some(i) if i == time.len() - 6) || matches!(time.find('-'), Some(i) if i == time.len() - 6)
+    matches!(time.find('+'), Some(i) if i == time.len() - 6)
+        || matches!(time.find('-'), Some(i) if i == time.len() - 6)
 }
 
 /// 校验小写十六进制 SHA-256（64 个十六进制字符）。

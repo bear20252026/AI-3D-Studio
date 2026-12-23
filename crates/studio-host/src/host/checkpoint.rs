@@ -40,7 +40,9 @@ impl SessionCheckpoint {
     /// 扫描运行根目录加载全部有效检查点；损坏文件跳过。
     pub fn load_all(run_root: &Path) -> Vec<SessionCheckpoint> {
         let mut out = Vec::new();
-        let Ok(read) = std::fs::read_dir(run_root) else { return out; };
+        let Ok(read) = std::fs::read_dir(run_root) else {
+            return out;
+        };
         for entry in read.flatten() {
             let path = entry.path().join("checkpoint.json");
             if let Ok(bytes) = std::fs::read(&path) {

@@ -90,8 +90,7 @@ fn linux_metrics(pid: u32) -> ProcessMetrics {
 fn windows_metrics(pid: u32) -> ProcessMetrics {
     use windows_sys::Win32::Foundation::CloseHandle;
     use windows_sys::Win32::System::Diagnostics::ToolHelp::{
-        CreateToolhelp32Snapshot, Thread32First, Thread32Next, THREADENTRY32,
-        TH32CS_SNAPTHREAD,
+        CreateToolhelp32Snapshot, Thread32First, Thread32Next, TH32CS_SNAPTHREAD, THREADENTRY32,
     };
     use windows_sys::Win32::System::ProcessStatus::{
         GetCurrentProcess, GetProcessMemoryInfo, PROCESS_MEMORY_COUNTERS,

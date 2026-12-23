@@ -30,9 +30,9 @@ pub mod model;
 pub mod usd;
 
 pub use blend::find_blender;
-pub use model::CacheOptions;
 pub use error::SceneError;
 pub use glb_export::export_glb;
+pub use model::CacheOptions;
 pub use model::{
     LoadPhase, LoadProgress, SceneAnimation, SceneAttachment, SceneBone, SceneContract,
     SceneDocument, SceneMaterial, SceneMaterialMaps, SceneMesh, SceneMorphTarget, SceneSkeleton,
@@ -74,7 +74,13 @@ pub fn load_humanoit(
     opts: &CacheOptions,
     progress: &mut dyn FnMut(LoadProgress),
 ) -> Result<SceneDocument, SceneError> {
-    cached(path, opts, progress, SourceFormat::Humanoit, humanoit::parse_humanoit)
+    cached(
+        path,
+        opts,
+        progress,
+        SourceFormat::Humanoit,
+        humanoit::parse_humanoit,
+    )
 }
 
 /// 只读加载 glTF 2.0（`.glb` / `.gltf`）。

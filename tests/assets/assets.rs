@@ -15,12 +15,12 @@ use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, AtomicUsize};
 use std::sync::{Arc, Mutex};
 
+use studio_host::assets::digest::sha256_hex;
 use studio_host::assets::{
     build_status, catalog, check, prepare, spec_by_id, AssetConfig, AssetError, ConsentDecision,
     ConsentStore, DefaultProvisioner, InteractOutcome, ManifestEntry, ProvisionContext,
     ProvisionError, Provisioner, RecordState, SingleFlight,
 };
-use studio_host::assets::digest::sha256_hex;
 
 // —— 模拟夹具 ——
 
@@ -102,8 +102,11 @@ fn build_fixture(preset: Option<Preset>) -> Fixture {
     }
 
     let sha = sha256_hex(HELLO);
-    fs::write(resources_dir.join("manifest.json"),
-              serde_json::to_string_pretty(&manifest_json(&sha)).unwrap()).unwrap();
+    fs::write(
+        resources_dir.join("manifest.json"),
+        serde_json::to_string_pretty(&manifest_json(&sha)).unwrap(),
+    )
+    .unwrap();
 
     // 随附模拟原件（小文件，HELLO 字节）。
     for rel in [
@@ -119,9 +122,16 @@ fn build_fixture(preset: Option<Preset>) -> Fixture {
     let epic_terms = "epic terms v1";
     let terms_digest = sha256_hex(epic_terms.as_bytes());
     fs::write(notices_dir.join("Unreal-Engine.txt"), epic_terms).unwrap();
-    fs::write(notices_dir.join("Humanoit-Content.md"), "humanoit content terms v1").unwrap();
-    fs::write(resources_dir.join("epic-sources.json"),
-              serde_json::to_string_pretty(&epic_sources_json(&terms_digest)).unwrap()).unwrap();
+    fs::write(
+        notices_dir.join("Humanoit-Content.md"),
+        "humanoit content terms v1",
+    )
+    .unwrap();
+    fs::write(
+        resources_dir.join("epic-sources.json"),
+        serde_json::to_string_pretty(&epic_sources_json(&terms_digest)).unwrap(),
+    )
+    .unwrap();
 
     if let Some(preset) = preset {
         let companion = packages_dir.join("Runtime/dna/assembly-v1.bin");
@@ -197,15 +207,40 @@ fn fresh_check_reports_consent_required_and_missing_required() {
     let report = check(&fx.config, &[], &store).unwrap();
 
     // 随附脸型 / 发型成对核对通过。
-    let face = report.assets.iter().find(|a| a.path.contains("sora-05.face")).unwrap();
-    let hair = report.assets.iter().find(|a| a.path.contains("shadow-blonde.hair")).unwrap();
-    let preview = report.assets.iter().find(|a| a.path.contains("shadow-blonde.jpg")).unwrap();
-    assert!(matches!(face.state, studio_host::assets::AssetState::Verified));
-    assert!(matches!(hair.state, studio_host::assets::AssetState::Verified));
-    assert!(matches!(preview.state, studio_host::assets::AssetState::Verified));
+    let face = report
+        .assets
+        .iter()
+        .find(|a| a.path.contains("sora-05.face"))
+        .unwrap();
+    let hair = report
+        .assets
+        .iter()
+        .find(|a| a.path.contains("shadow-blonde.hair"))
+        .unwrap();
+    let preview = report
+        .assets
+        .iter()
+        .find(|a| a.path.contains("shadow-blonde.jpg"))
+        .unwrap();
+    assert!(matches!(
+        face.state,
+        studio_host::assets::AssetState::Verified
+    ));
+    assert!(matches!(
+        hair.state,
+        studio_host::assets::AssetState::Verified
+    ));
+    assert!(matches!(
+        preview.state,
+        studio_host::assets::AssetState::Verified
+    ));
 
     // Companion 必需条目缺失。
-    let epic = report.assets.iter().find(|a| a.path.contains("assembly-v1.bin")).unwrap();
+    let epic = report
+        .assets
+        .iter()
+        .find(|a| a.path.contains("assembly-v1.bin"))
+        .unwrap();
     assert!(epic.state.blocking());
 
     // 三项均未确认。
@@ -224,7 +259,11 @@ fn accepted_consents_in_request_do_not_forge_consent() {
     let store = ConsentStore::load(&fx.config).unwrap();
     // 入参携带 ID，但本机无有效记录：不得视为已确认。
     let report = check(&fx.config, &["epic-metahuman".into()], &store).unwrap();
-    let epic = report.consents.iter().find(|c| c.id == "epic-metahuman").unwrap();
+    let epic = report
+        .consents
+        .iter()
+        .find(|c| c.id == "epic-metahuman")
+        .unwrap();
     assert!(!epic.confirmed);
     assert!(epic.requested);
     assert!(matches!(
@@ -246,7 +285,13 @@ fn all_skipped_records_are_not_confirmed() {
             .find(|c| c.id == spec.id)
             .map(|c| c.terms_digest.clone())
             .unwrap();
-        store.record(spec, ConsentDecision::Skipped, "v1", &spec_digest, "test-entry");
+        store.record(
+            spec,
+            ConsentDecision::Skipped,
+            "v1",
+            &spec_digest,
+            "test-entry",
+        );
     }
     store.save(&fx.config).unwrap();
 
@@ -271,7 +316,11 @@ fn terms_change_invalidates_old_acceptance() {
     // 条款文件被更新 → 摘要变化。
     fs::write(fx.notices_dir.join("Unreal-Engine.txt"), "epic terms v2").unwrap();
     let report = check(&fx.config, &[], &store).unwrap();
-    let epic_status = report.consents.iter().find(|c| c.id == "epic-metahuman").unwrap();
+    let epic_status = report
+        .consents
+        .iter()
+        .find(|c| c.id == "epic-metahuman")
+        .unwrap();
     assert_eq!(epic_status.local_state, RecordState::TermsChanged);
     assert!(!epic_status.confirmed);
 }
@@ -281,8 +330,15 @@ fn corrupted_companion_file_is_diagnosed() {
     let fx = build_fixture(Some(Preset::Corrupted));
     let store = ConsentStore::load(&fx.config).unwrap();
     let report = check(&fx.config, &[], &store).unwrap();
-    let epic = report.assets.iter().find(|a| a.path.contains("assembly-v1.bin")).unwrap();
-    assert!(matches!(epic.state, studio_host::assets::AssetState::Corrupted));
+    let epic = report
+        .assets
+        .iter()
+        .find(|a| a.path.contains("assembly-v1.bin"))
+        .unwrap();
+    assert!(matches!(
+        epic.state,
+        studio_host::assets::AssetState::Corrupted
+    ));
     assert!(epic.actual_bytes.is_some());
     assert!(epic.actual_sha256.is_some());
 }
@@ -298,8 +354,14 @@ fn offline_prepare_is_refused() {
 
     let report = check(&fx.config, &[], &store).unwrap();
     let flights = SingleFlight::new();
-    let err = prepare(&fx.config, &store, &report, &DefaultProvisioner::default(), &flights)
-        .unwrap_err();
+    let err = prepare(
+        &fx.config,
+        &store,
+        &report,
+        &DefaultProvisioner::default(),
+        &flights,
+    )
+    .unwrap_err();
     assert!(matches!(err, AssetError::OfflineUnavailable(_)));
 }
 
@@ -413,8 +475,7 @@ fn first_run_status_view_is_serializable_and_redacted() {
 
 #[test]
 fn real_repo_bundled_assets_pass_readonly_check() {
-    let manifest = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
-        .join("../../resources/manifest.json");
+    let manifest = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../resources/manifest.json");
     if !manifest.is_file() {
         eprintln!("跳过：未找到仓库 resources/manifest.json");
         return;
@@ -427,7 +488,11 @@ fn real_repo_bundled_assets_pass_readonly_check() {
     let report = check(&config, &[], &store).unwrap();
 
     for expected in ["sora-05.face", "shadow-blonde.hair", "shadow-blonde.jpg"] {
-        let asset = report.assets.iter().find(|a| a.path.contains(expected)).unwrap();
+        let asset = report
+            .assets
+            .iter()
+            .find(|a| a.path.contains(expected))
+            .unwrap();
         assert!(
             matches!(asset.state, studio_host::assets::AssetState::Verified),
             "{expected} 状态 {:?}",

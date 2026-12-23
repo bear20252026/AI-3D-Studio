@@ -15,11 +15,14 @@ pub fn generate() -> RequestId {
         .map(|d| d.as_nanos())
         .unwrap_or(0);
     let pid = std::process::id() as u128;
-    let mut state = nanos.wrapping_mul(6364136223846793005) ^ (pid as u128).wrapping_mul(1442695040888963407);
+    let mut state =
+        nanos.wrapping_mul(6364136223846793005) ^ (pid as u128).wrapping_mul(1442695040888963407);
     let mut chars = String::with_capacity(16);
     const ALPHABET: &[u8] = b"0123456789abcdefghijklmnopqrstuvwxyz";
     for _ in 0..16 {
-        state = state.wrapping_mul(6364136223846793005).wrapping_add(1442695040888963407);
+        state = state
+            .wrapping_mul(6364136223846793005)
+            .wrapping_add(1442695040888963407);
         let idx = (state >> 33) % ALPHABET.len() as u128;
         chars.push(ALPHABET[idx as usize] as char);
     }

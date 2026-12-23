@@ -64,7 +64,10 @@ fn main() -> Result<(), String> {
     let iters = args.iters.max(1);
 
     // —— 冷加载：禁用缓存，每次都从原归档读取 + 解析。——
-    let cold_opts = CacheOptions { enabled: false, ..Default::default() };
+    let cold_opts = CacheOptions {
+        enabled: false,
+        ..Default::default()
+    };
     let mut cold_times = Vec::with_capacity(iters);
     let mut cold_doc: Option<SceneDocument> = None;
     let rss_before = peak_rss_mb();
@@ -124,19 +127,47 @@ fn main() -> Result<(), String> {
 
     println!("=== studio-scene load benchmark ===");
     println!("input: {}", args.input.display());
-    println!("cold median: {:.3} ms (samples: {:?})", cold_median,
-        cold_times.iter().map(|d| (d.as_secs_f64() * 1000.0).round()).collect::<Vec<_>>());
-    println!("warm median: {:.3} ms (samples: {:?})", warm_median,
-        warm_times.iter().map(|d| (d.as_secs_f64() * 1000.0).round()).collect::<Vec<_>>());
-    println!("peak RSS cold: {:.1} MB (before {:.1} MB), warm: {:.1} MB", rss_cold, rss_before, rss_warm);
-    println!("scene: {} meshes / {} vertices / {} triangles / {} materials / {} attachments",
-        doc.mesh_count(), doc.vertex_count(), doc.triangle_count(), doc.materials.len(), doc.attachments.len());
-    println!("gates: cold<3000ms={} warm<500ms={} rss<1500mb={}",
-        result["gates"]["cold_lt_3000ms"], result["gates"]["warm_lt_500ms"], result["gates"]["peak_rss_lt_1500mb"]);
+    println!(
+        "cold median: {:.3} ms (samples: {:?})",
+        cold_median,
+        cold_times
+            .iter()
+            .map(|d| (d.as_secs_f64() * 1000.0).round())
+            .collect::<Vec<_>>()
+    );
+    println!(
+        "warm median: {:.3} ms (samples: {:?})",
+        warm_median,
+        warm_times
+            .iter()
+            .map(|d| (d.as_secs_f64() * 1000.0).round())
+            .collect::<Vec<_>>()
+    );
+    println!(
+        "peak RSS cold: {:.1} MB (before {:.1} MB), warm: {:.1} MB",
+        rss_cold, rss_before, rss_warm
+    );
+    println!(
+        "scene: {} meshes / {} vertices / {} triangles / {} materials / {} attachments",
+        doc.mesh_count(),
+        doc.vertex_count(),
+        doc.triangle_count(),
+        doc.materials.len(),
+        doc.attachments.len()
+    );
+    println!(
+        "gates: cold<3000ms={} warm<500ms={} rss<1500mb={}",
+        result["gates"]["cold_lt_3000ms"],
+        result["gates"]["warm_lt_500ms"],
+        result["gates"]["peak_rss_lt_1500mb"]
+    );
 
     if let Some(out) = args.json_out {
-        std::fs::write(&out, serde_json::to_vec_pretty(&result).map_err(|e| e.to_string())?)
-            .map_err(|e| format!("写 JSON 失败: {e}"))?;
+        std::fs::write(
+            &out,
+            serde_json::to_vec_pretty(&result).map_err(|e| e.to_string())?,
+        )
+        .map_err(|e| format!("写 JSON 失败: {e}"))?;
         println!("JSON 结果: {}", out.display());
     }
     Ok(())

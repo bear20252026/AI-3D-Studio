@@ -24,7 +24,9 @@ use crate::model::{
 
 pub(crate) fn now_utc() -> String {
     #[derive(serde::Serialize)]
-    struct T { t: u64 }
+    struct T {
+        t: u64,
+    }
     // 不依赖时钟 crate；用 UNIX 时间戳即可作为来源时间标记。
     let t = std::time::SystemTime::now()
         .duration_since(std::time::UNIX_EPOCH)
@@ -50,7 +52,12 @@ fn parse_hex_color(s: &str) -> Option<[f32; 4]> {
         ),
         _ => return None,
     };
-    Some([r as f32 / 255.0, g as f32 / 255.0, b as f32 / 255.0, a as f32 / 255.0])
+    Some([
+        r as f32 / 255.0,
+        g as f32 / 255.0,
+        b as f32 / 255.0,
+        a as f32 / 255.0,
+    ])
 }
 
 struct ItemMaterial {
@@ -74,13 +81,21 @@ fn material_for_item(item: &Value, fallback_name: &str) -> ItemMaterial {
     let mut shader = String::new();
     if let Some(regions) = regions {
         if let Some(mat) = regions.values().find_map(|r| r.get("material")) {
-            if let Some(c) = mat.get("color").and_then(Value::as_str).and_then(parse_hex_color) {
+            if let Some(c) = mat
+                .get("color")
+                .and_then(Value::as_str)
+                .and_then(parse_hex_color)
+            {
                 base_color = c;
             }
             roughness = mat.get("roughness").and_then(Value::as_f64).unwrap_or(0.5) as f32;
             metallic = mat.get("metalness").and_then(Value::as_f64).unwrap_or(0.0) as f32;
             opacity = mat.get("opacity").and_then(Value::as_f64).unwrap_or(1.0) as f32;
-            shader = mat.get("shader").and_then(Value::as_str).unwrap_or_default().to_string();
+            shader = mat
+                .get("shader")
+                .and_then(Value::as_str)
+                .unwrap_or_default()
+                .to_string();
         }
     }
     ItemMaterial {
@@ -101,15 +116,27 @@ pub fn parse_humanoit(
     source_len: u64,
     progress: &mut dyn FnMut(LoadProgress),
 ) -> Result<SceneDocument, SceneError> {
-    progress(LoadProgress::new(LoadPhase::ReadSource, 12, "读取 .humanoit 归档"));
-    let bytes = std::fs::read(path).map_err(|e| SceneError::new("io", format!("读取归档失败 {}: {e}", path.display())))?;
+    progress(LoadProgress::new(
+        LoadPhase::ReadSource,
+        12,
+        "读取 .humanoit 归档",
+    ));
+    let bytes = std::fs::read(path)
+        .map_err(|e| SceneError::new("io", format!("读取归档失败 {}: {e}", path.display())))?;
 
-    progress(LoadProgress::new(LoadPhase::Verify, 18, "校验 ZIP / CRC / 资产哈希"));
-    let archive = HumanoitArchive::from_bytes(&bytes).map_err(|e| {
-        SceneError::new("humanoit_invalid", format!("归档校验失败: {e}"))
-    })?;
+    progress(LoadProgress::new(
+        LoadPhase::Verify,
+        18,
+        "校验 ZIP / CRC / 资产哈希",
+    ));
+    let archive = HumanoitArchive::from_bytes(&bytes)
+        .map_err(|e| SceneError::new("humanoit_invalid", format!("归档校验失败: {e}")))?;
 
-    progress(LoadProgress::new(LoadPhase::Parse, 28, "解析 wardrobe 与项目元数据"));
+    progress(LoadProgress::new(
+        LoadPhase::Parse,
+        28,
+        "解析 wardrobe 与项目元数据",
+    ));
     let items = archive
         .wardrobe
         .get("items")
@@ -117,34 +144,49 @@ pub fn parse_humanoit(
         .ok_or_else(|| SceneError::new("humanoit_schema", "wardrobe.json 缺少 items 数组"))?;
 
     // 并行构建各 item 的材质与网格，再按原始顺序收拢。
-    progress(LoadProgress::new(LoadPhase::BuildMeshes, 50, "并行构建衣柜网格"));
+    progress(LoadProgress::new(
+        LoadPhase::BuildMeshes,
+        50,
+        "并行构建衣柜网格",
+    ));
     let per_item: Vec<(ItemMaterial, Vec<SceneMesh>)> = items
         .par_iter()
         .map(|item| {
             let item_id = item.get("id").and_then(Value::as_str).unwrap_or("unknown");
-            let item_name = item.get("name").and_then(Value::as_str).unwrap_or("Humanoit item");
+            let item_name = item
+                .get("name")
+                .and_then(Value::as_str)
+                .unwrap_or("Humanoit item");
             let item_type = item.get("type").and_then(Value::as_str).unwrap_or("");
             let mat = material_for_item(item, item_name);
             let mut meshes = Vec::new();
             if let Some(parts) = item.pointer("/geometry/parts").and_then(Value::as_array) {
                 for (part_idx, part) in parts.iter().enumerate() {
                     let region = part.get("region").and_then(Value::as_str).unwrap_or("part");
-                    let positions = part
-                        .get("positions")
-                        .and_then(Value::as_array)
-                        .ok_or_else(|| {
-                            SceneError::new("humanoit_geometry", format!("{item_id} part {part_idx} 缺少 positions"))
-                        })?;
-                    let indices = part
-                        .get("indices")
-                        .and_then(Value::as_array)
-                        .ok_or_else(|| {
-                            SceneError::new("humanoit_geometry", format!("{item_id} part {part_idx} 缺少 indices"))
-                        })?;
+                    let positions =
+                        part.get("positions")
+                            .and_then(Value::as_array)
+                            .ok_or_else(|| {
+                                SceneError::new(
+                                    "humanoit_geometry",
+                                    format!("{item_id} part {part_idx} 缺少 positions"),
+                                )
+                            })?;
+                    let indices =
+                        part.get("indices")
+                            .and_then(Value::as_array)
+                            .ok_or_else(|| {
+                                SceneError::new(
+                                    "humanoit_geometry",
+                                    format!("{item_id} part {part_idx} 缺少 indices"),
+                                )
+                            })?;
                     let vertices: Result<Vec<f32>, SceneError> = positions
                         .iter()
                         .map(|v| {
-                            let n = v.as_f64().ok_or_else(|| SceneError::new("humanoit_geometry", "positions 含非数值"))?;
+                            let n = v.as_f64().ok_or_else(|| {
+                                SceneError::new("humanoit_geometry", "positions 含非数值")
+                            })?;
                             Ok(n as f32)
                         })
                         .collect();
@@ -152,7 +194,9 @@ pub fn parse_humanoit(
                     let idx: Result<Vec<u32>, SceneError> = indices
                         .iter()
                         .map(|v| {
-                            let n = v.as_u64().ok_or_else(|| SceneError::new("humanoit_geometry", "indices 含非整数"))?;
+                            let n = v.as_u64().ok_or_else(|| {
+                                SceneError::new("humanoit_geometry", "indices 含非整数")
+                            })?;
                             Ok(n as u32)
                         })
                         .collect();
@@ -182,7 +226,11 @@ pub fn parse_humanoit(
         })
         .collect::<Result<Vec<_>, _>>()?;
 
-    progress(LoadProgress::new(LoadPhase::BindMaterials, 68, "收拢材质与附件"));
+    progress(LoadProgress::new(
+        LoadPhase::BindMaterials,
+        68,
+        "收拢材质与附件",
+    ));
     let mut materials = Vec::with_capacity(per_item.len());
     let mut meshes = Vec::new();
     for (mat, item_meshes) in per_item {

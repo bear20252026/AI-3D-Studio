@@ -16,14 +16,16 @@ use serde::de::DeserializeOwned;
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 
+use studio_characters::{
+    build_character, report_json_summary, run_character_stress, ten_finger_action, BodyType,
+};
+use studio_creators::{default_registry, pipeline_summary, run_creation_pipeline};
 use studio_geometry::{demo_character_document, make_sword_mesh, GeometryDocument};
 use studio_revisions::{RevisionManager, RevisionStore};
 use studio_script::{run_python_script, ScriptPolicy};
-use studio_characters::{build_character, run_character_stress, report_json_summary, ten_finger_action, BodyType};
-use studio_creators::{default_registry, pipeline_summary, run_creation_pipeline};
 use studio_validation::{
-    canonical_views, evaluate_feedback_round, report_summary, save_round_report, ActionSpec, CameraSpec,
-    FeedbackConfig, StaticVisualReviewer, VisualIssue, VisualReviewer,
+    canonical_views, evaluate_feedback_round, report_summary, save_round_report, ActionSpec,
+    CameraSpec, FeedbackConfig, StaticVisualReviewer, VisualIssue, VisualReviewer,
 };
 
 /// 内嵌命令清单（CLI / MCP / Python SDK 共用）。
@@ -61,7 +63,9 @@ pub fn registry() -> &'static CommandRegistry {
 }
 
 /// 命令清单 JSON（`studio commands` 输出与 Python SDK 对比使用）。
-pub fn registry_value() -> Value { serde_json::to_value(registry()).expect("serialize registry") }
+pub fn registry_value() -> Value {
+    serde_json::to_value(registry()).expect("serialize registry")
+}
 
 pub fn find(name: &str) -> Option<&'static CommandSpec> {
     registry().commands.iter().find(|c| c.name == name)
@@ -77,40 +81,66 @@ pub struct CommandError {
 
 impl CommandError {
     pub fn new(code: &str, message: impl Into<String>) -> Self {
-        Self { code: code.to_string(), message: message.into(), details: json!({}) }
+        Self {
+            code: code.to_string(),
+            message: message.into(),
+            details: json!({}),
+        }
     }
     pub fn with_details(code: &str, message: impl Into<String>, details: Value) -> Self {
-        Self { code: code.to_string(), message: message.into(), details }
+        Self {
+            code: code.to_string(),
+            message: message.into(),
+            details,
+        }
     }
 }
 impl std::fmt::Display for CommandError {
-    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result { write!(f, "{}: {}", self.code, self.message) }
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        write!(f, "{}: {}", self.code, self.message)
+    }
 }
 impl std::error::Error for CommandError {}
 impl From<studio_revisions::RevisionError> for CommandError {
-    fn from(e: studio_revisions::RevisionError) -> Self { Self::with_details(&e.code, e.message, e.details) }
+    fn from(e: studio_revisions::RevisionError) -> Self {
+        Self::with_details(&e.code, e.message, e.details)
+    }
 }
 impl From<studio_script::ScriptError> for CommandError {
-    fn from(e: studio_script::ScriptError) -> Self { Self::new(&e.code, e.message) }
+    fn from(e: studio_script::ScriptError) -> Self {
+        Self::new(&e.code, e.message)
+    }
 }
 
 fn parse<T: DeserializeOwned>(params: &Value) -> Result<T, CommandError> {
-    serde_json::from_value(params.clone()).map_err(|e| CommandError::new("invalid_argument", format!("参数解析失败: {e}")))
+    serde_json::from_value(params.clone())
+        .map_err(|e| CommandError::new("invalid_argument", format!("参数解析失败: {e}")))
 }
 
 fn req_str(params: &Value, key: &str) -> Result<String, CommandError> {
-    params.get(key).and_then(Value::as_str).map(|s| s.to_string())
+    params
+        .get(key)
+        .and_then(Value::as_str)
+        .map(|s| s.to_string())
         .filter(|s| !s.is_empty())
         .ok_or_else(|| CommandError::new("invalid_argument", format!("缺少字符串参数: {key}")))
 }
 
 fn opt_str(params: &Value, key: &str) -> Option<String> {
-    params.get(key).and_then(Value::as_str).filter(|s| !s.is_empty()).map(|s| s.to_string())
+    params
+        .get(key)
+        .and_then(Value::as_str)
+        .filter(|s| !s.is_empty())
+        .map(|s| s.to_string())
 }
 
 fn resolve_path(root: &Path, raw: &str) -> PathBuf {
     let p = PathBuf::from(raw);
-    if p.is_absolute() { p } else { root.join(p) }
+    if p.is_absolute() {
+        p
+    } else {
+        root.join(p)
+    }
 }
 
 fn store_path(root: &Path, params: &Value) -> PathBuf {
@@ -125,7 +155,8 @@ pub fn execute_local(work_root: &Path, name: &str, params: &Value) -> Result<Val
     match name {
         "geometry.read" => {
             let path = resolve_path(work_root, &req_str(params, "path")?);
-            let doc = GeometryDocument::read(&path).map_err(|e| CommandError::new("geometry_invalid", e))?;
+            let doc = GeometryDocument::read(&path)
+                .map_err(|e| CommandError::new("geometry_invalid", e))?;
             Ok(json!({
                 "path": path.display().to_string(),
                 "objects": doc.list_objects(),
@@ -136,40 +167,69 @@ pub fn execute_local(work_root: &Path, name: &str, params: &Value) -> Result<Val
         }
         "geometry.create_document" => {
             let path = resolve_path(work_root, &req_str(params, "path")?);
-            let doc = demo_character_document().map_err(|e| CommandError::new("geometry_invalid", e))?;
-            doc.write_atomic(&path).map_err(|e| CommandError::new("geometry_invalid", e))?;
-            Ok(json!({"path": path.display().to_string(), "objects": doc.list_objects(), "bones": doc.bones_summary(), "materials": doc.materials}))
+            let doc =
+                demo_character_document().map_err(|e| CommandError::new("geometry_invalid", e))?;
+            doc.write_atomic(&path)
+                .map_err(|e| CommandError::new("geometry_invalid", e))?;
+            Ok(
+                json!({"path": path.display().to_string(), "objects": doc.list_objects(), "bones": doc.bones_summary(), "materials": doc.materials}),
+            )
         }
         "geometry.write_mesh" => {
             let path = resolve_path(work_root, &req_str(params, "path")?);
             let mut doc = if path.exists() {
-                GeometryDocument::read(&path).map_err(|e| CommandError::new("geometry_invalid", e))?
-            } else { GeometryDocument::new() };
+                GeometryDocument::read(&path)
+                    .map_err(|e| CommandError::new("geometry_invalid", e))?
+            } else {
+                GeometryDocument::new()
+            };
             let id = req_str(params, "id")?;
             let mesh_name = opt_str(params, "name").unwrap_or_else(|| id.clone());
-            let vertices: Vec<f32> = parse(params.get("vertices").ok_or_else(|| CommandError::new("invalid_argument", "缺少 vertices"))?)?;
-            let indices: Vec<u32> = parse(params.get("indices").ok_or_else(|| CommandError::new("invalid_argument", "缺少 indices"))?)?;
-            let normals: Vec<f32> = match params.get("normals") { Some(v) if !v.is_null() => parse(v)?, _ => vec![] };
-            let uvs: Vec<f32> = match params.get("uvs") { Some(v) if !v.is_null() => parse(v)?, _ => vec![] };
+            let vertices: Vec<f32> = parse(
+                params
+                    .get("vertices")
+                    .ok_or_else(|| CommandError::new("invalid_argument", "缺少 vertices"))?,
+            )?;
+            let indices: Vec<u32> = parse(
+                params
+                    .get("indices")
+                    .ok_or_else(|| CommandError::new("invalid_argument", "缺少 indices"))?,
+            )?;
+            let normals: Vec<f32> = match params.get("normals") {
+                Some(v) if !v.is_null() => parse(v)?,
+                _ => vec![],
+            };
+            let uvs: Vec<f32> = match params.get("uvs") {
+                Some(v) if !v.is_null() => parse(v)?,
+                _ => vec![],
+            };
             let material = opt_str(params, "material");
             doc.write_mesh(&id, &mesh_name, vertices, indices, normals, uvs, material)
                 .map_err(|e| CommandError::new("geometry_invalid", e))?;
-            doc.write_atomic(&path).map_err(|e| CommandError::new("geometry_invalid", e))?;
-            let obj = doc.get_object(&id).map_err(|e| CommandError::new("geometry_invalid", e))?.clone();
+            doc.write_atomic(&path)
+                .map_err(|e| CommandError::new("geometry_invalid", e))?;
+            let obj = doc
+                .get_object(&id)
+                .map_err(|e| CommandError::new("geometry_invalid", e))?
+                .clone();
             Ok(json!({"path": path.display().to_string(), "object": obj}))
         }
         "geometry.add_sword" => {
             let path = resolve_path(work_root, &req_str(params, "path")?);
-            let mut doc = GeometryDocument::read(&path).map_err(|e| CommandError::new("geometry_invalid", e))?;
+            let mut doc = GeometryDocument::read(&path)
+                .map_err(|e| CommandError::new("geometry_invalid", e))?;
             let obj_id = opt_str(params, "object_id").unwrap_or_else(|| "obj:weapon:sword".into());
             let obj_name = opt_str(params, "name").unwrap_or_else(|| "Sword".into());
             let mut sword = make_sword_mesh(&obj_name);
             sword.id = obj_id.clone();
-            doc.add_object(sword).map_err(|e| CommandError::new("geometry_conflict", e))?;
+            doc.add_object(sword)
+                .map_err(|e| CommandError::new("geometry_conflict", e))?;
             if let Some(bone) = opt_str(params, "bone_id") {
-                doc.bind_object_to_bone(&obj_id, &bone).map_err(|e| CommandError::new("geometry_invalid", e))?;
+                doc.bind_object_to_bone(&obj_id, &bone)
+                    .map_err(|e| CommandError::new("geometry_invalid", e))?;
             }
-            doc.write_atomic(&path).map_err(|e| CommandError::new("geometry_invalid", e))?;
+            doc.write_atomic(&path)
+                .map_err(|e| CommandError::new("geometry_invalid", e))?;
             let summary = doc.list_objects().into_iter().find(|o| o.id == obj_id);
             Ok(json!({"path": path.display().to_string(), "object": summary}))
         }
@@ -177,21 +237,30 @@ pub fn execute_local(work_root: &Path, name: &str, params: &Value) -> Result<Val
             let path = resolve_path(work_root, &req_str(params, "path")?);
             let object_id = req_str(params, "object_id")?;
             let bone_id = req_str(params, "bone_id")?;
-            let mut doc = GeometryDocument::read(&path).map_err(|e| CommandError::new("geometry_invalid", e))?;
-            doc.bind_object_to_bone(&object_id, &bone_id).map_err(|e| CommandError::new("geometry_invalid", e))?;
-            doc.write_atomic(&path).map_err(|e| CommandError::new("geometry_invalid", e))?;
+            let mut doc = GeometryDocument::read(&path)
+                .map_err(|e| CommandError::new("geometry_invalid", e))?;
+            doc.bind_object_to_bone(&object_id, &bone_id)
+                .map_err(|e| CommandError::new("geometry_invalid", e))?;
+            doc.write_atomic(&path)
+                .map_err(|e| CommandError::new("geometry_invalid", e))?;
             let summary = doc.list_objects().into_iter().find(|o| o.id == object_id);
-            Ok(json!({"path": path.display().to_string(), "object": summary, "bone_deps": doc.object_bone_dependencies(&object_id).unwrap_or_default()}))
+            Ok(
+                json!({"path": path.display().to_string(), "object": summary, "bone_deps": doc.object_bone_dependencies(&object_id).unwrap_or_default()}),
+            )
         }
         "geometry.list_objects" => {
             let path = resolve_path(work_root, &req_str(params, "path")?);
-            let doc = GeometryDocument::read(&path).map_err(|e| CommandError::new("geometry_invalid", e))?;
+            let doc = GeometryDocument::read(&path)
+                .map_err(|e| CommandError::new("geometry_invalid", e))?;
             Ok(json!({"path": path.display().to_string(), "objects": doc.list_objects()}))
         }
         "geometry.list_skeleton" => {
             let path = resolve_path(work_root, &req_str(params, "path")?);
-            let doc = GeometryDocument::read(&path).map_err(|e| CommandError::new("geometry_invalid", e))?;
-            Ok(json!({"path": path.display().to_string(), "bones": doc.bones_summary(), "materials": doc.materials}))
+            let doc = GeometryDocument::read(&path)
+                .map_err(|e| CommandError::new("geometry_invalid", e))?;
+            Ok(
+                json!({"path": path.display().to_string(), "bones": doc.bones_summary(), "materials": doc.materials}),
+            )
         }
         "revision.init" => {
             let mgr = RevisionManager::new(store_path(work_root, params));
@@ -201,20 +270,44 @@ pub fn execute_local(work_root: &Path, name: &str, params: &Value) -> Result<Val
         }
         "revision.fork" => {
             let mgr = RevisionManager::new(store_path(work_root, params));
-            let cand = mgr.fork(&req_str(params, "candidate_id")?, opt_str(params, "base_revision").as_deref(), &opt_str(params, "author").unwrap_or_else(|| "cli".into()))?;
+            let cand = mgr.fork(
+                &req_str(params, "candidate_id")?,
+                opt_str(params, "base_revision").as_deref(),
+                &opt_str(params, "author").unwrap_or_else(|| "cli".into()),
+            )?;
             Ok(serde_json::to_value(cand).unwrap_or(Value::Null))
         }
         "revision.edit_object" => {
             let mgr = RevisionManager::new(store_path(work_root, params));
-            let deps: Vec<String> = match params.get("bone_deps") { Some(v) if !v.is_null() => parse(v)?, _ => vec![] };
-            let payload = params.get("payload").cloned().ok_or_else(|| CommandError::new("invalid_argument", "缺少 payload"))?;
-            let cand = mgr.edit_object(&req_str(params, "candidate_id")?, &req_str(params, "object_id")?, payload, opt_str(params, "base_object_hash"), deps)?;
+            let deps: Vec<String> = match params.get("bone_deps") {
+                Some(v) if !v.is_null() => parse(v)?,
+                _ => vec![],
+            };
+            let payload = params
+                .get("payload")
+                .cloned()
+                .ok_or_else(|| CommandError::new("invalid_argument", "缺少 payload"))?;
+            let cand = mgr.edit_object(
+                &req_str(params, "candidate_id")?,
+                &req_str(params, "object_id")?,
+                payload,
+                opt_str(params, "base_object_hash"),
+                deps,
+            )?;
             Ok(serde_json::to_value(cand).unwrap_or(Value::Null))
         }
         "revision.edit_bone" => {
             let mgr = RevisionManager::new(store_path(work_root, params));
-            let payload = params.get("payload").cloned().ok_or_else(|| CommandError::new("invalid_argument", "缺少 payload"))?;
-            let cand = mgr.edit_bone(&req_str(params, "candidate_id")?, &req_str(params, "bone_id")?, payload, opt_str(params, "base_bone_hash"))?;
+            let payload = params
+                .get("payload")
+                .cloned()
+                .ok_or_else(|| CommandError::new("invalid_argument", "缺少 payload"))?;
+            let cand = mgr.edit_bone(
+                &req_str(params, "candidate_id")?,
+                &req_str(params, "bone_id")?,
+                payload,
+                opt_str(params, "base_bone_hash"),
+            )?;
             Ok(serde_json::to_value(cand).unwrap_or(Value::Null))
         }
         "revision.commit" => {
@@ -224,7 +317,10 @@ pub fn execute_local(work_root: &Path, name: &str, params: &Value) -> Result<Val
         }
         "revision.rollback" => {
             let mgr = RevisionManager::new(store_path(work_root, params));
-            let rev = mgr.rollback_to(&req_str(params, "revision_id")?, &opt_str(params, "author").unwrap_or_else(|| "cli".into()))?;
+            let rev = mgr.rollback_to(
+                &req_str(params, "revision_id")?,
+                &opt_str(params, "author").unwrap_or_else(|| "cli".into()),
+            )?;
             Ok(serde_json::to_value(rev).unwrap_or(Value::Null))
         }
         "revision.rollback_candidate" => {
@@ -246,11 +342,25 @@ pub fn execute_local(work_root: &Path, name: &str, params: &Value) -> Result<Val
             let root = resolve_path(work_root, &req_str(params, "root")?);
             let script = req_str(params, "script")?;
             let mut policy = ScriptPolicy::new(root);
-            if let Some(v) = params.get("allowed_paths") { if !v.is_null() { policy.allowed_paths = parse(v)?; } }
-            if let Some(v) = params.get("writable_paths") { if !v.is_null() { policy.writable_paths = parse(v)?; } }
-            if let Some(v) = params.get("allow_network").and_then(Value::as_bool) { policy.allow_network = v; }
-            if let Some(v) = params.get("memory_mb").and_then(Value::as_u64) { policy.memory_mb = v; }
-            if let Some(v) = params.get("timeout_ms").and_then(Value::as_u64) { policy.timeout_ms = v; }
+            if let Some(v) = params.get("allowed_paths") {
+                if !v.is_null() {
+                    policy.allowed_paths = parse(v)?;
+                }
+            }
+            if let Some(v) = params.get("writable_paths") {
+                if !v.is_null() {
+                    policy.writable_paths = parse(v)?;
+                }
+            }
+            if let Some(v) = params.get("allow_network").and_then(Value::as_bool) {
+                policy.allow_network = v;
+            }
+            if let Some(v) = params.get("memory_mb").and_then(Value::as_u64) {
+                policy.memory_mb = v;
+            }
+            if let Some(v) = params.get("timeout_ms").and_then(Value::as_u64) {
+                policy.timeout_ms = v;
+            }
             let result = run_python_script(&policy, &script)?;
             Ok(serde_json::to_value(result).unwrap_or(Value::Null))
         }
@@ -260,33 +370,43 @@ pub fn execute_local(work_root: &Path, name: &str, params: &Value) -> Result<Val
         "visual.status" => visual_status(),
         "character.stress" => {
             let dir = resolve_path(work_root, &req_str(params, "output_dir")?);
-            let rep = run_character_stress(&dir).map_err(|e| CommandError::new("character_stress_failed", e))?;
+            let rep = run_character_stress(&dir)
+                .map_err(|e| CommandError::new("character_stress_failed", e))?;
             Ok(report_json_summary(&rep))
         }
         "creation.generators" => {
-            let reg = default_registry().map_err(|e| CommandError::new("creator_registry_failed", e))?;
+            let reg =
+                default_registry().map_err(|e| CommandError::new("creator_registry_failed", e))?;
             Ok(json!({"generators": reg.list()}))
         }
         "creation.pipeline" => {
             let generator_id = req_str(params, "generator_id")?;
             let out_dir = resolve_path(work_root, &req_str(params, "output_dir")?);
             let gen_params = params.get("params").cloned().unwrap_or_else(|| json!({}));
-            let reg = default_registry().map_err(|e| CommandError::new("creator_registry_failed", e))?;
+            let reg =
+                default_registry().map_err(|e| CommandError::new("creator_registry_failed", e))?;
             let rep = run_creation_pipeline(&reg, &generator_id, &gen_params, &out_dir)
                 .map_err(|e| CommandError::new("creation_failed", e))?;
             Ok(pipeline_summary(&rep))
         }
         "character.ten_fingers" => {
             let frames = params.get("frames").and_then(Value::as_u64).unwrap_or(6) as u32;
-            let body = match opt_str(params, "body_type").as_deref() { Some("slim") => BodyType::Slim, Some("heavy") => BodyType::Heavy, _ => BodyType::Standard };
-            let mut build = build_character(body).map_err(|e| CommandError::new("character_build_failed", e))?;
+            let body = match opt_str(params, "body_type").as_deref() {
+                Some("slim") => BodyType::Slim,
+                Some("heavy") => BodyType::Heavy,
+                _ => BodyType::Standard,
+            };
+            let mut build = build_character(body)
+                .map_err(|e| CommandError::new("character_build_failed", e))?;
             build.equip_all();
             Ok(serde_json::to_value(ten_finger_action(&build, frames)).unwrap_or(Value::Null))
         }
-        other => Err(CommandError::new("unknown_command", format!("未知本地命令: {other}"))),
+        other => Err(CommandError::new(
+            "unknown_command",
+            format!("未知本地命令: {other}"),
+        )),
     }
 }
-
 
 fn feedback_cameras(params: &Value) -> (Vec<CameraSpec>, Vec<CameraSpec>) {
     let w = params.get("width").and_then(Value::as_u64).unwrap_or(256) as u32;
@@ -302,7 +422,13 @@ fn parse_camera_specs(params: &Value) -> Vec<CameraSpec> {
     if let Some(arr) = params.get("art_reference").and_then(Value::as_array) {
         let mut out = cams.clone();
         for (i, v) in arr.iter().enumerate() {
-            if let Ok(spec) = serde_json::from_value::<CameraSpec>(v.clone()) { if i < out.len() { out[i] = spec; } else { out.push(spec); } }
+            if let Ok(spec) = serde_json::from_value::<CameraSpec>(v.clone()) {
+                if i < out.len() {
+                    out[i] = spec;
+                } else {
+                    out.push(spec);
+                }
+            }
         }
         return out;
     }
@@ -314,7 +440,10 @@ fn visual_status() -> Result<Value, CommandError> {
     let (provider, reason) = if configured {
         ("http-json", "已配置 HTTP JSON 视觉评审端点；仅在 feedback.round 调用时发起请求，未在状态查询中执行评审")
     } else {
-        ("unconfigured", "未配置视觉评审服务：STUDIO_VISUAL_REVIEW_ENDPOINT 未设置或为空；视觉评审未执行")
+        (
+            "unconfigured",
+            "未配置视觉评审服务：STUDIO_VISUAL_REVIEW_ENDPOINT 未设置或为空；视觉评审未执行",
+        )
     };
     // 不返回 endpoint 字符串，避免其中可能携带的 key / query 泄露。
     Ok(json!({
@@ -328,20 +457,32 @@ fn feedback_render(work_root: &Path, params: &Value) -> Result<Value, CommandErr
     let path = resolve_path(work_root, &req_str(params, "geometry_path")?);
     let out_dir = resolve_path(work_root, &req_str(params, "output_dir")?);
     std::fs::create_dir_all(&out_dir).map_err(|e| CommandError::new("io", e.to_string()))?;
-    let doc = GeometryDocument::read(&path).map_err(|e| CommandError::new("geometry_invalid", e))?;
+    let doc =
+        GeometryDocument::read(&path).map_err(|e| CommandError::new("geometry_invalid", e))?;
     let (cams, refs) = feedback_cameras(params);
-    let tol = params.get("camera_tolerance").and_then(Value::as_f64).unwrap_or(0.01) as f32;
+    let tol = params
+        .get("camera_tolerance")
+        .and_then(Value::as_f64)
+        .unwrap_or(0.01) as f32;
     let art = parse_camera_specs(params);
     let mut renders = Vec::new();
     let mut alignments = Vec::new();
     for cam in &cams {
-        let reference = art.iter().find(|r| r.name == cam.name).or_else(|| refs.iter().find(|r| r.name == cam.name)).cloned().unwrap_or_else(|| cam.clone());
+        let reference = art
+            .iter()
+            .find(|r| r.name == cam.name)
+            .or_else(|| refs.iter().find(|r| r.name == cam.name))
+            .cloned()
+            .unwrap_or_else(|| cam.clone());
         alignments.push(studio_validation::align_camera(&reference, cam, tol));
         let p = out_dir.join(format!("{}.png", cam.name));
-        let out = studio_validation::render_document_png(cam, &doc, &p).map_err(|e| CommandError::new("render_failed", e))?;
+        let out = studio_validation::render_document_png(cam, &doc, &p)
+            .map_err(|e| CommandError::new("render_failed", e))?;
         renders.push(out);
     }
-    Ok(json!({"geometry_path": path.display().to_string(), "cameras": cams, "camera_alignments": alignments, "renders": renders, "all_aligned": alignments.iter().all(|a| a.aligned)}))
+    Ok(
+        json!({"geometry_path": path.display().to_string(), "cameras": cams, "camera_alignments": alignments, "renders": renders, "all_aligned": alignments.iter().all(|a| a.aligned)}),
+    )
 }
 
 fn feedback_round(work_root: &Path, params: &Value) -> Result<Value, CommandError> {
@@ -358,45 +499,98 @@ fn feedback_round(work_root: &Path, params: &Value) -> Result<Value, CommandErro
     cfg.cameras = cams;
     cfg.art_reference_cameras = parse_camera_specs(params);
     let _ = refs;
-    if let Some(v) = params.get("camera_tolerance").and_then(Value::as_f64) { cfg.camera_tolerance = v as f32; }
+    if let Some(v) = params.get("camera_tolerance").and_then(Value::as_f64) {
+        cfg.camera_tolerance = v as f32;
+    }
     if let Some(arr) = params.get("pairs").and_then(Value::as_array) {
         for p in arr {
             let pair = if let Some(a) = p.as_array() {
-                if a.len() >= 2 { (a[0].as_str().unwrap_or("").to_string(), a[1].as_str().unwrap_or("").to_string()) } else { continue; }
-            } else if let (Some(a), Some(b)) = (p.get("a").and_then(Value::as_str), p.get("b").and_then(Value::as_str)) {
+                if a.len() >= 2 {
+                    (
+                        a[0].as_str().unwrap_or("").to_string(),
+                        a[1].as_str().unwrap_or("").to_string(),
+                    )
+                } else {
+                    continue;
+                }
+            } else if let (Some(a), Some(b)) = (
+                p.get("a").and_then(Value::as_str),
+                p.get("b").and_then(Value::as_str),
+            ) {
                 (a.to_string(), b.to_string())
-            } else { continue; };
-            if !pair.0.is_empty() && !pair.1.is_empty() { cfg.pairs.push(pair); }
+            } else {
+                continue;
+            };
+            if !pair.0.is_empty() && !pair.1.is_empty() {
+                cfg.pairs.push(pair);
+            }
         }
     }
     if let Some(arr) = params.get("actions").and_then(Value::as_array) {
         for a in arr {
-            let name = a.get("name").and_then(Value::as_str).unwrap_or("action").to_string();
+            let name = a
+                .get("name")
+                .and_then(Value::as_str)
+                .unwrap_or("action")
+                .to_string();
             let frames = a.get("frames").and_then(Value::as_u64).unwrap_or(1) as u32;
-            let moving_object = a.get("moving_object").and_then(Value::as_str).map(|s| s.to_string());
+            let moving_object = a
+                .get("moving_object")
+                .and_then(Value::as_str)
+                .map(|s| s.to_string());
             let mut total_offset = [0.0f32; 3];
             if let Some(o) = a.get("total_offset").and_then(Value::as_array) {
-                for i in 0..3.min(o.len()) { total_offset[i] = o[i].as_f64().unwrap_or(0.0) as f32; }
+                for i in 0..3.min(o.len()) {
+                    total_offset[i] = o[i].as_f64().unwrap_or(0.0) as f32;
+                }
             }
             let retained = a.get("retained").and_then(Value::as_bool).unwrap_or(false);
-            cfg.actions.push(ActionSpec { name, frames, moving_object, total_offset, retained });
+            cfg.actions.push(ActionSpec {
+                name,
+                frames,
+                moving_object,
+                total_offset,
+                retained,
+            });
         }
     }
-    if let Some(v) = params.get("max_intersecting_triangles").and_then(Value::as_u64) { cfg.max_intersecting_triangles = v as usize; }
-    if let Some(v) = params.get("max_persistent_frames").and_then(Value::as_u64) { cfg.max_persistent_frames = v as usize; }
-    if let Some(v) = params.get("max_penetration_depth").and_then(Value::as_f64) { cfg.max_penetration_depth = v as f32; }
-    if let Some(v) = params.get("retained_must_not_regress").and_then(Value::as_bool) { cfg.retained_must_not_regress = v; }
-    if let Some(v) = params.get("require_visual_review").and_then(Value::as_bool) { cfg.require_visual_review = v; }
-    cfg.visual_prompt = params.get("visual_prompt").and_then(Value::as_str).map(|s| s.to_string());
+    if let Some(v) = params
+        .get("max_intersecting_triangles")
+        .and_then(Value::as_u64)
+    {
+        cfg.max_intersecting_triangles = v as usize;
+    }
+    if let Some(v) = params.get("max_persistent_frames").and_then(Value::as_u64) {
+        cfg.max_persistent_frames = v as usize;
+    }
+    if let Some(v) = params.get("max_penetration_depth").and_then(Value::as_f64) {
+        cfg.max_penetration_depth = v as f32;
+    }
+    if let Some(v) = params
+        .get("retained_must_not_regress")
+        .and_then(Value::as_bool)
+    {
+        cfg.retained_must_not_regress = v;
+    }
+    if let Some(v) = params.get("require_visual_review").and_then(Value::as_bool) {
+        cfg.require_visual_review = v;
+    }
+    cfg.visual_prompt = params
+        .get("visual_prompt")
+        .and_then(Value::as_str)
+        .map(|s| s.to_string());
 
     let static_reviewer: Option<StaticVisualReviewer> = match params.get("visual_issues") {
         Some(v) if v.is_array() => {
-            let issues: Vec<VisualIssue> = serde_json::from_value(v.clone()).map_err(|e| CommandError::new("invalid_argument", format!("visual_issues 无效: {e}")))?;
+            let issues: Vec<VisualIssue> = serde_json::from_value(v.clone()).map_err(|e| {
+                CommandError::new("invalid_argument", format!("visual_issues 无效: {e}"))
+            })?;
             Some(StaticVisualReviewer::new(issues))
         }
         _ => None,
     };
-    let reviewer: Option<&dyn VisualReviewer> = static_reviewer.as_ref().map(|r| r as &dyn VisualReviewer);
+    let reviewer: Option<&dyn VisualReviewer> =
+        static_reviewer.as_ref().map(|r| r as &dyn VisualReviewer);
     let candidate_id = opt_str(params, "candidate_id");
     let rep = evaluate_feedback_round(&mgr, candidate_id.as_deref(), reviewer, &cfg)
         .map_err(|e| CommandError::new("feedback_failed", e))?;
@@ -404,9 +598,15 @@ fn feedback_round(work_root: &Path, params: &Value) -> Result<Value, CommandErro
     save_round_report(&rep, &report_path).map_err(|e| CommandError::new("io", e))?;
     let mut out = report_summary(&rep);
     if let Some(o) = out.as_object_mut() {
-        o.insert("report_path".into(), json!(report_path.display().to_string()));
+        o.insert(
+            "report_path".into(),
+            json!(report_path.display().to_string()),
+        );
         o.insert("output_dir".into(), json!(out_dir.display().to_string()));
-        o.insert("candidate_geometry_path".into(), json!(rep.candidate_geometry_path));
+        o.insert(
+            "candidate_geometry_path".into(),
+            json!(rep.candidate_geometry_path),
+        );
         o.insert("renders_candidate".into(), json!(rep.renders_candidate));
         o.insert("image_diff_totals".into(), json!(rep.image_diff_totals));
         o.insert("mesh_diff".into(), json!(rep.mesh_diff));
@@ -444,8 +644,12 @@ fn store_summary(store: &RevisionStore) -> Value {
 
 /// 端到端演示：生成剑 → 绑定 hand_r → 保存并重载 → 提交候选 revision → 回滚到父 revision。
 fn demo_sword_lifecycle(work_root: &Path, params: &Value) -> Result<Value, CommandError> {
-    let root = match opt_str(params, "root") { Some(r) => resolve_path(work_root, &r), None => work_root.to_path_buf() };
-    std::fs::create_dir_all(&root).map_err(|e| CommandError::new("io", format!("创建演示目录失败: {e}")))?;
+    let root = match opt_str(params, "root") {
+        Some(r) => resolve_path(work_root, &r),
+        None => work_root.to_path_buf(),
+    };
+    std::fs::create_dir_all(&root)
+        .map_err(|e| CommandError::new("io", format!("创建演示目录失败: {e}")))?;
     let geom_path = root.join("character.geom.json");
     let store_path = root.join("revisions.json");
     let candidate_id = opt_str(params, "candidate_id").unwrap_or_else(|| "cand-sword".into());
@@ -453,19 +657,32 @@ fn demo_sword_lifecycle(work_root: &Path, params: &Value) -> Result<Value, Comma
     let bone_id = opt_str(params, "bone_id").unwrap_or_else(|| "bone:hand_r".into());
 
     // 1) 基础角色文档 + 生成剑 + 绑定手部
-    let mut doc = demo_character_document().map_err(|e| CommandError::new("geometry_invalid", e))?;
+    let mut doc =
+        demo_character_document().map_err(|e| CommandError::new("geometry_invalid", e))?;
     let mut sword = make_sword_mesh("Sword");
     sword.id = object_id.clone();
-    doc.add_object(sword).map_err(|e| CommandError::new("geometry_invalid", e))?;
-    doc.bind_object_to_bone(&object_id, &bone_id).map_err(|e| CommandError::new("geometry_invalid", e))?;
-    doc.write_atomic(&geom_path).map_err(|e| CommandError::new("geometry_invalid", e))?;
+    doc.add_object(sword)
+        .map_err(|e| CommandError::new("geometry_invalid", e))?;
+    doc.bind_object_to_bone(&object_id, &bone_id)
+        .map_err(|e| CommandError::new("geometry_invalid", e))?;
+    doc.write_atomic(&geom_path)
+        .map_err(|e| CommandError::new("geometry_invalid", e))?;
 
     // 2) 重载并校验绑定
-    let reloaded = GeometryDocument::read(&geom_path).map_err(|e| CommandError::new("geometry_invalid", e))?;
-    let reloaded_obj = reloaded.get_object(&object_id).map_err(|e| CommandError::new("geometry_invalid", e))?.clone();
-    let deps = reloaded.object_bone_dependencies(&object_id).map_err(|e| CommandError::new("geometry_invalid", e))?;
+    let reloaded =
+        GeometryDocument::read(&geom_path).map_err(|e| CommandError::new("geometry_invalid", e))?;
+    let reloaded_obj = reloaded
+        .get_object(&object_id)
+        .map_err(|e| CommandError::new("geometry_invalid", e))?
+        .clone();
+    let deps = reloaded
+        .object_bone_dependencies(&object_id)
+        .map_err(|e| CommandError::new("geometry_invalid", e))?;
     if deps != vec![bone_id.clone()] {
-        return Err(CommandError::new("demo_failed", format!("重载后骨骼绑定不一致: {deps:?}")));
+        return Err(CommandError::new(
+            "demo_failed",
+            format!("重载后骨骼绑定不一致: {deps:?}"),
+        ));
     }
 
     // 3) revision 单一写端：初始化、fork、把剑对象与骨骼绑定写入候选并提交
@@ -474,22 +691,34 @@ fn demo_sword_lifecycle(work_root: &Path, params: &Value) -> Result<Value, Comma
     let store = mgr.load_store()?;
     let parent = store.current_revision.clone();
     let cand_name = if store.candidates.contains_key(&candidate_id) {
-        format!("{candidate_id}-{}", SystemTime::now().duration_since(UNIX_EPOCH).map(|d| d.as_millis()).unwrap_or(0))
-    } else { candidate_id.clone() };
+        format!(
+            "{candidate_id}-{}",
+            SystemTime::now()
+                .duration_since(UNIX_EPOCH)
+                .map(|d| d.as_millis())
+                .unwrap_or(0)
+        )
+    } else {
+        candidate_id.clone()
+    };
     mgr.fork(&cand_name, None, "demo")?;
     // 把骨骼与剑对象一起作为基准内容提交（若当前 revision 尚无 hand_r，则候选内也编辑骨骼）。
     if !mgr.state_at(None)?.bones.contains_key(&bone_id) {
         let bone_payload = json!({"id": bone_id, "name": "hand_r", "parent": "bone:spine"});
         mgr.edit_bone(&cand_name, &bone_id, bone_payload, None)?;
     }
-    let payload = serde_json::to_value(&reloaded_obj).map_err(|e| CommandError::new("internal", e.to_string()))?;
+    let payload = serde_json::to_value(&reloaded_obj)
+        .map_err(|e| CommandError::new("internal", e.to_string()))?;
     mgr.edit_object(&cand_name, &object_id, payload, None, deps.clone())?;
     let commit = mgr.commit(&cand_name)?;
     let committed_revision = commit.revision.id.clone();
 
     // 4) 从新 revision 状态重载对象，再回滚到父 revision
     let state_after = mgr.state_at(Some(&committed_revision))?;
-    let stored_after = state_after.objects.get(&object_id).cloned()
+    let stored_after = state_after
+        .objects
+        .get(&object_id)
+        .cloned()
         .ok_or_else(|| CommandError::new("demo_failed", "提交后的 revision 状态缺少剑对象"))?;
     let rollback = mgr.rollback_to(&parent, "demo")?;
     let state_after_rollback = mgr.state_at(Some(&rollback.id))?;
@@ -514,15 +743,30 @@ fn demo_sword_lifecycle(work_root: &Path, params: &Value) -> Result<Value, Comma
 
 /// 调用 host 协议命令（Unix socket 或 Windows named pipe；统一通过 `studio-transport`）。
 pub fn host_call(endpoint: &str, name: &str, args: &Value) -> Result<Value, CommandError> {
-    let spec = find(name).ok_or_else(|| CommandError::new("unknown_command", format!("未知命令: {name}")))?;
-    let method = spec.method.clone().ok_or_else(|| CommandError::new("invalid_command", format!("命令 {name} 未声明 method")))?;
+    let spec = find(name)
+        .ok_or_else(|| CommandError::new("unknown_command", format!("未知命令: {name}")))?;
+    let method = spec.method.clone().ok_or_else(|| {
+        CommandError::new("invalid_command", format!("命令 {name} 未声明 method"))
+    })?;
     let mut params = args.clone();
-    let session_id = params.get("session_id").and_then(Value::as_str).map(|s| s.to_string());
-    if let Some(obj) = params.as_object_mut() { obj.remove("session_id"); }
+    let session_id = params
+        .get("session_id")
+        .and_then(Value::as_str)
+        .map(|s| s.to_string());
+    if let Some(obj) = params.as_object_mut() {
+        obj.remove("session_id");
+    }
     if name == "hello" && params.get("client_protocol_version").is_none() {
         params = json!({"client_protocol_version": 1, "client": {"name": "studio-mcp", "version": env!("CARGO_PKG_VERSION")}});
     }
-    let req_id = format!("req-mcp{}-{}", std::process::id(), SystemTime::now().duration_since(UNIX_EPOCH).map(|d| d.as_nanos()).unwrap_or(0));
+    let req_id = format!(
+        "req-mcp{}-{}",
+        std::process::id(),
+        SystemTime::now()
+            .duration_since(UNIX_EPOCH)
+            .map(|d| d.as_nanos())
+            .unwrap_or(0)
+    );
     let envelope = json!({
         "protocol_version": 1,
         "request_id": req_id,
@@ -530,27 +774,52 @@ pub fn host_call(endpoint: &str, name: &str, args: &Value) -> Result<Value, Comm
         "method": method,
         "params": params,
     });
-    let line = serde_json::to_string(&envelope).map_err(|e| CommandError::new("internal", e.to_string()))?;
+    let line = serde_json::to_string(&envelope)
+        .map_err(|e| CommandError::new("internal", e.to_string()))?;
     let raw = studio_transport::roundtrip_ndjson(endpoint, &line, Duration::from_secs(10))
-        .map_err(|e| CommandError::new("daemon_unavailable", format!("host 端点 {endpoint} 通信失败: {e}")))?;
-    let resp: Value = serde_json::from_str(raw.trim()).map_err(|e| CommandError::new("malformed_response", format!("host 响应不是合法 JSON: {e}")))?;
+        .map_err(|e| {
+            CommandError::new(
+                "daemon_unavailable",
+                format!("host 端点 {endpoint} 通信失败: {e}"),
+            )
+        })?;
+    let resp: Value = serde_json::from_str(raw.trim()).map_err(|e| {
+        CommandError::new("malformed_response", format!("host 响应不是合法 JSON: {e}"))
+    })?;
     if resp.get("ok").and_then(Value::as_bool) == Some(true) {
         Ok(resp.get("result").cloned().unwrap_or(Value::Null))
     } else {
         let err = resp.get("error").cloned().unwrap_or(Value::Null);
         Err(CommandError::with_details(
-            err.get("code").and_then(Value::as_str).unwrap_or("internal"),
-            err.get("message").and_then(Value::as_str).unwrap_or("host 返回错误"),
+            err.get("code")
+                .and_then(Value::as_str)
+                .unwrap_or("internal"),
+            err.get("message")
+                .and_then(Value::as_str)
+                .unwrap_or("host 返回错误"),
             err.get("details").cloned().unwrap_or(json!({})),
         ))
     }
 }
 
 /// 统一执行入口：本地命令直接执行；host 命令在提供 endpoint 时转发。
-pub fn execute_tool(work_root: &Path, endpoint: Option<&str>, name: &str, args: &Value) -> Result<Value, CommandError> {
-    let spec = find(name).ok_or_else(|| CommandError::new("unknown_command", format!("未知命令: {name}")))?;
+pub fn execute_tool(
+    work_root: &Path,
+    endpoint: Option<&str>,
+    name: &str,
+    args: &Value,
+) -> Result<Value, CommandError> {
+    let spec = find(name)
+        .ok_or_else(|| CommandError::new("unknown_command", format!("未知命令: {name}")))?;
     if spec.transport == "host" {
-        let ep = endpoint.ok_or_else(|| CommandError::new("host_endpoint_missing", format!("命令 {name} 需要 --endpoint 指向 studiod 的 Unix socket 或 Windows named pipe")))?;
+        let ep = endpoint.ok_or_else(|| {
+            CommandError::new(
+                "host_endpoint_missing",
+                format!(
+                    "命令 {name} 需要 --endpoint 指向 studiod 的 Unix socket 或 Windows named pipe"
+                ),
+            )
+        })?;
         host_call(ep, name, args)
     } else {
         execute_local(work_root, name, args)
@@ -562,7 +831,10 @@ pub fn validate_args(spec: &CommandSpec, args: &Value) -> Result<(), CommandErro
     if let Some(required) = spec.input_schema.get("required").and_then(Value::as_array) {
         for key in required.iter().filter_map(Value::as_str) {
             if args.get(key).map(Value::is_null).unwrap_or(true) {
-                return Err(CommandError::new("invalid_argument", format!("命令 {} 缺少必填参数 {}", spec.name, key)));
+                return Err(CommandError::new(
+                    "invalid_argument",
+                    format!("命令 {} 缺少必填参数 {}", spec.name, key),
+                ));
             }
         }
     }
@@ -574,7 +846,14 @@ mod tests {
     use super::*;
 
     fn tmp_root(tag: &str) -> PathBuf {
-        let dir = std::env::temp_dir().join(format!("studio-cmd-{tag}-{}-{}", std::process::id(), SystemTime::now().duration_since(UNIX_EPOCH).unwrap().as_nanos()));
+        let dir = std::env::temp_dir().join(format!(
+            "studio-cmd-{tag}-{}-{}",
+            std::process::id(),
+            SystemTime::now()
+                .duration_since(UNIX_EPOCH)
+                .unwrap()
+                .as_nanos()
+        ));
         std::fs::create_dir_all(&dir).unwrap();
         dir
     }
@@ -585,11 +864,27 @@ mod tests {
         assert_eq!(reg.protocol_version, 1);
         assert!(reg.commands.len() >= 20);
         for c in &reg.commands {
-            assert!(c.transport == "host" || c.transport == "local", "{}", c.name);
-            assert!(c.input_schema.get("type").and_then(Value::as_str) == Some("object"), "{}", c.name);
+            assert!(
+                c.transport == "host" || c.transport == "local",
+                "{}",
+                c.name
+            );
+            assert!(
+                c.input_schema.get("type").and_then(Value::as_str) == Some("object"),
+                "{}",
+                c.name
+            );
         }
         let names: Vec<&str> = reg.commands.iter().map(|c| c.name.as_str()).collect();
-        for need in ["hello", "metrics", "geometry.add_sword", "geometry.bind_bone", "revision.commit", "script.run", "demo.sword_lifecycle"] {
+        for need in [
+            "hello",
+            "metrics",
+            "geometry.add_sword",
+            "geometry.bind_bone",
+            "revision.commit",
+            "script.run",
+            "demo.sword_lifecycle",
+        ] {
             assert!(names.contains(&need), "缺少命令 {need}");
         }
     }
@@ -601,29 +896,59 @@ mod tests {
         assert_eq!(res["ok"], true);
         assert_eq!(res["bone_deps"], json!(["bone:hand_r"]));
         assert_eq!(res["sword_present_after_rollback"], false);
-        assert!(res["committed_revision"].as_str().unwrap().starts_with("rev-"));
+        assert!(res["committed_revision"]
+            .as_str()
+            .unwrap()
+            .starts_with("rev-"));
         assert!(res["rollback_of"].is_string());
         let geom = GeometryDocument::read(&root.join("character.geom.json")).unwrap();
-        assert_eq!(geom.object_bone_dependencies("obj:weapon:sword").unwrap(), vec!["bone:hand_r"]);
+        assert_eq!(
+            geom.object_bone_dependencies("obj:weapon:sword").unwrap(),
+            vec!["bone:hand_r"]
+        );
         // 统一命令层逐步调用也一致：list_objects 可读。
-        let listed = execute_local(&root, "geometry.list_objects", &json!({"path": "character.geom.json"})).unwrap();
-        assert!(listed["objects"].as_array().unwrap().iter().any(|o| o["id"] == "obj:weapon:sword"));
+        let listed = execute_local(
+            &root,
+            "geometry.list_objects",
+            &json!({"path": "character.geom.json"}),
+        )
+        .unwrap();
+        assert!(listed["objects"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .any(|o| o["id"] == "obj:weapon:sword"));
         let _ = std::fs::remove_dir_all(root);
     }
 
     #[test]
     fn geometry_commands_create_document_write_mesh_and_bind() {
         let root = tmp_root("geom");
-        execute_local(&root, "geometry.create_document", &json!({"path": "c.geom.json"})).unwrap();
-        execute_local(&root, "geometry.write_mesh", &json!({
-            "path": "c.geom.json", "id": "obj:test:tri", "name": "Tri",
-            "vertices": [0.0,0.0,0.0, 1.0,0.0,0.0, 0.0,1.0,0.0],
-            "indices": [0,1,2],
-            "normals": [0.0,0.0,1.0, 0.0,0.0,1.0, 0.0,0.0,1.0],
-            "uvs": [0.0,0.0, 1.0,0.0, 0.0,1.0],
-            "material": "mat:steel"
-        })).unwrap();
-        let bound = execute_local(&root, "geometry.bind_bone", &json!({"path": "c.geom.json", "object_id": "obj:test:tri", "bone_id": "bone:hand_r"})).unwrap();
+        execute_local(
+            &root,
+            "geometry.create_document",
+            &json!({"path": "c.geom.json"}),
+        )
+        .unwrap();
+        execute_local(
+            &root,
+            "geometry.write_mesh",
+            &json!({
+                "path": "c.geom.json", "id": "obj:test:tri", "name": "Tri",
+                "vertices": [0.0,0.0,0.0, 1.0,0.0,0.0, 0.0,1.0,0.0],
+                "indices": [0,1,2],
+                "normals": [0.0,0.0,1.0, 0.0,0.0,1.0, 0.0,0.0,1.0],
+                "uvs": [0.0,0.0, 1.0,0.0, 0.0,1.0],
+                "material": "mat:steel"
+            }),
+        )
+        .unwrap();
+        let bound = execute_local(
+            &root,
+            "geometry.bind_bone",
+            &json!({"path": "c.geom.json", "object_id": "obj:test:tri", "bone_id": "bone:hand_r"}),
+        )
+        .unwrap();
         assert_eq!(bound["bone_deps"], json!(["bone:hand_r"]));
         let read = execute_local(&root, "geometry.read", &json!({"path": "c.geom.json"})).unwrap();
         assert!(read["document"]["objects"].as_array().unwrap().len() == 1);
@@ -637,32 +962,76 @@ mod tests {
         // 先在 main 上提交基础 hand_r 骨骼（rev-1），作为两个独立候选的公共基准。
         execute_local(&root, "revision.fork", &json!({"candidate_id":"seed"})).unwrap();
         execute_local(&root, "revision.edit_bone", &json!({"candidate_id":"seed","bone_id":"bone:hand_r","payload":{"pos":[0.28,1.1,0.0]}})).unwrap();
-        let seed = execute_local(&root, "revision.commit", &json!({"candidate_id":"seed"})).unwrap();
+        let seed =
+            execute_local(&root, "revision.commit", &json!({"candidate_id":"seed"})).unwrap();
         assert_eq!(seed["revision"]["id"], "rev-1");
         // 候选 A 修改共享骨骼 hand_r 并提交（rev-2）。
-        execute_local(&root, "revision.fork", &json!({"candidate_id":"a","base_revision":"rev-1"})).unwrap();
-        execute_local(&root, "revision.edit_bone", &json!({"candidate_id":"a","bone_id":"bone:hand_r","payload":{"pos":[0.3,1.2,0.0]}})).unwrap();
+        execute_local(
+            &root,
+            "revision.fork",
+            &json!({"candidate_id":"a","base_revision":"rev-1"}),
+        )
+        .unwrap();
+        execute_local(
+            &root,
+            "revision.edit_bone",
+            &json!({"candidate_id":"a","bone_id":"bone:hand_r","payload":{"pos":[0.3,1.2,0.0]}}),
+        )
+        .unwrap();
         let a = execute_local(&root, "revision.commit", &json!({"candidate_id":"a"})).unwrap();
         assert_eq!(a["revision"]["id"], "rev-2");
         // 候选 B 仍基于 rev-1，编辑依赖 hand_r 的剑对象 → 同骨骼依赖冲突，拒绝且候选保留。
-        execute_local(&root, "revision.fork", &json!({"candidate_id":"b","base_revision":"rev-1"})).unwrap();
+        execute_local(
+            &root,
+            "revision.fork",
+            &json!({"candidate_id":"b","base_revision":"rev-1"}),
+        )
+        .unwrap();
         execute_local(&root, "revision.edit_object", &json!({"candidate_id":"b","object_id":"obj:sword","payload":{"v":1},"bone_deps":["bone:hand_r"]})).unwrap();
-        let err = execute_local(&root, "revision.commit", &json!({"candidate_id":"b"})).unwrap_err();
+        let err =
+            execute_local(&root, "revision.commit", &json!({"candidate_id":"b"})).unwrap_err();
         assert_eq!(err.code, "revision_conflict");
-        assert!(err.details["conflicts"].as_array().unwrap().iter().any(|c| c["code"] == "shared_bone_dependency_conflict" && c["bone_id"] == "bone:hand_r"));
+        assert!(err.details["conflicts"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .any(
+                |c| c["code"] == "shared_bone_dependency_conflict" && c["bone_id"] == "bone:hand_r"
+            ));
         let shown = execute_local(&root, "revision.show", &json!({})).unwrap();
-        let cand = shown["candidates"].as_array().unwrap().iter().find(|c| c["id"] == "b").unwrap();
+        let cand = shown["candidates"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|c| c["id"] == "b")
+            .unwrap();
         assert_eq!(cand["status"], "rejected");
         assert_eq!(cand["edited_objects"], json!(["obj:sword"]));
         assert_eq!(shown["current_revision"], "rev-2");
         // 回退候选后重新基于当前版本 fork 合并。
-        let reset = execute_local(&root, "revision.rollback_candidate", &json!({"candidate_id":"b"})).unwrap();
+        let reset = execute_local(
+            &root,
+            "revision.rollback_candidate",
+            &json!({"candidate_id":"b"}),
+        )
+        .unwrap();
         assert_eq!(reset["status"], "active");
-        execute_local(&root, "revision.fork", &json!({"candidate_id":"b2","base_revision":"rev-2"})).unwrap();
+        execute_local(
+            &root,
+            "revision.fork",
+            &json!({"candidate_id":"b2","base_revision":"rev-2"}),
+        )
+        .unwrap();
         execute_local(&root, "revision.edit_object", &json!({"candidate_id":"b2","object_id":"obj:sword","payload":{"v":1},"bone_deps":["bone:hand_r"]})).unwrap();
-        let committed = execute_local(&root, "revision.commit", &json!({"candidate_id":"b2"})).unwrap();
+        let committed =
+            execute_local(&root, "revision.commit", &json!({"candidate_id":"b2"})).unwrap();
         assert_eq!(committed["revision"]["id"], "rev-3");
-        let rb = execute_local(&root, "revision.rollback", &json!({"revision_id":"rev-2","author":"test"})).unwrap();
+        let rb = execute_local(
+            &root,
+            "revision.rollback",
+            &json!({"revision_id":"rev-2","author":"test"}),
+        )
+        .unwrap();
         assert_eq!(rb["rolled_back_to"], "rev-2");
         assert_eq!(rb["id"], "rev-4");
         assert!(rb["state"]["objects"].get("obj:sword").is_none());
@@ -672,10 +1041,15 @@ mod tests {
     #[test]
     fn script_run_command_reports_isolation_fields() {
         let root = tmp_root("script");
-        let res = execute_local(&root, "script.run", &json!({
-            "root": "sandbox", "script": "open('a.txt','w').write('hi')\nprint('ok')\n",
-            "writable_paths": ["."], "timeout_ms": 3000
-        })).unwrap();
+        let res = execute_local(
+            &root,
+            "script.run",
+            &json!({
+                "root": "sandbox", "script": "open('a.txt','w').write('hi')\nprint('ok')\n",
+                "writable_paths": ["."], "timeout_ms": 3000
+            }),
+        )
+        .unwrap();
         assert_eq!(res["exit_code"], 0);
         assert_eq!(res["policy"]["process_isolated"], true);
         let _ = std::fs::remove_dir_all(root);
@@ -687,8 +1061,18 @@ mod tests {
         assert_eq!(st["status"], "not_executed");
         assert_eq!(st["executed"], false);
         let configured = st["endpoint_configured"].as_bool().unwrap();
-        assert_eq!(st["provider"], if configured { "http-json" } else { "unconfigured" });
-        assert!(st.get("endpoint").is_none(), "must not expose endpoint string");
+        assert_eq!(
+            st["provider"],
+            if configured {
+                "http-json"
+            } else {
+                "unconfigured"
+            }
+        );
+        assert!(
+            st.get("endpoint").is_none(),
+            "must not expose endpoint string"
+        );
         assert!(st.get("api_key").is_none(), "must not expose api key");
         let text = st.to_string();
         assert!(!text.contains("STUDIO_VISUAL_REVIEW_API_KEY="));

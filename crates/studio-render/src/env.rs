@@ -70,7 +70,11 @@ mod tests {
 
     #[test]
     fn preset_directions_are_unit_length() {
-        for preset in [EnvironmentPreset::Studio, EnvironmentPreset::Procedural, EnvironmentPreset::None] {
+        for preset in [
+            EnvironmentPreset::Studio,
+            EnvironmentPreset::Procedural,
+            EnvironmentPreset::None,
+        ] {
             let env = EnvironmentLighting::from_preset(preset);
             for d in [env.key_dir, env.fill_dir, env.rim_dir] {
                 assert!((Vec3::from_array(d).length() - 1.0).abs() < 1e-5);

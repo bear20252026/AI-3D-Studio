@@ -51,9 +51,7 @@ pub mod worker;
 // —— 顶层常用类型重导出 ——
 
 pub use capture::{CameraPoint, CameraSpec, CaptureImage, CaptureMetadata};
-pub use enums::{
-    ErrorCode, LoadPhase, Method, RenderBackend, TaskStatus, Topic,
-};
+pub use enums::{ErrorCode, LoadPhase, Method, RenderBackend, TaskStatus, Topic};
 pub use envelope::{RequestEnvelope, ResponseEnvelope};
 pub use error::{AssetRequirement, ConsentRequirement, ErrorBody, ErrorDetails};
 pub use fingerprint::{classify, fingerprint, ReplayDecision};
@@ -63,20 +61,17 @@ pub use metrics::{
     RecoveryMetrics, SubscriptionMetrics, TaskMetrics, TaskTiming,
 };
 pub use payloads::{
-    CaptureParams, CaptureResult, ClientInfo, HelloParams, MotionParams,
-    MotionResult, MotionStep, OpenOptions, OpenParams, OpenResult, ResultParams,
-    ServerInfo, StatusParams, StatusResult, StopParams, StopResult, SubscribeParams,
-    SubscribeResult, TaskRecord,
+    CaptureParams, CaptureResult, ClientInfo, HelloParams, MotionParams, MotionResult, MotionStep,
+    OpenOptions, OpenParams, OpenResult, ResultParams, ServerInfo, StatusParams, StatusResult,
+    StopParams, StopResult, SubscribeParams, SubscribeResult, TaskRecord,
 };
 pub use state::{ActionInfo, ClothStats, Position, ProjectDigest, SessionSnapshot, WorkerIdentity};
 pub use subscription::{
-    FrameEvent, SnapshotEvent, SubscribeFaultEvent, SubscriptionEvent,
-    SubscriptionEventEnvelope,
+    FrameEvent, SnapshotEvent, SubscribeFaultEvent, SubscriptionEvent, SubscriptionEventEnvelope,
 };
 pub use validation::validate_request;
 pub use version::{MAX_LINE_BYTES, PROTOCOL_VERSION, WORKER_MAX_LINE_BYTES};
 pub use worker::{
-    WorkerCapture, WorkerCommand, WorkerCommandEnvelope, WorkerEvent,
-    WorkerEventEnvelope, WorkerMotion, WorkerOpen, WorkerShutdown, WorkerStatus,
-    WorkerStop,
+    WorkerCapture, WorkerCommand, WorkerCommandEnvelope, WorkerEvent, WorkerEventEnvelope,
+    WorkerMotion, WorkerOpen, WorkerShutdown, WorkerStatus, WorkerStop,
 };

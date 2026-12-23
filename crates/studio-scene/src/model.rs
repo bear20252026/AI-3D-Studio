@@ -236,7 +236,11 @@ pub struct LoadProgress {
 
 impl LoadProgress {
     pub fn new(phase: LoadPhase, percent: u8, message: impl Into<String>) -> Self {
-        Self { phase, percent: percent.clamp(0, 100), message: message.into() }
+        Self {
+            phase,
+            percent: percent.clamp(0, 100),
+            message: message.into(),
+        }
     }
 }
 

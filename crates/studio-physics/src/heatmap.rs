@@ -46,20 +46,13 @@ pub struct HeatmapReport {
 impl HeatmapReport {
     /// 从一帧顶点数据生成速度热力图。`reference_speed` 为归一化参考速度（米/秒），
     /// 实际归一化取帧内最大速度与参考速度的较大值，避免静止帧除零。
-    pub fn from_frame(
-        frame: &VertexFrame,
-        reference_speed: f32,
-    ) -> Result<Self, PhysicsError> {
+    pub fn from_frame(frame: &VertexFrame, reference_speed: f32) -> Result<Self, PhysicsError> {
         frame.validate()?;
         let mut layers = Vec::with_capacity(frame.layers.len());
         let mut max_speed = 0.0f32;
 
         for layer in &frame.layers {
-            let speeds: Vec<f32> = layer
-                .motion
-                .iter()
-                .map(|p| p.magnitude())
-                .collect();
+            let speeds: Vec<f32> = layer.motion.iter().map(|p| p.magnitude()).collect();
             let layer_max = speeds.iter().copied().fold(0.0f32, f32::max);
             max_speed = max_speed.max(layer_max);
 

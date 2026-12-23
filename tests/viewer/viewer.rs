@@ -56,7 +56,11 @@ fn state_event(seq: u64, generation: u32, action: &str) -> SubscriptionEventEnve
 fn mailbox_latest_value_skips_old_and_never_blocks() {
     let mb = LatestMailbox::new();
     for i in 1..=100u64 {
-        mb.publish(state_event(i, i as u32, if i == 100 { "run" } else { "walk" }));
+        mb.publish(state_event(
+            i,
+            i as u32,
+            if i == 100 { "run" } else { "walk" },
+        ));
     }
     let stats = mb.stats();
     assert_eq!(stats.received, 100);
@@ -93,7 +97,10 @@ fn mailbox_frame_event_updates_frame_and_snapshot() {
     .unwrap();
     mb.publish(f);
     let u = mb.take_latest();
-    assert_eq!(u.frame.unwrap().latest_png_path.as_deref(), Some("/tmp/frame-001.png"));
+    assert_eq!(
+        u.frame.unwrap().latest_png_path.as_deref(),
+        Some("/tmp/frame-001.png")
+    );
     assert_eq!(u.state.unwrap().generation, 1);
     assert_eq!(mb.stats().frame_events, 1);
     assert_eq!(mb.stats().state_events, 1);
@@ -109,7 +116,10 @@ fn discovery_requires_matching_protocol_version() {
         json!({"endpoint": "/tmp/fake.sock", "pid": 1, "protocol_version": 1, "session_count": 1, "started_at": "2026-12-21T00:00:00Z"}).to_string(),
     )
     .unwrap();
-    assert_eq!(resolve_endpoint(None, Some(&ok_path)).unwrap(), "/tmp/fake.sock");
+    assert_eq!(
+        resolve_endpoint(None, Some(&ok_path)).unwrap(),
+        "/tmp/fake.sock"
+    );
 
     let bad_path = dir.join("bad.json");
     std::fs::write(
@@ -117,7 +127,10 @@ fn discovery_requires_matching_protocol_version() {
         json!({"endpoint": "/tmp/old.sock", "pid": 1, "protocol_version": 99, "session_count": 1, "started_at": "x"}).to_string(),
     )
     .unwrap();
-    assert!(resolve_endpoint(None, Some(&bad_path)).is_err(), "协议版本不符必须拒绝接管");
+    assert!(
+        resolve_endpoint(None, Some(&bad_path)).is_err(),
+        "协议版本不符必须拒绝接管"
+    );
     let _ = std::fs::remove_dir_all(&dir);
 }
 
@@ -140,7 +153,10 @@ fn viewer_subscribes_only_and_reads_latest_events_without_touching_session() {
         // hello
         reader.read_line(&mut line).unwrap();
         let hello: Value = serde_json::from_str(line.trim()).unwrap();
-        server_methods.lock().unwrap().push(hello["method"].as_str().unwrap().to_string());
+        server_methods
+            .lock()
+            .unwrap()
+            .push(hello["method"].as_str().unwrap().to_string());
         let rid = hello["request_id"].as_str().unwrap().to_string();
         writeln!(
             writer,
@@ -154,7 +170,10 @@ fn viewer_subscribes_only_and_reads_latest_events_without_touching_session() {
         line.clear();
         reader.read_line(&mut line).unwrap();
         let sub: Value = serde_json::from_str(line.trim()).unwrap();
-        server_methods.lock().unwrap().push(sub["method"].as_str().unwrap().to_string());
+        server_methods
+            .lock()
+            .unwrap()
+            .push(sub["method"].as_str().unwrap().to_string());
         assert_eq!(sub["session_id"], "s1");
         assert_eq!(sub["params"]["topics"], json!(["state", "frame", "fault"]));
         assert_eq!(sub["params"]["include_latest"], true);
@@ -205,21 +224,33 @@ fn viewer_subscribes_only_and_reads_latest_events_without_touching_session() {
     assert_eq!(state.generation, 8);
     assert_eq!(state.action.unwrap().name, "walk");
     let frame = updates.frame.expect("最新 frame");
-    assert_eq!(frame.latest_png_path.as_deref(), Some("/tmp/nonexistent-viewer-test.png"));
+    assert_eq!(
+        frame.latest_png_path.as_deref(),
+        Some("/tmp/nonexistent-viewer-test.png")
+    );
     let fault: SubscribeFaultEvent = updates.fault.expect("最新 fault");
     assert_eq!(fault.error.message, "simulated fault");
     assert_eq!(fault.generation, 8);
 
     let seen = methods_seen.lock().unwrap().clone();
-    assert_eq!(seen, vec!["hello", "subscribe"], "观察窗口不得发 open/motion/capture/stop");
-    assert!(seen.iter().all(|m| !matches!(m.as_str(), "open" | "motion" | "capture" | "stop")));
+    assert_eq!(
+        seen,
+        vec!["hello", "subscribe"],
+        "观察窗口不得发 open/motion/capture/stop"
+    );
+    assert!(seen
+        .iter()
+        .all(|m| !matches!(m.as_str(), "open" | "motion" | "capture" | "stop")));
 
     // 断开订阅只影响本连接；不修改后台会话。再次连接即重连（serial 递增）。
     drop(client);
     let counter2 = Arc::new(AtomicU64::new(5));
     let started = Instant::now();
     let _ = server.join();
-    assert!(started.elapsed() < Duration::from_secs(2), "客户端断开后读线程应快速退出");
+    assert!(
+        started.elapsed() < Duration::from_secs(2),
+        "客户端断开后读线程应快速退出"
+    );
     let _ = counter2;
     let _ = std::fs::remove_dir_all(&dir);
 }

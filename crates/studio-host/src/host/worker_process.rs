@@ -10,8 +10,8 @@
 
 use std::path::{Path, PathBuf};
 use std::process::Stdio;
-use std::sync::Arc;
 use std::sync::atomic::{AtomicU64, Ordering};
+use std::sync::Arc;
 
 use tokio::io::{AsyncBufReadExt, AsyncWriteExt, BufReader};
 use tokio::process::{Child, ChildStdin, Command};
@@ -48,13 +48,10 @@ impl WorkerProcess {
         diagnostics: Arc<Diagnostics>,
         events_tx: mpsc::Sender<WorkerEventEnvelope>,
     ) -> std::io::Result<Arc<Self>> {
-        let argv = args
-            .worker_command
-            .unwrap_or_else(default_worker_argv);
-        let program = argv
-            .first()
-            .cloned()
-            .ok_or_else(|| std::io::Error::new(std::io::ErrorKind::InvalidInput, "worker 命令为空"))?;
+        let argv = args.worker_command.unwrap_or_else(default_worker_argv);
+        let program = argv.first().cloned().ok_or_else(|| {
+            std::io::Error::new(std::io::ErrorKind::InvalidInput, "worker 命令为空")
+        })?;
         let rest = &argv[1..];
 
         let mut command = Command::new(program);
@@ -168,7 +165,11 @@ impl WorkerProcess {
     }
 
     /// 按已预留的序号发送命令。
-    pub async fn send_command_with_seq(&self, seq: u64, command: WorkerCommand) -> std::io::Result<u64> {
+    pub async fn send_command_with_seq(
+        &self,
+        seq: u64,
+        command: WorkerCommand,
+    ) -> std::io::Result<u64> {
         let envelope = WorkerCommandEnvelope { seq, command };
         let line = serde_json::to_string(&envelope)?;
         let mut guard = self.stdin.lock().await;

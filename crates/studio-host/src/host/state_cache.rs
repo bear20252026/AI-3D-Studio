@@ -3,9 +3,7 @@
 //! `status` 直接读取本缓存；浏览器忙于编译 / 着色器时也必须响应。快照过期时
 //! `stale = true` 并标注 `stale_reason`，采集时间见 `collected_at`。
 
-use studio_protocol::{
-    ErrorCode, LoadPhase, ProjectDigest, SessionSnapshot, WorkerIdentity,
-};
+use studio_protocol::{ErrorCode, LoadPhase, ProjectDigest, SessionSnapshot, WorkerIdentity};
 
 use super::time::now_rfc3339;
 
@@ -80,7 +78,13 @@ impl SessionState {
     }
 
     /// 记录故障。
-    pub fn record_fault(&mut self, code: ErrorCode, message: String, diagnostic_path: Option<String>, fatal: bool) {
+    pub fn record_fault(
+        &mut self,
+        code: ErrorCode,
+        message: String,
+        diagnostic_path: Option<String>,
+        fatal: bool,
+    ) {
         self.fault = Some(FaultRecord {
             code,
             message,

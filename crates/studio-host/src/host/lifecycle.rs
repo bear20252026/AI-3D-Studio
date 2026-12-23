@@ -252,7 +252,12 @@ impl ServiceInner {
             .await?;
         map.insert(session_id.clone(), session.clone());
 
-        let task_id = session.state.lock().open_task_id.clone().unwrap_or_default();
+        let task_id = session
+            .state
+            .lock()
+            .open_task_id
+            .clone()
+            .unwrap_or_default();
 
         Ok(OpenResult {
             task_id,
@@ -273,10 +278,10 @@ impl ServiceInner {
         request_id: &str,
     ) -> Result<Arc<Session>, ErrorBody> {
         let run_dir = self.config.run_root.join(id.as_str());
-        let diagnostics = Arc::new(
-            Diagnostics::new(run_dir.clone())
-                .map_err(|e| ErrorBody::new(ErrorCode::Internal, format!("诊断目录创建失败: {e}")))?,
-        );
+        let diagnostics =
+            Arc::new(Diagnostics::new(run_dir.clone()).map_err(|e| {
+                ErrorBody::new(ErrorCode::Internal, format!("诊断目录创建失败: {e}"))
+            })?);
         let (events_tx, events_rx) = tokio::sync::mpsc::channel(64);
         let session = Session::new(id.clone(), generation, run_dir, diagnostics);
         session.state.lock().project = Some(digest);
@@ -292,17 +297,10 @@ impl ServiceInner {
         } else {
             self.perf.worker_spawn();
         }
-        let worker = WorkerProcess::spawn(
-            spawn_args,
-            session.diagnostics.clone(),
-            events_tx,
-        )
-        .map_err(|e| {
-            ErrorBody::new(
-                ErrorCode::WorkerFailed,
-                format!("工作进程启动失败: {e}"),
-            )
-        })?;
+        let worker = WorkerProcess::spawn(spawn_args, session.diagnostics.clone(), events_tx)
+            .map_err(|e| {
+                ErrorBody::new(ErrorCode::WorkerFailed, format!("工作进程启动失败: {e}"))
+            })?;
         *session.worker.lock() = Some(worker.clone());
 
         let task_id = self.next_task_id();
@@ -341,10 +339,9 @@ impl ServiceInner {
         }
         let pending = session.clear_pending();
         for (_, task_id) in pending {
-            self.ledger.lock().complete_failure(
-                &task_id,
-                ErrorBody::new(ErrorCode::Internal, "会话已停止"),
-            );
+            self.ledger
+                .lock()
+                .complete_failure(&task_id, ErrorBody::new(ErrorCode::Internal, "会话已停止"));
         }
         session.state.lock().mark_stopped();
         self.persist_checkpoint(session);
@@ -359,9 +356,8 @@ impl ServiceInner {
                 format!("工程文件不存在: {path}"),
             ));
         }
-        let (len, modified_ns) = key_for_path(p).map_err(|msg| {
-            ErrorBody::new(ErrorCode::InvalidArgument, msg)
-        })?;
+        let (len, modified_ns) =
+            key_for_path(p).map_err(|msg| ErrorBody::new(ErrorCode::InvalidArgument, msg))?;
         if let Some(digest) = self.digest_cache.lock().get_fresh(path, len, modified_ns) {
             self.perf.digest_hit();
             return Ok(digest);
@@ -371,9 +367,8 @@ impl ServiceInner {
             self.perf.digest_invalidation();
         }
         self.perf.digest_miss();
-        let bytes = std::fs::read(p).map_err(|e| {
-            ErrorBody::new(ErrorCode::Internal, format!("工程读取失败: {e}"))
-        })?;
+        let bytes = std::fs::read(p)
+            .map_err(|e| ErrorBody::new(ErrorCode::Internal, format!("工程读取失败: {e}")))?;
         let sha = crate::assets::digest::sha256_hex(&bytes);
         let name = p
             .file_name()
@@ -446,7 +441,11 @@ impl ServiceInner {
     }
 
     /// 状态缓存缺失时构造的合成快照（标注 stale）。
-    pub(crate) fn synthetic_snapshot(&self, session_id: &SessionId, state: &SessionState) -> SessionSnapshot {
+    pub(crate) fn synthetic_snapshot(
+        &self,
+        session_id: &SessionId,
+        state: &SessionState,
+    ) -> SessionSnapshot {
         SessionSnapshot {
             session_id: session_id.to_string(),
             generation: state.generation,
@@ -466,8 +465,7 @@ impl ServiceInner {
 
     /// 停止全部会话并清理端点 / 发现文件 / 锁。
     pub async fn shutdown_service(self: &Service, config: &HostConfig, lock: &mut StartupLock) {
-        let sessions: Vec<Arc<Session>> =
-            self.sessions.read().await.values().cloned().collect();
+        let sessions: Vec<Arc<Session>> = self.sessions.read().await.values().cloned().collect();
         for session in sessions {
             self.teardown_session(&session).await;
         }

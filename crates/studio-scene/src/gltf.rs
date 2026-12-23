@@ -16,8 +16,8 @@ use gltf::Buffer;
 use crate::error::SceneError;
 use crate::model::{
     LoadPhase, LoadProgress, SceneAnimation, SceneAttachment, SceneBone, SceneContract,
-    SceneDocument, SceneMaterial, SceneMesh, SceneMorphTarget, SceneSkeleton, SceneSkin,
-    SceneSource, SceneMaterialMaps, SourceFormat,
+    SceneDocument, SceneMaterial, SceneMaterialMaps, SceneMesh, SceneMorphTarget, SceneSkeleton,
+    SceneSkin, SceneSource, SourceFormat,
 };
 
 fn now_utc() -> String {
@@ -35,12 +35,21 @@ pub fn parse_gltf(
     source_len: u64,
     progress: &mut dyn FnMut(LoadProgress),
 ) -> Result<SceneDocument, SceneError> {
-    progress(LoadProgress::new(LoadPhase::ReadSource, 12, "打开 glTF 文档"));
-    let gltf = gltf::Gltf::open(path).map_err(|e| SceneError::new("gltf_invalid", format!("glTF 打开失败: {e}")))?;
+    progress(LoadProgress::new(
+        LoadPhase::ReadSource,
+        12,
+        "打开 glTF 文档",
+    ));
+    let gltf = gltf::Gltf::open(path)
+        .map_err(|e| SceneError::new("gltf_invalid", format!("glTF 打开失败: {e}")))?;
     let doc = &gltf.document;
 
     // 预解析外部 buffer：GLB 内嵌 blob 优先；外部 .bin 按兄弟路径读取。
-    progress(LoadProgress::new(LoadPhase::Parse, 28, "解析 buffer 与网格"));
+    progress(LoadProgress::new(
+        LoadPhase::Parse,
+        28,
+        "解析 buffer 与网格",
+    ));
     let blob = gltf.blob.clone().unwrap_or_default();
     let mut external: BTreeMap<usize, Vec<u8>> = BTreeMap::new();
     let base_dir = path.parent().map(|p| p.to_path_buf());
@@ -89,13 +98,17 @@ pub fn parse_gltf(
                 .read_normals()
                 .map(|n| n.flat_map(|p| [p[0], p[1], p[2]]).collect())
                 .unwrap_or_default();
-            if !normals.is_empty() { has_normals = true; }
+            if !normals.is_empty() {
+                has_normals = true;
+            }
 
             let uvs: Vec<f32> = reader
                 .read_tex_coords(0)
                 .map(|t| t.into_f32().flat_map(|p| [p[0], p[1]]).collect())
                 .unwrap_or_default();
-            if !uvs.is_empty() { has_uvs = true; }
+            if !uvs.is_empty() {
+                has_uvs = true;
+            }
 
             let indices: Vec<u32> = reader
                 .read_indices()
@@ -121,11 +134,17 @@ pub fn parse_gltf(
                     let joints_unique: Vec<String> = {
                         let mut seen = Vec::new();
                         for j in &joint_nodes {
-                            if !seen.contains(j) { seen.push(j.clone()); }
+                            if !seen.contains(j) {
+                                seen.push(j.clone());
+                            }
                         }
                         seen
                     };
-                    skin = Some(SceneSkin { joints: joints_unique, joint_indices, weights });
+                    skin = Some(SceneSkin {
+                        joints: joints_unique,
+                        joint_indices,
+                        weights,
+                    });
                 }
             }
 
@@ -133,9 +152,15 @@ pub fn parse_gltf(
             let mut morph_ids: Vec<String> = Vec::new();
             for (mt_idx, mt) in reader.read_morph_targets().enumerate() {
                 let (pos, nrm, _tangent) = mt;
-                let delta_positions: Vec<f32> = pos.map(|p| p.flat_map(|v| [v[0], v[1], v[2]]).collect()).unwrap_or_default();
-                let delta_normals: Vec<f32> = nrm.map(|p| p.flat_map(|v| [v[0], v[1], v[2]]).collect()).unwrap_or_default();
-                if delta_positions.is_empty() && delta_normals.is_empty() { continue; }
+                let delta_positions: Vec<f32> = pos
+                    .map(|p| p.flat_map(|v| [v[0], v[1], v[2]]).collect())
+                    .unwrap_or_default();
+                let delta_normals: Vec<f32> = nrm
+                    .map(|p| p.flat_map(|v| [v[0], v[1], v[2]]).collect())
+                    .unwrap_or_default();
+                if delta_positions.is_empty() && delta_normals.is_empty() {
+                    continue;
+                }
                 has_morph = true;
                 let mid = format!("morph:gltf:{}:{prim_idx}:{mt_idx}", mesh.index());
                 morph_ids.push(mid.clone());
@@ -153,25 +178,36 @@ pub fn parse_gltf(
             let mat = prim.material();
             let pbr = mat.pbr_metallic_roughness();
             let maps = SceneMaterialMaps {
-                color: pbr.base_color_texture().map(|t| image_uri(&t.texture().source())),
-                normal: mat.normal_texture().map(|t| image_uri(&t.texture().source())),
-                roughness: pbr.metallic_roughness_texture().map(|t| image_uri(&t.texture().source())),
-                occlusion: mat.occlusion_texture().map(|t| image_uri(&t.texture().source())),
+                color: pbr
+                    .base_color_texture()
+                    .map(|t| image_uri(&t.texture().source())),
+                normal: mat
+                    .normal_texture()
+                    .map(|t| image_uri(&t.texture().source())),
+                roughness: pbr
+                    .metallic_roughness_texture()
+                    .map(|t| image_uri(&t.texture().source())),
+                occlusion: mat
+                    .occlusion_texture()
+                    .map(|t| image_uri(&t.texture().source())),
                 opacity: None,
             };
             let mat_key = mat.index().unwrap_or(0);
             let mat_id = format!("mat:gltf:{mat_key}");
-            materials.insert(mat_key, SceneMaterial {
-                id: mat_id.clone(),
-                name: mat.name().unwrap_or("glTF material").to_string(),
-                base_color: pbr.base_color_factor(),
-                metallic: pbr.metallic_factor(),
-                roughness: pbr.roughness_factor(),
-                opacity: 1.0,
-                double_sided: mat.double_sided(),
-                shader: "pbrMetallicRoughness".into(),
-                maps,
-            });
+            materials.insert(
+                mat_key,
+                SceneMaterial {
+                    id: mat_id.clone(),
+                    name: mat.name().unwrap_or("glTF material").to_string(),
+                    base_color: pbr.base_color_factor(),
+                    metallic: pbr.metallic_factor(),
+                    roughness: pbr.roughness_factor(),
+                    opacity: 1.0,
+                    double_sided: mat.double_sided(),
+                    shader: "pbrMetallicRoughness".into(),
+                    maps,
+                },
+            );
 
             meshes.push(SceneMesh {
                 id: format!("obj:gltf:{}:{prim_idx}", mesh.index()),
@@ -197,16 +233,21 @@ pub fn parse_gltf(
     for skin in doc.skins() {
         for node in skin.joints() {
             let idx = node.index();
-            if skeleton_bones.contains_key(&idx) { continue; }
+            if skeleton_bones.contains_key(&idx) {
+                continue;
+            }
             let matrix = node.transform().matrix();
-            skeleton_bones.insert(idx, SceneBone {
-                id: format!("bone:gltf:{idx}"),
-                name: node.name().unwrap_or("joint").to_string(),
-                parent: None, // 本版本 gltf-rs 未暴露 Node.parent；Phase 1 不猜测父骨骼。
-                head: [0.0, 0.0, 0.0],
-                tail: [0.0, 1.0, 0.0],
-                local_transform: Some(matrix),
-            });
+            skeleton_bones.insert(
+                idx,
+                SceneBone {
+                    id: format!("bone:gltf:{idx}"),
+                    name: node.name().unwrap_or("joint").to_string(),
+                    parent: None, // 本版本 gltf-rs 未暴露 Node.parent；Phase 1 不猜测父骨骼。
+                    head: [0.0, 0.0, 0.0],
+                    tail: [0.0, 1.0, 0.0],
+                    local_transform: Some(matrix),
+                },
+            );
         }
     }
 
@@ -264,7 +305,11 @@ pub fn parse_gltf(
         loaded_at_utc: now_utc(),
     };
 
-    progress(LoadProgress::new(LoadPhase::Finalize, 85, "组装 glTF 场景文档"));
+    progress(LoadProgress::new(
+        LoadPhase::Finalize,
+        85,
+        "组装 glTF 场景文档",
+    ));
     let attachments: Vec<SceneAttachment> = Vec::new(); // Phase 1 不内嵌图像字节。
     let doc_out = SceneDocument {
         schema_version: crate::model::SCENE_SCHEMA_VERSION,

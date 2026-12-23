@@ -19,11 +19,14 @@ struct Slot<T> {
 
 impl<T> Default for Slot<T> {
     fn default() -> Self {
-        Self { value: None, rev: 0, delivered_rev: 0, unconsumed: false }
+        Self {
+            value: None,
+            rev: 0,
+            delivered_rev: 0,
+            unconsumed: false,
+        }
     }
 }
-
-
 
 impl<T: Clone> Slot<T> {
     fn publish(&mut self, value: T, skipped: &mut u64) {

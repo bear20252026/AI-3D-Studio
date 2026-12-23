@@ -3,7 +3,7 @@
 use std::path::PathBuf;
 
 use crate::model::*;
-use crate::{load_glb, load_humanoit, load_usd, export_glb, CacheOptions, SceneError};
+use crate::{export_glb, load_glb, load_humanoit, load_usd, CacheOptions, SceneError};
 
 fn lilia_path() -> PathBuf {
     PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../output/Lilia-Contact.humanoit")
@@ -19,9 +19,15 @@ fn humanoit_real_archive_readonly_and_maps_geometry() {
     let before = std::fs::read(&path).unwrap();
     let before_sha = sha256_hex(&before);
 
-    let opts = CacheOptions { enabled: false, ..Default::default() };
+    let opts = CacheOptions {
+        enabled: false,
+        ..Default::default()
+    };
     let mut percents = Vec::new();
-    let doc = load_humanoit(&path, &opts, &mut |p: LoadProgress| percents.push(p.percent)).unwrap();
+    let doc = load_humanoit(&path, &opts, &mut |p: LoadProgress| {
+        percents.push(p.percent)
+    })
+    .unwrap();
 
     assert_eq!(doc.mesh_count(), 156);
     assert_eq!(doc.materials.len(), 24);
@@ -37,7 +43,9 @@ fn humanoit_real_archive_readonly_and_maps_geometry() {
     assert!(!c.uvs_embedded);
     assert!(!c.textures_embedded);
     assert!(!c.writable_back);
-    assert!(c.unsupported.contains(&"runtime skeleton / bind pose".to_string()));
+    assert!(c
+        .unsupported
+        .contains(&"runtime skeleton / bind pose".to_string()));
 
     // 只读校验：前后字节与哈希必须一致。
     let after = std::fs::read(&path).unwrap();
@@ -51,15 +59,19 @@ fn humanoit_real_archive_readonly_and_maps_geometry() {
 
 fn cube_document() -> SceneDocument {
     let vertices = vec![
-        -1.0, -1.0, -1.0, 1.0, -1.0, -1.0, 1.0, 1.0, -1.0, -1.0, 1.0, -1.0,
-        -1.0, -1.0, 1.0, 1.0, -1.0, 1.0, 1.0, 1.0, 1.0, -1.0, 1.0, 1.0,
+        -1.0, -1.0, -1.0, 1.0, -1.0, -1.0, 1.0, 1.0, -1.0, -1.0, 1.0, -1.0, -1.0, -1.0, 1.0, 1.0,
+        -1.0, 1.0, 1.0, 1.0, 1.0, -1.0, 1.0, 1.0,
     ];
-    let normals = vec![0.0, 0.0, -1.0, 0.0, 0.0, -1.0, 0.0, 0.0, -1.0, 0.0, 0.0, -1.0,
-        0.0, 0.0, 1.0, 0.0, 0.0, 1.0, 0.0, 0.0, 1.0, 0.0, 0.0, 1.0];
-    let uvs = vec![0.0, 0.0, 1.0, 0.0, 1.0, 1.0, 0.0, 1.0, 0.0, 0.0, 1.0, 0.0, 1.0, 1.0, 0.0, 1.0];
+    let normals = vec![
+        0.0, 0.0, -1.0, 0.0, 0.0, -1.0, 0.0, 0.0, -1.0, 0.0, 0.0, -1.0, 0.0, 0.0, 1.0, 0.0, 0.0,
+        1.0, 0.0, 0.0, 1.0, 0.0, 0.0, 1.0,
+    ];
+    let uvs = vec![
+        0.0, 0.0, 1.0, 0.0, 1.0, 1.0, 0.0, 1.0, 0.0, 0.0, 1.0, 0.0, 1.0, 1.0, 0.0, 1.0,
+    ];
     let indices = vec![
-        0, 2, 1, 0, 3, 2, 4, 5, 6, 4, 6, 7, 0, 1, 5, 0, 5, 4,
-        1, 2, 6, 1, 6, 5, 2, 3, 7, 2, 7, 6, 3, 0, 4, 3, 4, 7u32,
+        0, 2, 1, 0, 3, 2, 4, 5, 6, 4, 6, 7, 0, 1, 5, 0, 5, 4, 1, 2, 6, 1, 6, 5, 2, 3, 7, 2, 7, 6,
+        3, 0, 4, 3, 4, 7u32,
     ];
     SceneDocument {
         schema_version: SCENE_SCHEMA_VERSION,
@@ -111,7 +123,10 @@ fn glb_export_then_reload_roundtrip() {
     assert!(written > 12);
     assert!(glb_path.is_file());
 
-    let opts = CacheOptions { enabled: false, ..Default::default() };
+    let opts = CacheOptions {
+        enabled: false,
+        ..Default::default()
+    };
     let reloaded = load_glb(&glb_path, &opts, &mut no_progress()).unwrap();
     assert_eq!(reloaded.mesh_count(), 1);
     let mesh = &reloaded.meshes[0];
@@ -166,22 +181,37 @@ def Xform "World"
     )
     .unwrap();
 
-    let opts = CacheOptions { enabled: false, ..Default::default() };
+    let opts = CacheOptions {
+        enabled: false,
+        ..Default::default()
+    };
     let doc = load_usd(&root, &opts, &mut no_progress()).unwrap();
     assert_eq!(doc.mesh_count(), 2);
-    let cube = doc.meshes.iter().find(|m| m.name.ends_with("/World/Cube")).unwrap();
+    let cube = doc
+        .meshes
+        .iter()
+        .find(|m| m.name.ends_with("/World/Cube"))
+        .unwrap();
     assert_eq!(cube.vertex_count(), 4);
     assert_eq!(cube.indices, vec![0, 1, 2, 3]);
     assert!(!cube.normals.is_empty());
     assert!(!cube.uvs.is_empty());
-    let tri = doc.meshes.iter().find(|m| m.name.ends_with("/World/Tri")).unwrap();
+    let tri = doc
+        .meshes
+        .iter()
+        .find(|m| m.name.ends_with("/World/Tri"))
+        .unwrap();
     assert_eq!(tri.vertex_count(), 3);
 }
 
 #[test]
 fn cache_hit_then_tamper_misses() {
     let dir = tempfile::tempdir().unwrap();
-    let opts = CacheOptions { enabled: true, cache_dir: Some(dir.path().to_path_buf()), ..Default::default() };
+    let opts = CacheOptions {
+        enabled: true,
+        cache_dir: Some(dir.path().to_path_buf()),
+        ..Default::default()
+    };
     let doc = cube_document();
     let hash = "aa".repeat(32);
 
@@ -202,7 +232,8 @@ fn cache_hit_then_tamper_misses() {
     // schema 版本不符 → 未命中。
     let mut opts2 = opts.clone();
     opts2.schema_version = 999;
-    let miss2 = crate::cache::lookup::<SceneDocument>(&opts2, &hash, SourceFormat::Glb, 100).unwrap();
+    let miss2 =
+        crate::cache::lookup::<SceneDocument>(&opts2, &hash, SourceFormat::Glb, 100).unwrap();
     assert!(miss2.is_none());
 }
 
@@ -210,7 +241,8 @@ fn cache_hit_then_tamper_misses() {
 fn blend_bridge_reports_missing_or_fails_cleanly() {
     let dir = tempfile::tempdir().unwrap();
     let missing = dir.path().join("nope.blend");
-    let err = crate::blend::convert_blend_to_glb(&missing, dir.path(), &mut no_progress()).unwrap_err();
+    let err =
+        crate::blend::convert_blend_to_glb(&missing, dir.path(), &mut no_progress()).unwrap_err();
     // 文件不存在 → io 错误；若机器装有 Blender 且文件存在，进入启动/导出阶段。
     assert!(matches!(err, SceneError { .. }));
     assert!(!err.code.is_empty());

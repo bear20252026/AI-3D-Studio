@@ -124,7 +124,10 @@ impl ErrorCode {
     pub fn retryable_default(&self) -> bool {
         matches!(
             self,
-            ErrorCode::Busy | ErrorCode::QueueFull | ErrorCode::DaemonUnavailable | ErrorCode::Timeout
+            ErrorCode::Busy
+                | ErrorCode::QueueFull
+                | ErrorCode::DaemonUnavailable
+                | ErrorCode::Timeout
         )
     }
 
@@ -238,7 +241,11 @@ mod tests {
             let literal = code.as_str();
             assert!(!literal.starts_with('"'), "as_str 不得带双引号: {literal}");
             let serialized = serde_json::to_string(&code).unwrap();
-            assert_eq!(serialized, format!("\"{literal}\""), "as_str 必须与 Serde 字面量一致");
+            assert_eq!(
+                serialized,
+                format!("\"{literal}\""),
+                "as_str 必须与 Serde 字面量一致"
+            );
             assert_eq!(code.to_string(), literal);
         }
     }

@@ -91,9 +91,9 @@ impl StartupLock {
 
         // 先尝试读取现有锁，判断存活 / 陈旧。
         if lock_path.is_file() {
-            let existing = fs::read_to_string(&lock_path).ok().and_then(|text| {
-                serde_json::from_str::<LockContent>(text.trim()).ok()
-            });
+            let existing = fs::read_to_string(&lock_path)
+                .ok()
+                .and_then(|text| serde_json::from_str::<LockContent>(text.trim()).ok());
             match existing {
                 Some(content) if pid_alive(content.pid) => {
                     return Err(LockError::AlreadyRunning {

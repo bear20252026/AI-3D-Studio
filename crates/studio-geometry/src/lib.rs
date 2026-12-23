@@ -25,11 +25,18 @@ pub struct GeometryDocument {
     pub materials: Vec<Material>,
 }
 
-fn default_schema() -> u32 { GEOMETRY_SCHEMA_VERSION }
+fn default_schema() -> u32 {
+    GEOMETRY_SCHEMA_VERSION
+}
 
 impl Default for GeometryDocument {
     fn default() -> Self {
-        Self { schema_version: GEOMETRY_SCHEMA_VERSION, objects: vec![], bones: vec![], materials: vec![] }
+        Self {
+            schema_version: GEOMETRY_SCHEMA_VERSION,
+            objects: vec![],
+            bones: vec![],
+            materials: vec![],
+        }
     }
 }
 
@@ -51,7 +58,9 @@ pub struct GeometryObject {
     pub skin: Option<Skin>,
 }
 
-fn default_kind() -> String { "mesh".to_string() }
+fn default_kind() -> String {
+    "mesh".to_string()
+}
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
 pub struct Skin {
@@ -82,7 +91,13 @@ pub struct Material {
 
 impl Material {
     pub fn steel() -> Self {
-        Self { id: "mat:steel".into(), name: "Steel".into(), base_color: [0.62, 0.66, 0.72, 1.0], metallic: 1.0, roughness: 0.28 }
+        Self {
+            id: "mat:steel".into(),
+            name: "Steel".into(),
+            base_color: [0.62, 0.66, 0.72, 1.0],
+            metallic: 1.0,
+            roughness: 0.28,
+        }
     }
 }
 
@@ -110,15 +125,22 @@ pub struct BoneSummary {
 }
 
 impl GeometryDocument {
-    pub fn new() -> Self { Self::default() }
+    pub fn new() -> Self {
+        Self::default()
+    }
 
     pub fn validate(&self) -> Result<(), String> {
         if self.schema_version != GEOMETRY_SCHEMA_VERSION {
-            return Err(format!("不支持的几何文档 schema_version={}", self.schema_version));
+            return Err(format!(
+                "不支持的几何文档 schema_version={}",
+                self.schema_version
+            ));
         }
         // 预构建材质 / 骨骼 ID 集合，避免逐对象 / 逐骨骼线性扫描。
-        let material_ids: std::collections::HashSet<&str> = self.materials.iter().map(|m| m.id.as_str()).collect();
-        let bone_ids_lookup: std::collections::HashSet<&str> = self.bones.iter().map(|b| b.id.as_str()).collect();
+        let material_ids: std::collections::HashSet<&str> =
+            self.materials.iter().map(|m| m.id.as_str()).collect();
+        let bone_ids_lookup: std::collections::HashSet<&str> =
+            self.bones.iter().map(|b| b.id.as_str()).collect();
         let mut obj_ids = std::collections::HashSet::new();
         for o in &self.objects {
             if o.id.trim().is_empty() || !obj_ids.insert(o.id.as_str()) {
@@ -171,11 +193,20 @@ impl GeometryDocument {
                         return Err(format!("对象 {} 绑定了不存在的骨骼 {}", o.id, bone));
                     }
                     if weights.len() != vcount {
-                        return Err(format!("对象 {} 骨骼 {} 权重数 {} != 顶点数 {}", o.id, bone, weights.len(), vcount));
+                        return Err(format!(
+                            "对象 {} 骨骼 {} 权重数 {} != 顶点数 {}",
+                            o.id,
+                            bone,
+                            weights.len(),
+                            vcount
+                        ));
                     }
                     for (i, w) in weights.iter().enumerate() {
                         if !w.is_finite() || *w < 0.0 || *w > 1.0001 {
-                            return Err(format!("对象 {} 骨骼 {} 顶点 {} 权重非法: {}", o.id, bone, i, w));
+                            return Err(format!(
+                                "对象 {} 骨骼 {} 顶点 {} 权重非法: {}",
+                                o.id, bone, i, w
+                            ));
                         }
                         sum[i] += *w;
                     }
@@ -214,7 +245,8 @@ impl GeometryDocument {
                 return Err(format!("材质 ID 为空或重复: {}", m.id));
             }
             if !m.base_color.iter().all(|v| v.is_finite())
-                || !m.metallic.is_finite() || !m.roughness.is_finite()
+                || !m.metallic.is_finite()
+                || !m.roughness.is_finite()
             {
                 return Err(format!("材质 {} 含非有限值", m.id));
             }
@@ -224,7 +256,8 @@ impl GeometryDocument {
 
     pub fn read(path: &Path) -> Result<Self, String> {
         let bytes = std::fs::read(path).map_err(|e| format!("读取几何文件失败: {e}"))?;
-        let doc: Self = serde_json::from_slice(&bytes).map_err(|e| format!("解析几何文件失败: {e}"))?;
+        let doc: Self =
+            serde_json::from_slice(&bytes).map_err(|e| format!("解析几何文件失败: {e}"))?;
         doc.validate()?;
         Ok(doc)
     }
@@ -242,25 +275,38 @@ impl GeometryDocument {
     }
 
     pub fn list_objects(&self) -> Vec<ObjectSummary> {
-        self.objects.iter().map(|o| ObjectSummary {
-            id: o.id.clone(),
-            name: o.name.clone(),
-            kind: o.kind.clone(),
-            vertex_count: o.vertices.len() / 3,
-            triangle_count: o.indices.len() / 3,
-            has_normals: !o.normals.is_empty(),
-            has_uvs: !o.uvs.is_empty(),
-            material: o.material.clone(),
-            bound_bones: o.skin.as_ref().map(|s| s.bone_weights.keys().cloned().collect()).unwrap_or_default(),
-        }).collect()
+        self.objects
+            .iter()
+            .map(|o| ObjectSummary {
+                id: o.id.clone(),
+                name: o.name.clone(),
+                kind: o.kind.clone(),
+                vertex_count: o.vertices.len() / 3,
+                triangle_count: o.indices.len() / 3,
+                has_normals: !o.normals.is_empty(),
+                has_uvs: !o.uvs.is_empty(),
+                material: o.material.clone(),
+                bound_bones: o
+                    .skin
+                    .as_ref()
+                    .map(|s| s.bone_weights.keys().cloned().collect())
+                    .unwrap_or_default(),
+            })
+            .collect()
     }
 
     pub fn get_object(&self, id: &str) -> Result<&GeometryObject, String> {
-        self.objects.iter().find(|o| o.id == id).ok_or_else(|| format!("对象不存在: {id}"))
+        self.objects
+            .iter()
+            .find(|o| o.id == id)
+            .ok_or_else(|| format!("对象不存在: {id}"))
     }
 
     pub fn get_object_mut(&mut self, id: &str) -> Result<&mut GeometryObject, String> {
-        self.objects.iter_mut().find(|o| o.id == id).ok_or_else(|| format!("对象不存在: {id}"))
+        self.objects
+            .iter_mut()
+            .find(|o| o.id == id)
+            .ok_or_else(|| format!("对象不存在: {id}"))
     }
 
     /// 写入完整网格数据（按对象 ID 更新，不存在则新增）。写后校验。
@@ -276,13 +322,22 @@ impl GeometryDocument {
         material: Option<String>,
     ) -> Result<(), String> {
         let mut obj = GeometryObject {
-            id: id.to_string(), name: name.to_string(), kind: "mesh".to_string(),
-            vertices, indices, normals, uvs, material, skin: None,
+            id: id.to_string(),
+            name: name.to_string(),
+            kind: "mesh".to_string(),
+            vertices,
+            indices,
+            normals,
+            uvs,
+            material,
+            skin: None,
         };
         if let Some(existing) = self.objects.iter_mut().find(|o| o.id == id) {
             // 覆盖几何数据时清空旧绑定，调用方需重新绑定（避免顶点数变化导致权重错位）。
             obj.skin = existing.skin.clone().filter(|s| {
-                s.bone_weights.values().all(|w| w.len() == obj.vertices.len() / 3)
+                s.bone_weights
+                    .values()
+                    .all(|w| w.len() == obj.vertices.len() / 3)
             });
             *existing = obj;
         } else {
@@ -335,13 +390,24 @@ impl GeometryDocument {
     /// 读取对象的骨骼权重（便于几何 / 版本层做共享骨骼依赖检查）。
     pub fn object_bone_dependencies(&self, object_id: &str) -> Result<Vec<String>, String> {
         let obj = self.get_object(object_id)?;
-        Ok(obj.skin.as_ref().map(|s| s.bone_weights.keys().cloned().collect()).unwrap_or_default())
+        Ok(obj
+            .skin
+            .as_ref()
+            .map(|s| s.bone_weights.keys().cloned().collect())
+            .unwrap_or_default())
     }
 
     pub fn bones_summary(&self) -> Vec<BoneSummary> {
-        self.bones.iter().map(|b| BoneSummary {
-            id: b.id.clone(), name: b.name.clone(), parent: b.parent.clone(), head: b.head, tail: b.tail,
-        }).collect()
+        self.bones
+            .iter()
+            .map(|b| BoneSummary {
+                id: b.id.clone(),
+                name: b.name.clone(),
+                parent: b.parent.clone(),
+                head: b.head,
+                tail: b.tail,
+            })
+            .collect()
     }
 }
 
@@ -355,17 +421,69 @@ pub fn make_sword_mesh(name: &str) -> GeometryObject {
 
     // 盒子：中心 (cx,cy,cz)，半尺寸 (hx,hy,hz)。每个面 4 顶点，2 三角形。
     fn add_box(
-        vertices: &mut Vec<f32>, normals: &mut Vec<f32>, uvs: &mut Vec<f32>, indices: &mut Vec<u32>,
-        center: [f32; 3], half: [f32; 3],
+        vertices: &mut Vec<f32>,
+        normals: &mut Vec<f32>,
+        uvs: &mut Vec<f32>,
+        indices: &mut Vec<u32>,
+        center: [f32; 3],
+        half: [f32; 3],
     ) {
         // 6 个面：法线、四个角偏移
         let faces: [([f32; 3], [[f32; 3]; 4]); 6] = [
-            ([0.0, 0.0, 1.0], [[-1.0, -1.0, 1.0], [1.0, -1.0, 1.0], [1.0, 1.0, 1.0], [-1.0, 1.0, 1.0]]),
-            ([0.0, 0.0, -1.0], [[1.0, -1.0, -1.0], [-1.0, -1.0, -1.0], [-1.0, 1.0, -1.0], [1.0, 1.0, -1.0]]),
-            ([1.0, 0.0, 0.0], [[1.0, -1.0, 1.0], [1.0, -1.0, -1.0], [1.0, 1.0, -1.0], [1.0, 1.0, 1.0]]),
-            ([-1.0, 0.0, 0.0], [[-1.0, -1.0, -1.0], [-1.0, -1.0, 1.0], [-1.0, 1.0, 1.0], [-1.0, 1.0, -1.0]]),
-            ([0.0, 1.0, 0.0], [[-1.0, 1.0, 1.0], [1.0, 1.0, 1.0], [1.0, 1.0, -1.0], [-1.0, 1.0, -1.0]]),
-            ([0.0, -1.0, 0.0], [[-1.0, -1.0, -1.0], [1.0, -1.0, -1.0], [1.0, -1.0, 1.0], [-1.0, -1.0, 1.0]]),
+            (
+                [0.0, 0.0, 1.0],
+                [
+                    [-1.0, -1.0, 1.0],
+                    [1.0, -1.0, 1.0],
+                    [1.0, 1.0, 1.0],
+                    [-1.0, 1.0, 1.0],
+                ],
+            ),
+            (
+                [0.0, 0.0, -1.0],
+                [
+                    [1.0, -1.0, -1.0],
+                    [-1.0, -1.0, -1.0],
+                    [-1.0, 1.0, -1.0],
+                    [1.0, 1.0, -1.0],
+                ],
+            ),
+            (
+                [1.0, 0.0, 0.0],
+                [
+                    [1.0, -1.0, 1.0],
+                    [1.0, -1.0, -1.0],
+                    [1.0, 1.0, -1.0],
+                    [1.0, 1.0, 1.0],
+                ],
+            ),
+            (
+                [-1.0, 0.0, 0.0],
+                [
+                    [-1.0, -1.0, -1.0],
+                    [-1.0, -1.0, 1.0],
+                    [-1.0, 1.0, 1.0],
+                    [-1.0, 1.0, -1.0],
+                ],
+            ),
+            (
+                [0.0, 1.0, 0.0],
+                [
+                    [-1.0, 1.0, 1.0],
+                    [1.0, 1.0, 1.0],
+                    [1.0, 1.0, -1.0],
+                    [-1.0, 1.0, -1.0],
+                ],
+            ),
+            (
+                [0.0, -1.0, 0.0],
+                [
+                    [-1.0, -1.0, -1.0],
+                    [1.0, -1.0, -1.0],
+                    [1.0, -1.0, 1.0],
+                    [-1.0, -1.0, 1.0],
+                ],
+            ),
         ];
         for (normal, corners) in faces {
             let base = (vertices.len() / 3) as u32;
@@ -376,7 +494,12 @@ pub fn make_sword_mesh(name: &str) -> GeometryObject {
                     center[2] + c[2] * half[2],
                 ]);
                 normals.extend_from_slice(&normal);
-                let (u, v) = match ci { 0 => (0.0, 0.0), 1 => (1.0, 0.0), 2 => (1.0, 1.0), _ => (0.0, 1.0) };
+                let (u, v) = match ci {
+                    0 => (0.0, 0.0),
+                    1 => (1.0, 0.0),
+                    2 => (1.0, 1.0),
+                    _ => (0.0, 1.0),
+                };
                 uvs.extend_from_slice(&[u, v]);
             }
             indices.extend_from_slice(&[base, base + 1, base + 2, base, base + 2, base + 3]);
@@ -384,10 +507,38 @@ pub fn make_sword_mesh(name: &str) -> GeometryObject {
     }
 
     // 握柄 (-0.45..-0.05)，护手 (-0.05..0.05)，剑身 (0.05..0.95) 与尖端 (0.95..1.05)
-    add_box(&mut vertices, &mut normals, &mut uvs, &mut indices, [0.0, -0.25, 0.0], [0.03, 0.20, 0.03]);
-    add_box(&mut vertices, &mut normals, &mut uvs, &mut indices, [0.0, 0.0, 0.0], [0.18, 0.03, 0.05]);
-    add_box(&mut vertices, &mut normals, &mut uvs, &mut indices, [0.0, 0.48, 0.0], [0.06, 0.43, 0.012]);
-    add_box(&mut vertices, &mut normals, &mut uvs, &mut indices, [0.0, 0.98, 0.0], [0.015, 0.075, 0.008]);
+    add_box(
+        &mut vertices,
+        &mut normals,
+        &mut uvs,
+        &mut indices,
+        [0.0, -0.25, 0.0],
+        [0.03, 0.20, 0.03],
+    );
+    add_box(
+        &mut vertices,
+        &mut normals,
+        &mut uvs,
+        &mut indices,
+        [0.0, 0.0, 0.0],
+        [0.18, 0.03, 0.05],
+    );
+    add_box(
+        &mut vertices,
+        &mut normals,
+        &mut uvs,
+        &mut indices,
+        [0.0, 0.48, 0.0],
+        [0.06, 0.43, 0.012],
+    );
+    add_box(
+        &mut vertices,
+        &mut normals,
+        &mut uvs,
+        &mut indices,
+        [0.0, 0.98, 0.0],
+        [0.015, 0.075, 0.008],
+    );
 
     GeometryObject {
         id: "obj:weapon:sword".to_string(),
@@ -407,12 +558,18 @@ pub fn demo_character_document() -> Result<GeometryDocument, String> {
     let mut doc = GeometryDocument::new();
     doc.add_material(Material::steel())?;
     doc.add_bone(Bone {
-        id: "bone:spine".into(), name: "spine".into(), parent: None,
-        head: [0.0, 0.9, 0.0], tail: [0.0, 1.25, 0.0],
+        id: "bone:spine".into(),
+        name: "spine".into(),
+        parent: None,
+        head: [0.0, 0.9, 0.0],
+        tail: [0.0, 1.25, 0.0],
     })?;
     doc.add_bone(Bone {
-        id: "bone:hand_r".into(), name: "hand_r".into(), parent: Some("bone:spine".into()),
-        head: [0.28, 1.1, 0.05], tail: [0.28, 0.92, 0.10],
+        id: "bone:hand_r".into(),
+        name: "hand_r".into(),
+        parent: Some("bone:spine".into()),
+        head: [0.28, 1.1, 0.05],
+        tail: [0.28, 0.92, 0.10],
     })?;
     Ok(doc)
 }
@@ -440,11 +597,24 @@ mod tests {
     fn bind_sword_to_hand_then_roundtrip_and_validate() {
         let mut doc = demo_character_document().unwrap();
         doc.add_object(make_sword_mesh("Sword")).unwrap();
-        doc.bind_object_to_bone("obj:weapon:sword", "bone:hand_r").unwrap();
-        assert_eq!(doc.object_bone_dependencies("obj:weapon:sword").unwrap(), vec!["bone:hand_r"]);
+        doc.bind_object_to_bone("obj:weapon:sword", "bone:hand_r")
+            .unwrap();
+        assert_eq!(
+            doc.object_bone_dependencies("obj:weapon:sword").unwrap(),
+            vec!["bone:hand_r"]
+        );
         let obj = doc.get_object("obj:weapon:sword").unwrap();
-        assert!(obj.skin.as_ref().unwrap().bone_weights["bone:hand_r"].iter().all(|w| *w == 1.0));
-        let dir = std::env::temp_dir().join(format!("studio-geom-test-{}-{}", std::process::id(), std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap().as_nanos()));
+        assert!(obj.skin.as_ref().unwrap().bone_weights["bone:hand_r"]
+            .iter()
+            .all(|w| *w == 1.0));
+        let dir = std::env::temp_dir().join(format!(
+            "studio-geom-test-{}-{}",
+            std::process::id(),
+            std::time::SystemTime::now()
+                .duration_since(std::time::UNIX_EPOCH)
+                .unwrap()
+                .as_nanos()
+        ));
         let path = dir.join("character.geom.json");
         doc.write_atomic(&path).unwrap();
         let reloaded = GeometryDocument::read(&path).unwrap();
@@ -460,10 +630,29 @@ mod tests {
         bad.objects[0].indices[0] = 999;
         assert!(bad.validate().unwrap_err().contains("越界"));
         let mut bad2 = doc.clone();
-        bad2.bind_object_to_bone("obj:weapon:sword", "bone:hand_r").unwrap();
-        bad2.objects[0].skin.as_mut().unwrap().bone_weights.get_mut("bone:hand_r").unwrap()[0] = 0.2;
+        bad2.bind_object_to_bone("obj:weapon:sword", "bone:hand_r")
+            .unwrap();
+        bad2.objects[0]
+            .skin
+            .as_mut()
+            .unwrap()
+            .bone_weights
+            .get_mut("bone:hand_r")
+            .unwrap()[0] = 0.2;
         assert!(bad2.validate().unwrap_err().contains("权重和"));
-        assert!(doc.write_mesh("obj:bad", "bad", vec![0.0, 0.0, 0.0], vec![0, 1, 2], vec![], vec![], None).is_err());
-        assert!(doc.bind_object_to_bone("obj:weapon:sword", "bone:missing").is_err());
+        assert!(doc
+            .write_mesh(
+                "obj:bad",
+                "bad",
+                vec![0.0, 0.0, 0.0],
+                vec![0, 1, 2],
+                vec![],
+                vec![],
+                None
+            )
+            .is_err());
+        assert!(doc
+            .bind_object_to_bone("obj:weapon:sword", "bone:missing")
+            .is_err());
     }
 }

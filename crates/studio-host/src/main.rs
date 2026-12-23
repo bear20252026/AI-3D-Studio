@@ -56,9 +56,7 @@ async fn main() {
     match run(config).await {
         Ok(()) => {}
         Err(RunError::Lock(LockError::AlreadyRunning { instance, pid })) => {
-            eprintln!(
-                "studiod: 实例 {instance} 已由存活进程 PID {pid} 持有；拒绝接管，退出。"
-            );
+            eprintln!("studiod: 实例 {instance} 已由存活进程 PID {pid} 持有；拒绝接管，退出。");
             std::process::exit(2);
         }
         Err(other) => {

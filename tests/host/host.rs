@@ -12,16 +12,13 @@ use std::path::{Path, PathBuf};
 use std::time::Duration;
 
 use serde_json::json;
-use tokio::io::AsyncBufReadExt;
-use studio_host::assets::{
-    check, catalog, AssetConfig, ConsentDecision, ConsentStore,
-};
+use studio_host::assets::{catalog, check, AssetConfig, ConsentDecision, ConsentStore};
 use studio_host::host::{Endpoint, HostConfig, RunError, Service, ServiceInner};
 use studio_protocol::{
     CaptureResult, ErrorCode, LoadPhase, Method, MotionResult, OpenResult, RequestEnvelope,
-    RequestId, ResponseEnvelope, ServerInfo, SessionId, StatusResult, TaskStatus,
-    PROTOCOL_VERSION,
+    RequestId, ResponseEnvelope, ServerInfo, SessionId, StatusResult, TaskStatus, PROTOCOL_VERSION,
 };
+use tokio::io::AsyncBufReadExt;
 
 // —— 临时目录 / 路径辅助 ——
 
@@ -35,13 +32,11 @@ fn unique_root(tag: &str) -> PathBuf {
 }
 
 fn fixture_script() -> PathBuf {
-    PathBuf::from(env!("CARGO_MANIFEST_DIR"))
-        .join("../../tests/host/fixtures/worker-fixture.mjs")
+    PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../tests/host/fixtures/worker-fixture.mjs")
 }
 
 fn real_worker_script() -> PathBuf {
-    PathBuf::from(env!("CARGO_MANIFEST_DIR"))
-        .join("../../workers/humanoit/worker.mjs")
+    PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../workers/humanoit/worker.mjs")
 }
 
 fn project_file(tag: &str, bytes: &[u8]) -> PathBuf {
@@ -200,13 +195,23 @@ fn open_params(path: &Path) -> serde_json::Value {
 }
 
 async fn do_open(svc: &Service, session: &str, req_id: &str, path: &Path) -> ResponseEnvelope {
-    svc.dispatch(make_request(req_id, Method::Open, Some(session), open_params(path)))
-        .await
+    svc.dispatch(make_request(
+        req_id,
+        Method::Open,
+        Some(session),
+        open_params(path),
+    ))
+    .await
 }
 
 async fn status_result(svc: &Service, session: &str, req_id: &str) -> StatusResult {
     let resp = svc
-        .dispatch(make_request(req_id, Method::Status, Some(session), json!({})))
+        .dispatch(make_request(
+            req_id,
+            Method::Status,
+            Some(session),
+            json!({}),
+        ))
         .await;
     resp.parse_result::<StatusResult>().unwrap()
 }
@@ -233,8 +238,13 @@ fn motion_params() -> serde_json::Value {
 }
 
 async fn do_motion(svc: &Service, session: &str, req_id: &str) -> ResponseEnvelope {
-    svc.dispatch(make_request(req_id, Method::Motion, Some(session), motion_params()))
-        .await
+    svc.dispatch(make_request(
+        req_id,
+        Method::Motion,
+        Some(session),
+        motion_params(),
+    ))
+    .await
 }
 
 // —— 用例 ——
@@ -255,10 +265,7 @@ async fn hello_reports_capabilities() {
     let info = resp.parse_result::<ServerInfo>().unwrap();
     assert_eq!(info.protocol_version, PROTOCOL_VERSION);
     assert!(info.capabilities.iter().any(|c| c == "subscribe"));
-    assert!(info
-        .capabilities
-        .iter()
-        .any(|c| c == "idempotent-replay"));
+    assert!(info.capabilities.iter().any(|c| c == "idempotent-replay"));
     assert!(info.capabilities.iter().any(|c| c == "project-version"));
 }
 
@@ -310,10 +317,7 @@ async fn open_same_session_changed_project_is_project_changed() {
     let p2 = project_file("changed2", b"project-v2-different-bytes");
     let r2 = do_open(&h.svc, "s1", "req-open-c2", &p2).await;
     assert!(!r2.ok);
-    assert_eq!(
-        r2.error.as_ref().unwrap().code,
-        ErrorCode::ProjectChanged
-    );
+    assert_eq!(r2.error.as_ref().unwrap().code, ErrorCode::ProjectChanged);
 }
 
 #[tokio::test]
@@ -362,10 +366,7 @@ async fn same_request_id_different_params_is_conflict() {
     let e2 = make_request("req-conflict-1", Method::Open, Some("s2"), open_params(&p));
     let r2 = h.svc.dispatch(e2).await;
     assert!(!r2.ok);
-    assert_eq!(
-        r2.error.as_ref().unwrap().code,
-        ErrorCode::RequestConflict
-    );
+    assert_eq!(r2.error.as_ref().unwrap().code, ErrorCode::RequestConflict);
 }
 
 #[tokio::test]
@@ -462,14 +463,24 @@ async fn stop_reclaims_session_and_child() {
 
     let stop = h
         .svc
-        .dispatch(make_request("req-stop-1", Method::Stop, Some("s1"), json!({})))
+        .dispatch(make_request(
+            "req-stop-1",
+            Method::Stop,
+            Some("s1"),
+            json!({}),
+        ))
         .await;
     assert!(stop.ok, "{:?}", stop.error);
 
     // 停止后会话不可再查。
     let status = h
         .svc
-        .dispatch(make_request("req-status-stop", Method::Status, Some("s1"), json!({})))
+        .dispatch(make_request(
+            "req-status-stop",
+            Method::Status,
+            Some("s1"),
+            json!({}),
+        ))
         .await;
     assert!(!status.ok);
     assert_eq!(
@@ -661,9 +672,7 @@ async fn socket_hello_discovery_file_and_double_start_lock() {
         asset_config: asset,
     };
 
-    let handle = tokio::spawn(async move {
-        studio_host::host::run(config).await
-    });
+    let handle = tokio::spawn(async move { studio_host::host::run(config).await });
 
     let sock = socket_path(&runtime, "test");
     wait_socket(&sock).await;
@@ -681,7 +690,10 @@ async fn socket_hello_discovery_file_and_double_start_lock() {
         serde_json::from_slice(&std::fs::read(&discovery_path).unwrap()).unwrap();
     assert_eq!(discovery["protocol_version"], PROTOCOL_VERSION);
     assert!(discovery["pid"].as_u64().unwrap() > 0);
-    assert_eq!(discovery["endpoint"].as_str().unwrap(), sock.to_string_lossy());
+    assert_eq!(
+        discovery["endpoint"].as_str().unwrap(),
+        sock.to_string_lossy()
+    );
 
     // 连接并握手。
     let mut stream = tokio::net::UnixStream::connect(&sock).await.unwrap();
@@ -718,7 +730,9 @@ async fn socket_hello_discovery_file_and_double_start_lock() {
     let second_result = studio_host::host::run(second).await;
     assert!(matches!(
         second_result,
-        Err(RunError::Lock(studio_host::host::lock::LockError::AlreadyRunning { .. }))
+        Err(RunError::Lock(
+            studio_host::host::lock::LockError::AlreadyRunning { .. }
+        ))
     ));
 
     handle.abort();
@@ -870,8 +884,7 @@ async fn real_worker_fault_path() {
         "final_phase": status.as_ref().map(|s| format!("{:?}", s.snapshot.phase)),
         "note": "本环境无 Epic 资产 / GPU；该用例只验证故障 / 阻塞路径，非原版运行成功证据",
     });
-    let evidence_dir = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
-        .join("../../tests/host/evidence");
+    let evidence_dir = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../tests/host/evidence");
     std::fs::create_dir_all(&evidence_dir).unwrap();
     std::fs::write(
         evidence_dir.join("real-worker.json"),
@@ -888,7 +901,8 @@ async fn metrics_result(svc: &Service, req_id: &str) -> studio_protocol::Metrics
         .dispatch(make_request(req_id, Method::Metrics, None, json!({})))
         .await;
     assert!(resp.ok, "metrics failed: {:?}", resp.error);
-    resp.parse_result::<studio_protocol::MetricsSnapshot>().unwrap()
+    resp.parse_result::<studio_protocol::MetricsSnapshot>()
+        .unwrap()
 }
 
 #[tokio::test]
@@ -924,7 +938,11 @@ async fn m2_metrics_are_persisted_and_queryable() {
     assert!(m.cache.session_reuses >= 1);
     assert_eq!(m.cache.worker_spawns, 1);
     assert!(m.tasks.succeeded >= 2);
-    assert!(m.tasks.timings.iter().any(|t| t.method.as_deref() == Some("capture")));
+    assert!(m
+        .tasks
+        .timings
+        .iter()
+        .any(|t| t.method.as_deref() == Some("capture")));
     assert!(m.process.pid > 0);
     assert_eq!(m.process.session_count, 1);
     assert!(m.process.worker_count >= 1);
@@ -938,7 +956,15 @@ async fn m2_metrics_are_persisted_and_queryable() {
     assert_eq!(disk.frames.succeeded, 1);
     assert!(disk.tasks.submitted >= m.tasks.submitted);
 
-    let _ = h.svc.dispatch(make_request("req-m2-stop", Method::Stop, Some("s1"), json!({}))).await;
+    let _ = h
+        .svc
+        .dispatch(make_request(
+            "req-m2-stop",
+            Method::Stop,
+            Some("s1"),
+            json!({}),
+        ))
+        .await;
 }
 
 #[tokio::test]
@@ -955,7 +981,15 @@ async fn m2_queue_rejection_and_peak_are_counted() {
     assert_eq!(m.queue.capacity, 1);
     assert!(m.queue.rejected_full >= 1);
     assert!(m.queue.peak_depth >= 1);
-    let _ = h.svc.dispatch(make_request("req-m2-q-stop", Method::Stop, Some("s1"), json!({}))).await;
+    let _ = h
+        .svc
+        .dispatch(make_request(
+            "req-m2-q-stop",
+            Method::Stop,
+            Some("s1"),
+            json!({}),
+        ))
+        .await;
 }
 
 #[test]
@@ -1025,7 +1059,9 @@ async fn m2_checkpoint_recovers_results_state_and_generation_after_crash() {
         while std::time::Instant::now() < deadline {
             n += 1;
             let s = status_result(&svc1, "s1", &format!("req-m2-r-fault-{n}")).await;
-            if s.snapshot.phase == LoadPhase::Fault { break; }
+            if s.snapshot.phase == LoadPhase::Fault {
+                break;
+            }
             tokio::time::sleep(Duration::from_millis(50)).await;
         }
     }
@@ -1046,8 +1082,14 @@ async fn m2_checkpoint_recovers_results_state_and_generation_after_crash() {
             json!({"task_id": cap_task}),
         ))
         .await;
-    assert!(old_result.ok, "崩溃后旧任务结果应可恢复: {:?}", old_result.error);
-    let rec = old_result.parse_result::<studio_protocol::TaskRecord>().unwrap();
+    assert!(
+        old_result.ok,
+        "崩溃后旧任务结果应可恢复: {:?}",
+        old_result.error
+    );
+    let rec = old_result
+        .parse_result::<studio_protocol::TaskRecord>()
+        .unwrap();
     assert_eq!(rec.status, TaskStatus::Succeeded);
 
     let recovered_status = status_result(&svc2, "s1", "req-m2-r-status-recovered").await;
@@ -1067,5 +1109,12 @@ async fn m2_checkpoint_recovers_results_state_and_generation_after_crash() {
     let m2 = metrics_result(&svc2, "req-m2-r-metrics2").await;
     assert!(m2.recovery.resumed_generations >= 1);
     assert!(m2.cache.worker_restarts >= 1);
-    let _ = svc2.dispatch(make_request("req-m2-r-stop", Method::Stop, Some("s1"), json!({}))).await;
+    let _ = svc2
+        .dispatch(make_request(
+            "req-m2-r-stop",
+            Method::Stop,
+            Some("s1"),
+            json!({}),
+        ))
+        .await;
 }

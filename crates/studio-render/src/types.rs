@@ -3,7 +3,7 @@
 //! 后续接入 `studio-scene` / `studio-geometry` 时，只需把既有网格转换为
 //! [`RenderMesh`]；渲染核心不反向依赖场景 crate。
 
-use crate::math::{Vec3, Aabb};
+use crate::math::{Aabb, Vec3};
 
 /// 四种 shading 模式（Issue #13 Phase 2）。
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Default)]
@@ -137,8 +137,18 @@ pub struct RenderMesh {
 }
 
 impl RenderMesh {
-    pub fn new(name: impl Into<String>, vertices: Vec<RenderVertex>, indices: Vec<u32>, material: PbrMaterial) -> Self {
-        Self { name: name.into(), vertices, indices, material }
+    pub fn new(
+        name: impl Into<String>,
+        vertices: Vec<RenderVertex>,
+        indices: Vec<u32>,
+        material: PbrMaterial,
+    ) -> Self {
+        Self {
+            name: name.into(),
+            vertices,
+            indices,
+            material,
+        }
     }
 
     /// 由位置/法线/UV 数组构造（切线、皮肤、热力值取默认值）。
@@ -160,7 +170,12 @@ impl RenderMesh {
                 ..Default::default()
             })
             .collect();
-        Self { name: name.into(), vertices, indices: indices.to_vec(), material }
+        Self {
+            name: name.into(),
+            vertices,
+            indices: indices.to_vec(),
+            material,
+        }
     }
 
     pub fn vertex_count(&self) -> usize {
@@ -206,15 +221,25 @@ impl RenderMesh {
     pub fn unit_cube(name: impl Into<String>, material: PbrMaterial) -> Self {
         let s = 0.5f32;
         let positions = [
-            [-s, -s, -s], [s, -s, -s], [s, s, -s], [-s, s, -s],
-            [-s, -s, s], [s, -s, s], [s, s, s], [-s, s, s],
+            [-s, -s, -s],
+            [s, -s, -s],
+            [s, s, -s],
+            [-s, s, -s],
+            [-s, -s, s],
+            [s, -s, s],
+            [s, s, s],
+            [-s, s, s],
         ];
         let normals = [
-            [0.0, 0.0, -1.0], [0.0, 0.0, 1.0], [1.0, 0.0, 0.0],
-            [-1.0, 0.0, 0.0], [0.0, 1.0, 0.0], [0.0, -1.0, 0.0],
+            [0.0, 0.0, -1.0],
+            [0.0, 0.0, 1.0],
+            [1.0, 0.0, 0.0],
+            [-1.0, 0.0, 0.0],
+            [0.0, 1.0, 0.0],
+            [0.0, -1.0, 0.0],
         ];
         let indices = [
-            0, 1, 2, 0, 2, 3,  // back
+            0, 1, 2, 0, 2, 3, // back
             4, 6, 5, 4, 7, 6, // front
             1, 5, 6, 1, 6, 2, // right
             0, 3, 7, 0, 7, 4, // left
@@ -223,7 +248,10 @@ impl RenderMesh {
         ];
         let mut verts: Vec<RenderVertex> = positions
             .iter()
-            .map(|p| RenderVertex { position: *p, ..Default::default() })
+            .map(|p| RenderVertex {
+                position: *p,
+                ..Default::default()
+            })
             .collect();
         // 简单按面分配法线（测试占位用，不追求平滑法线）。
         for (face, chunk) in indices.chunks_exact(3).enumerate() {
@@ -232,7 +260,12 @@ impl RenderMesh {
                 verts[i as usize].normal = n;
             }
         }
-        Self { name: name.into(), vertices: verts, indices: indices.to_vec(), material }
+        Self {
+            name: name.into(),
+            vertices: verts,
+            indices: indices.to_vec(),
+            material,
+        }
     }
 }
 
@@ -301,7 +334,11 @@ pub enum RenderDataError {
     #[error("网格 `{name}` 索引数 {len} 不是 3 的倍数")]
     IndexCount { name: String, len: usize },
     #[error("网格 `{name}` 索引越界: {index} >= {vertices}")]
-    IndexOutOfRange { name: String, index: u32, vertices: usize },
+    IndexOutOfRange {
+        name: String,
+        index: u32,
+        vertices: usize,
+    },
     #[error("网格 `{name}` 含非有限值")]
     NonFinite { name: String },
     #[error("MSAA 采样数 {samples} 不被支持（1 或 2/4/8）")]
@@ -312,7 +349,9 @@ impl SceneRenderData {
     /// 校验网格/索引/有限值/MSAA 配置；通过后才可进入渲染管线。
     pub fn validate(&self) -> Result<(), RenderDataError> {
         if !matches!(self.msaa_samples, 1 | 2 | 4 | 8) {
-            return Err(RenderDataError::MsaaSamples { samples: self.msaa_samples });
+            return Err(RenderDataError::MsaaSamples {
+                samples: self.msaa_samples,
+            });
         }
         for mesh in &self.meshes {
             let name = mesh.name.clone();
@@ -320,16 +359,28 @@ impl SceneRenderData {
                 return Err(RenderDataError::EmptyMesh { name });
             }
             if mesh.indices.len() % 3 != 0 {
-                return Err(RenderDataError::IndexCount { name, len: mesh.indices.len() });
+                return Err(RenderDataError::IndexCount {
+                    name,
+                    len: mesh.indices.len(),
+                });
             }
             let vcount = mesh.vertices.len() as u32;
             for &i in &mesh.indices {
                 if i >= vcount {
-                    return Err(RenderDataError::IndexOutOfRange { name: name.clone(), index: i, vertices: mesh.vertices.len() });
+                    return Err(RenderDataError::IndexOutOfRange {
+                        name: name.clone(),
+                        index: i,
+                        vertices: mesh.vertices.len(),
+                    });
                 }
             }
             for v in &mesh.vertices {
-                let finite = v.position.iter().chain(v.normal.iter()).chain(v.uv.iter()).chain(v.tangent.iter())
+                let finite = v
+                    .position
+                    .iter()
+                    .chain(v.normal.iter())
+                    .chain(v.uv.iter())
+                    .chain(v.tangent.iter())
                     .all(|c| c.is_finite())
                     && v.weights.iter().all(|w| w.is_finite())
                     && v.heat.is_finite();
@@ -350,7 +401,14 @@ mod tests {
     fn builder_fills_defaults_and_counts() {
         let positions = [[-0.5, -0.5, 0.0], [0.5, -0.5, 0.0], [0.0, 0.5, 0.0]];
         let indices = [0u32, 1, 2];
-        let mesh = RenderMesh::from_position_normal_uv("tri", &positions, &[], &[], &indices, PbrMaterial::default());
+        let mesh = RenderMesh::from_position_normal_uv(
+            "tri",
+            &positions,
+            &[],
+            &[],
+            &indices,
+            PbrMaterial::default(),
+        );
         assert_eq!(mesh.vertex_count(), 3);
         assert_eq!(mesh.triangle_count(), 1);
         assert_eq!(mesh.wireframe_edges().len(), 3);
@@ -370,21 +428,34 @@ mod tests {
     #[test]
     fn validate_rejects_bad_index_and_samples() {
         let mut scene = SceneRenderData::default();
-        scene.meshes.push(RenderMesh::unit_cube("cube", PbrMaterial::default()));
+        scene
+            .meshes
+            .push(RenderMesh::unit_cube("cube", PbrMaterial::default()));
         scene.validate().expect("占位立方体应通过");
 
         let mut bad = scene.clone();
         bad.meshes[0].indices[0] = 999;
-        assert!(matches!(bad.validate(), Err(RenderDataError::IndexOutOfRange { .. })));
+        assert!(matches!(
+            bad.validate(),
+            Err(RenderDataError::IndexOutOfRange { .. })
+        ));
 
         bad = scene.clone();
         bad.msaa_samples = 3;
-        assert!(matches!(bad.validate(), Err(RenderDataError::MsaaSamples { .. })));
+        assert!(matches!(
+            bad.validate(),
+            Err(RenderDataError::MsaaSamples { .. })
+        ));
     }
 
     #[test]
     fn material_clamp_keeps_legal_range() {
-        let m = PbrMaterial { metallic: 1.7, roughness: -0.2, ..Default::default() }.clamped();
+        let m = PbrMaterial {
+            metallic: 1.7,
+            roughness: -0.2,
+            ..Default::default()
+        }
+        .clamped();
         assert!((m.metallic - 1.0).abs() < 1e-6);
         assert!(m.roughness >= 0.04);
     }

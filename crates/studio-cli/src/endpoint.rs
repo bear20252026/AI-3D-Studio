@@ -111,9 +111,7 @@ pub fn default_endpoint(runtime: &Path, instance: &str) -> Endpoint {
     }
     #[cfg(windows)]
     {
-        let user = sanitize_user(
-            &env_var("USERNAME").unwrap_or_else(|| "user".to_string()),
-        );
+        let user = sanitize_user(&env_var("USERNAME").unwrap_or_else(|| "user".to_string()));
         Endpoint::NamedPipe {
             name: format!(r"\\.\pipe\ai3d-studio-{user}-{instance}"),
         }

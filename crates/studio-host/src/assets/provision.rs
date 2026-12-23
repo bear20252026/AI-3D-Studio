@@ -15,7 +15,7 @@ use std::sync::Arc;
 
 use parking_lot::Mutex;
 
-use super::check::{AssetStatus, CheckReport, CheckOutcome};
+use super::check::{AssetStatus, CheckOutcome, CheckReport};
 use super::config::AssetConfig;
 use super::consent::{ConsentStore, RecordState};
 use super::digest::sha256_file;
@@ -140,8 +140,11 @@ pub fn prepare(
         .resources_dir()
         .ok_or_else(|| AssetError::MissingInput("无法解析仓库 resources 目录".into()))?;
     let manifest = Manifest::read(&resources_dir)?;
-    let entries: HashMap<&str, &ManifestEntry> =
-        manifest.files.iter().map(|e| (e.path.as_str(), e)).collect();
+    let entries: HashMap<&str, &ManifestEntry> = manifest
+        .files
+        .iter()
+        .map(|e| (e.path.as_str(), e))
+        .collect();
 
     let blocking: Vec<&AssetStatus> = report
         .assets
@@ -198,7 +201,10 @@ pub fn prepare(
         let _guard = flight.lock();
 
         let Some(entry) = entries.get(asset.path.as_str()).copied() else {
-            return Err(AssetError::Internal(format!("清单条目缺失：{}", asset.path)));
+            return Err(AssetError::Internal(format!(
+                "清单条目缺失：{}",
+                asset.path
+            )));
         };
 
         // 4) 再次检查正式缓存：可能已被前一次并发请求补齐。
@@ -214,9 +220,9 @@ pub fn prepare(
         if staging_dir.exists() {
             let _ = std::fs::remove_dir_all(&staging_dir);
         }
-        let staging_parent = staging_path
-            .parent()
-            .ok_or_else(|| std::io::Error::new(std::io::ErrorKind::InvalidInput, "暂存路径缺少父目录"))?;
+        let staging_parent = staging_path.parent().ok_or_else(|| {
+            std::io::Error::new(std::io::ErrorKind::InvalidInput, "暂存路径缺少父目录")
+        })?;
         std::fs::create_dir_all(staging_parent)?;
 
         match provisioner.provision(entry, &staging_path, &ctx) {

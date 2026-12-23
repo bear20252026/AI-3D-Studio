@@ -49,7 +49,12 @@ pub fn run_interactive_console(config: &AssetConfig) -> Result<InteractOutcome, 
         writeln!(stdout, "  用途：{}", status.purpose)?;
         writeln!(stdout, "  版本：{}", status.version)?;
         writeln!(stdout, "  来源：{}", status.source)?;
-        writeln!(stdout, "  条款：{}（摘要 {}）", status.notice, &status.terms_digest[..12.min(status.terms_digest.len())])?;
+        writeln!(
+            stdout,
+            "  条款：{}（摘要 {}）",
+            status.notice,
+            &status.terms_digest[..12.min(status.terms_digest.len())]
+        )?;
         writeln!(stdout, "  当前本机状态：{:?}", status.local_state)?;
         write!(stdout, "  是否接受并启用？输入 y 接受，n 或留空跳过：")?;
         stdout.flush()?;

@@ -115,11 +115,31 @@ fn mesh_vertex_layout() -> wgpu::VertexBufferLayout<'static> {
         array_stride: GPU_VERTEX_STRIDE,
         step_mode: wgpu::VertexStepMode::Vertex,
         attributes: &[
-            wgpu::VertexAttribute { format: wgpu::VertexFormat::Float32x3, offset: 0, shader_location: 0 },
-            wgpu::VertexAttribute { format: wgpu::VertexFormat::Float32x3, offset: 12, shader_location: 1 },
-            wgpu::VertexAttribute { format: wgpu::VertexFormat::Float32x2, offset: 24, shader_location: 2 },
-            wgpu::VertexAttribute { format: wgpu::VertexFormat::Float32x3, offset: 32, shader_location: 3 },
-            wgpu::VertexAttribute { format: wgpu::VertexFormat::Float32, offset: 44, shader_location: 6 },
+            wgpu::VertexAttribute {
+                format: wgpu::VertexFormat::Float32x3,
+                offset: 0,
+                shader_location: 0,
+            },
+            wgpu::VertexAttribute {
+                format: wgpu::VertexFormat::Float32x3,
+                offset: 12,
+                shader_location: 1,
+            },
+            wgpu::VertexAttribute {
+                format: wgpu::VertexFormat::Float32x2,
+                offset: 24,
+                shader_location: 2,
+            },
+            wgpu::VertexAttribute {
+                format: wgpu::VertexFormat::Float32x3,
+                offset: 32,
+                shader_location: 3,
+            },
+            wgpu::VertexAttribute {
+                format: wgpu::VertexFormat::Float32,
+                offset: 44,
+                shader_location: 6,
+            },
         ],
     }
 }
@@ -190,7 +210,10 @@ impl Renderer {
             compatible_surface: None,
             apply_limit_buckets: false,
         }))
-        .map_err(|e| RenderError::NoAdapter { backend: "all".to_string(), reason: e.to_string() })?;
+        .map_err(|e| RenderError::NoAdapter {
+            backend: "all".to_string(),
+            reason: e.to_string(),
+        })?;
         let adapter_info: AdapterInfo = adapter.get_info().into();
         let (device, queue) = pollster::block_on(adapter.request_device(&wgpu::DeviceDescriptor {
             label: Some("studio-render-headless"),
@@ -233,7 +256,9 @@ impl Renderer {
         }
         let module = device.create_shader_module(wgpu::ShaderModuleDescriptor {
             label: Some("mesh.wgsl"),
-            source: wgpu::ShaderSource::Wgsl(std::borrow::Cow::Borrowed(include_str!("shaders/mesh.wgsl"))),
+            source: wgpu::ShaderSource::Wgsl(std::borrow::Cow::Borrowed(include_str!(
+                "shaders/mesh.wgsl"
+            ))),
         });
         let camera_scene_bgl = device.create_bind_group_layout(&wgpu::BindGroupLayoutDescriptor {
             label: Some("mesh-group-0"),
@@ -286,7 +311,11 @@ impl Renderer {
                 stencil: Default::default(),
                 bias: Default::default(),
             }),
-            multisample: wgpu::MultisampleState { count: samples, mask: !0, alpha_to_coverage_enabled: false },
+            multisample: wgpu::MultisampleState {
+                count: samples,
+                mask: !0,
+                alpha_to_coverage_enabled: false,
+            },
             multiview_mask: None,
             cache: None,
         });
@@ -304,11 +333,16 @@ impl Renderer {
         }
         let module = device.create_shader_module(wgpu::ShaderModuleDescriptor {
             label: Some("line.wgsl"),
-            source: wgpu::ShaderSource::Wgsl(std::borrow::Cow::Borrowed(include_str!("shaders/line.wgsl"))),
+            source: wgpu::ShaderSource::Wgsl(std::borrow::Cow::Borrowed(include_str!(
+                "shaders/line.wgsl"
+            ))),
         });
         let camera_bgl = device.create_bind_group_layout(&wgpu::BindGroupLayoutDescriptor {
             label: Some("line-group-0"),
-            entries: &[uniform_bgl_entry(0, wgpu::ShaderStages::VERTEX | wgpu::ShaderStages::FRAGMENT)],
+            entries: &[uniform_bgl_entry(
+                0,
+                wgpu::ShaderStages::VERTEX | wgpu::ShaderStages::FRAGMENT,
+            )],
         });
         let material_bgl = device.create_bind_group_layout(&wgpu::BindGroupLayoutDescriptor {
             label: Some("line-group-1"),
@@ -354,7 +388,11 @@ impl Renderer {
                 stencil: Default::default(),
                 bias: Default::default(),
             }),
-            multisample: wgpu::MultisampleState { count: 1, mask: !0, alpha_to_coverage_enabled: false },
+            multisample: wgpu::MultisampleState {
+                count: 1,
+                mask: !0,
+                alpha_to_coverage_enabled: false,
+            },
             multiview_mask: None,
             cache: None,
         });
@@ -363,16 +401,31 @@ impl Renderer {
     }
 
     /// 渲染场景到离屏纹理并回读为 RGBA8 图像。
-    pub fn render_scene(&mut self, scene: &SceneRenderData, width: u32, height: u32) -> Result<RgbaImage, RenderError> {
+    pub fn render_scene(
+        &mut self,
+        scene: &SceneRenderData,
+        width: u32,
+        height: u32,
+    ) -> Result<RgbaImage, RenderError> {
         scene.validate()?;
-        let Self { device, queue, adapter_info: _, mesh_pipelines, line_pipeline } = self;
+        let Self {
+            device,
+            queue,
+            adapter_info: _,
+            mesh_pipelines,
+            line_pipeline,
+        } = self;
         let width = width.max(1);
         let height = height.max(1);
         let aspect = width as f32 / height as f32;
 
         let camera: Camera = scene.camera;
         let eye = Vec3::from_array(camera.position);
-        let view = crate::math::Mat4::look_at(eye, Vec3::from_array(camera.target), Vec3::from_array(camera.up));
+        let view = crate::math::Mat4::look_at(
+            eye,
+            Vec3::from_array(camera.target),
+            Vec3::from_array(camera.up),
+        );
         let proj = crate::math::Mat4::perspective(camera.fov_y, aspect, camera.near, camera.far);
         let env = EnvironmentLighting::from_preset(scene.environment);
 
@@ -400,7 +453,11 @@ impl Renderer {
 
         let target = device.create_texture(&wgpu::TextureDescriptor {
             label: Some("render-target"),
-            size: wgpu::Extent3d { width, height, depth_or_array_layers: 1 },
+            size: wgpu::Extent3d {
+                width,
+                height,
+                depth_or_array_layers: 1,
+            },
             mip_level_count: 1,
             sample_count: 1,
             dimension: wgpu::TextureDimension::D2,
@@ -413,7 +470,11 @@ impl Renderer {
         let msaa_view = if samples > 1 {
             let msaa = device.create_texture(&wgpu::TextureDescriptor {
                 label: Some("render-msaa"),
-                size: wgpu::Extent3d { width, height, depth_or_array_layers: 1 },
+                size: wgpu::Extent3d {
+                    width,
+                    height,
+                    depth_or_array_layers: 1,
+                },
                 mip_level_count: 1,
                 sample_count: samples,
                 dimension: wgpu::TextureDimension::D2,
@@ -428,7 +489,11 @@ impl Renderer {
 
         let depth = device.create_texture(&wgpu::TextureDescriptor {
             label: Some("render-depth"),
-            size: wgpu::Extent3d { width, height, depth_or_array_layers: 1 },
+            size: wgpu::Extent3d {
+                width,
+                height,
+                depth_or_array_layers: 1,
+            },
             mip_level_count: 1,
             sample_count: samples,
             dimension: wgpu::TextureDimension::D2,
@@ -456,17 +521,25 @@ impl Renderer {
             usage: wgpu::BufferUsages::UNIFORM,
         });
 
-        let mut encoder = device.create_command_encoder(&wgpu::CommandEncoderDescriptor { label: Some("render-encoder") });
+        let mut encoder = device.create_command_encoder(&wgpu::CommandEncoderDescriptor {
+            label: Some("render-encoder"),
+        });
 
         let color_attachment = wgpu::RenderPassColorAttachment {
             view: msaa_view.as_ref().unwrap_or(&target_view),
             resolve_target: msaa_view.is_some().then(|| &target_view),
-            ops: wgpu::Operations { load: wgpu::LoadOp::Clear(clear), store: wgpu::StoreOp::Store },
+            ops: wgpu::Operations {
+                load: wgpu::LoadOp::Clear(clear),
+                store: wgpu::StoreOp::Store,
+            },
             depth_slice: None,
         };
         let depth_attachment = wgpu::RenderPassDepthStencilAttachment {
             view: &depth_view,
-            depth_ops: Some(wgpu::Operations { load: wgpu::LoadOp::Clear(1.0), store: wgpu::StoreOp::Store }),
+            depth_ops: Some(wgpu::Operations {
+                load: wgpu::LoadOp::Clear(1.0),
+                store: wgpu::StoreOp::Store,
+            }),
             stencil_ops: None,
         };
 
@@ -494,7 +567,11 @@ impl Renderer {
                     layout: &pipeline.get_bind_group_layout(0),
                     entries: &[wgpu::BindGroupEntry {
                         binding: 0,
-                        resource: wgpu::BindingResource::Buffer(wgpu::BufferBinding { buffer: &camera_buffer, offset: 0, size: None }),
+                        resource: wgpu::BindingResource::Buffer(wgpu::BufferBinding {
+                            buffer: &camera_buffer,
+                            offset: 0,
+                            size: None,
+                        }),
                     }],
                 })
             } else {
@@ -504,11 +581,19 @@ impl Renderer {
                     entries: &[
                         wgpu::BindGroupEntry {
                             binding: 0,
-                            resource: wgpu::BindingResource::Buffer(wgpu::BufferBinding { buffer: &camera_buffer, offset: 0, size: None }),
+                            resource: wgpu::BindingResource::Buffer(wgpu::BufferBinding {
+                                buffer: &camera_buffer,
+                                offset: 0,
+                                size: None,
+                            }),
                         },
                         wgpu::BindGroupEntry {
                             binding: 1,
-                            resource: wgpu::BindingResource::Buffer(wgpu::BufferBinding { buffer: &scene_buffer, offset: 0, size: None }),
+                            resource: wgpu::BindingResource::Buffer(wgpu::BufferBinding {
+                                buffer: &scene_buffer,
+                                offset: 0,
+                                size: None,
+                            }),
                         },
                     ],
                 })
@@ -526,20 +611,35 @@ impl Renderer {
                 let material = mesh.material.clamped();
                 let material_uniform = MaterialUniform {
                     base_color: material.base_color,
-                    params: [material.metallic, material.roughness, if material.double_sided { 1.0 } else { 0.0 }, 1.0],
-                    emissive: [material.emissive[0], material.emissive[1], material.emissive[2], 1.0],
+                    params: [
+                        material.metallic,
+                        material.roughness,
+                        if material.double_sided { 1.0 } else { 0.0 },
+                        1.0,
+                    ],
+                    emissive: [
+                        material.emissive[0],
+                        material.emissive[1],
+                        material.emissive[2],
+                        1.0,
+                    ],
                 };
-                let material_buffer = device.create_buffer_init(&wgpu::util::BufferInitDescriptor {
-                    label: Some("mesh-material"),
-                    contents: bytemuck::bytes_of(&material_uniform),
-                    usage: wgpu::BufferUsages::UNIFORM,
-                });
+                let material_buffer =
+                    device.create_buffer_init(&wgpu::util::BufferInitDescriptor {
+                        label: Some("mesh-material"),
+                        contents: bytemuck::bytes_of(&material_uniform),
+                        usage: wgpu::BufferUsages::UNIFORM,
+                    });
                 let bg1 = device.create_bind_group(&wgpu::BindGroupDescriptor {
                     label: Some("bind-group-1"),
                     layout: &pipeline.get_bind_group_layout(1),
                     entries: &[wgpu::BindGroupEntry {
                         binding: 0,
-                        resource: wgpu::BindingResource::Buffer(wgpu::BufferBinding { buffer: &material_buffer, offset: 0, size: None }),
+                        resource: wgpu::BindingResource::Buffer(wgpu::BufferBinding {
+                            buffer: &material_buffer,
+                            offset: 0,
+                            size: None,
+                        }),
                     }],
                 });
                 pass.set_bind_group(1, &bg1, &[]);
@@ -548,19 +648,21 @@ impl Renderer {
                 if use_lines {
                     let edges = mesh.wireframe_edges();
                     let line_indices: Vec<u32> = edges.iter().flat_map(|e| [e[0], e[1]]).collect();
-                    let index_buffer = device.create_buffer_init(&wgpu::util::BufferInitDescriptor {
-                        label: Some("line-indices"),
-                        contents: bytemuck::cast_slice(&line_indices),
-                        usage: wgpu::BufferUsages::INDEX,
-                    });
+                    let index_buffer =
+                        device.create_buffer_init(&wgpu::util::BufferInitDescriptor {
+                            label: Some("line-indices"),
+                            contents: bytemuck::cast_slice(&line_indices),
+                            usage: wgpu::BufferUsages::INDEX,
+                        });
                     pass.set_index_buffer(index_buffer.slice(..), wgpu::IndexFormat::Uint32);
                     pass.draw_indexed(0..line_indices.len() as u32, 0, 0..1);
                 } else {
-                    let index_buffer = device.create_buffer_init(&wgpu::util::BufferInitDescriptor {
-                        label: Some("mesh-indices"),
-                        contents: bytemuck::cast_slice(&mesh.indices),
-                        usage: wgpu::BufferUsages::INDEX,
-                    });
+                    let index_buffer =
+                        device.create_buffer_init(&wgpu::util::BufferInitDescriptor {
+                            label: Some("mesh-indices"),
+                            contents: bytemuck::cast_slice(&mesh.indices),
+                            usage: wgpu::BufferUsages::INDEX,
+                        });
                     pass.set_index_buffer(index_buffer.slice(..), wgpu::IndexFormat::Uint32);
                     pass.draw_indexed(0..mesh.indices.len() as u32, 0, 0..1);
                 }
@@ -578,24 +680,45 @@ impl Renderer {
             mapped_at_creation: false,
         });
         {
-            let mut copy_encoder = device.create_command_encoder(&wgpu::CommandEncoderDescriptor { label: Some("copy-encoder") });
+            let mut copy_encoder = device.create_command_encoder(&wgpu::CommandEncoderDescriptor {
+                label: Some("copy-encoder"),
+            });
             copy_encoder.copy_texture_to_buffer(
-                wgpu::TexelCopyTextureInfo { texture: &target, mip_level: 0, origin: wgpu::Origin3d::ZERO, aspect: wgpu::TextureAspect::All },
+                wgpu::TexelCopyTextureInfo {
+                    texture: &target,
+                    mip_level: 0,
+                    origin: wgpu::Origin3d::ZERO,
+                    aspect: wgpu::TextureAspect::All,
+                },
                 wgpu::TexelCopyBufferInfo {
                     buffer: &readback,
-                    layout: wgpu::TexelCopyBufferLayout { offset: 0, bytes_per_row: Some(padded_stride), rows_per_image: Some(height) },
+                    layout: wgpu::TexelCopyBufferLayout {
+                        offset: 0,
+                        bytes_per_row: Some(padded_stride),
+                        rows_per_image: Some(height),
+                    },
                 },
-                wgpu::Extent3d { width, height, depth_or_array_layers: 1 },
+                wgpu::Extent3d {
+                    width,
+                    height,
+                    depth_or_array_layers: 1,
+                },
             );
             queue.submit(Some(copy_encoder.finish()));
         }
 
-        let mapped = Arc::new(std::sync::Mutex::new(None::<Result<(), wgpu::BufferAsyncError>>));
+        let mapped = Arc::new(std::sync::Mutex::new(
+            None::<Result<(), wgpu::BufferAsyncError>>,
+        ));
         let mapped_cb = mapped.clone();
-        readback.slice(..).map_async(wgpu::MapMode::Read, move |result| {
-            *mapped_cb.lock().unwrap() = Some(result);
-        });
-        device.poll(wgpu::PollType::wait_indefinitely()).map_err(|e| RenderError::Io(e.to_string()))?;
+        readback
+            .slice(..)
+            .map_async(wgpu::MapMode::Read, move |result| {
+                *mapped_cb.lock().unwrap() = Some(result);
+            });
+        device
+            .poll(wgpu::PollType::wait_indefinitely())
+            .map_err(|e| RenderError::Io(e.to_string()))?;
         {
             let guard = mapped.lock().unwrap();
             match guard.as_ref() {
@@ -605,17 +728,22 @@ impl Renderer {
             }
         }
 
-        let view = readback.slice(..).get_mapped_range().map_err(|e| RenderError::Io(e.to_string()))?;
+        let view = readback
+            .slice(..)
+            .get_mapped_range()
+            .map_err(|e| RenderError::Io(e.to_string()))?;
         let mut rgba = vec![0u8; (width * height * 4) as usize];
         for row in 0..height as usize {
             let src = row * padded_stride as usize;
             let dst = row * width as usize * 4;
-            rgba[dst..dst + width as usize * 4].copy_from_slice(&view[src..src + width as usize * 4]);
+            rgba[dst..dst + width as usize * 4]
+                .copy_from_slice(&view[src..src + width as usize * 4]);
         }
         drop(view);
         readback.unmap();
 
-        RgbaImage::from_raw(width, height, rgba).ok_or_else(|| RenderError::Io("RGBA 图像构造失败".to_string()))
+        RgbaImage::from_raw(width, height, rgba)
+            .ok_or_else(|| RenderError::Io("RGBA 图像构造失败".to_string()))
     }
 }
 

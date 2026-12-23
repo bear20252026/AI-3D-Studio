@@ -149,9 +149,7 @@ pub fn resolve(overrides: ConfigOverrides) -> HostConfig {
         .or_else(|| env_var("STUDIO_RUN_ROOT").map(PathBuf::from))
         .unwrap_or_else(|| PathBuf::from("work/studio-runs"));
 
-    let queue_capacity = overrides
-        .queue_capacity
-        .unwrap_or(DEFAULT_QUEUE_CAPACITY);
+    let queue_capacity = overrides.queue_capacity.unwrap_or(DEFAULT_QUEUE_CAPACITY);
 
     let asset_config = overrides.asset_config.unwrap_or_default();
 

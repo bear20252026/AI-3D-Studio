@@ -19,14 +19,19 @@ use std::process::Command;
 const SOURCES: &[&str] = &["Flow.cpp", "Surfaces.cpp", "Crowd.cpp"];
 
 fn main() {
-    let manifest = PathBuf::from(std::env::var("CARGO_MANIFEST_DIR").expect("CARGO_MANIFEST_DIR 由 Cargo 提供"));
+    let manifest = PathBuf::from(
+        std::env::var("CARGO_MANIFEST_DIR").expect("CARGO_MANIFEST_DIR 由 Cargo 提供"),
+    );
     let src_dir = manifest.join("../../vendor/ThreadFit/ThreadFit/runtime/src");
     let out_dir = PathBuf::from(std::env::var("OUT_DIR").expect("OUT_DIR 由 Cargo 提供"));
     let target = std::env::var("TARGET").unwrap_or_default();
     let is_msvc = target.contains("msvc");
 
     println!("cargo:rerun-if-changed={}", src_dir.display());
-    println!("cargo:rerun-if-changed={}", manifest.join("build.rs").display());
+    println!(
+        "cargo:rerun-if-changed={}",
+        manifest.join("build.rs").display()
+    );
 
     let missing = !src_dir.is_dir() || SOURCES.iter().any(|n| !src_dir.join(n).is_file());
     if missing {
@@ -128,11 +133,7 @@ fn build_portable(
     Ok(lib_name.to_string())
 }
 
-fn build_msvc(
-    src_dir: &PathBuf,
-    out_dir: &PathBuf,
-    sources: &[&str],
-) -> Result<String, String> {
+fn build_msvc(src_dir: &PathBuf, out_dir: &PathBuf, sources: &[&str]) -> Result<String, String> {
     let mut objs = Vec::new();
 
     for (i, name) in sources.iter().enumerate() {

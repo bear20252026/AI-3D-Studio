@@ -27,11 +27,20 @@ impl ServiceInner {
         // worker 退出：未显式停止则标记致命故障（代次在重开后递增）。
         let mut state = session.state.lock();
         if !state.stopped && !matches!(state.phase, LoadPhase::Fault) {
-            state.record_fault(ErrorCode::WorkerFailed, "工作进程退出".to_string(), None, true);
+            state.record_fault(
+                ErrorCode::WorkerFailed,
+                "工作进程退出".to_string(),
+                None,
+                true,
+            );
         }
     }
 
-    pub(crate) async fn handle_event(self: &Service, session: Arc<Session>, event: WorkerEventEnvelope) {
+    pub(crate) async fn handle_event(
+        self: &Service,
+        session: Arc<Session>,
+        event: WorkerEventEnvelope,
+    ) {
         match event.event {
             WorkerEvent::Ready(ready) => {
                 let identity = WorkerIdentity {

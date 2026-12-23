@@ -36,7 +36,10 @@ pub enum AssetState {
 impl AssetState {
     /// 是否为阻塞性异常（缺失 / 损坏 / 位置未知）。
     pub fn blocking(&self) -> bool {
-        matches!(self, AssetState::Missing | AssetState::Corrupted | AssetState::LocationUnknown)
+        matches!(
+            self,
+            AssetState::Missing | AssetState::Corrupted | AssetState::LocationUnknown
+        )
     }
 }
 
@@ -147,7 +150,11 @@ pub fn check(
 
     let manifest = match &resources_dir {
         Some(dir) => Manifest::read(dir)?,
-        None => return Err(AssetError::MissingInput("无法解析仓库 resources 目录".into())),
+        None => {
+            return Err(AssetError::MissingInput(
+                "无法解析仓库 resources 目录".into(),
+            ))
+        }
     };
     let epic = EpicSources::read(&resources_dir.clone().unwrap())?;
 
@@ -185,11 +192,7 @@ pub fn check(
     // 按确认项绑定条目。
     let mut consents: Vec<ConsentStatus> = Vec::new();
     for (spec, digest, terms_match) in &terms {
-        let bound: Vec<AssetStatus> = assets
-            .iter()
-            .filter(|a| binds(a, &spec))
-            .cloned()
-            .collect();
+        let bound: Vec<AssetStatus> = assets.iter().filter(|a| binds(a, &spec)).cloned().collect();
         let state = store.state_for(spec.id, digest);
         let confirmed = state == RecordState::Accepted;
         let requested = accepted_consents.iter().any(|id| id == spec.id);
@@ -466,7 +469,9 @@ impl AssetStatus {
             &self.expected_sha256[..12.min(self.expected_sha256.len())]
         );
         let found = match (self.actual_bytes, &self.actual_sha256) {
-            (Some(bytes), Some(sha)) => format!("实际 {bytes} 字节，sha256 {}", &sha[..12.min(sha.len())]),
+            (Some(bytes), Some(sha)) => {
+                format!("实际 {bytes} 字节，sha256 {}", &sha[..12.min(sha.len())])
+            }
             (Some(bytes), None) => format!("实际 {bytes} 字节，摘要不可读"),
             _ => "未在默认目录或显式配置目录发现".to_string(),
         };

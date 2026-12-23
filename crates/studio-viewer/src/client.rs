@@ -67,8 +67,7 @@ async fn send_line<W: AsyncWriteExt + Unpin>(
     writer: &mut W,
     value: &Value,
 ) -> Result<(), ViewerError> {
-    let line = serde_json::to_string(value)
-        .map_err(|e| ViewerError(format!("序列化失败: {e}")))?;
+    let line = serde_json::to_string(value).map_err(|e| ViewerError(format!("序列化失败: {e}")))?;
     writer.write_all(line.as_bytes()).await?;
     writer.write_all(b"\n").await?;
     writer.flush().await?;
@@ -209,7 +208,10 @@ impl Drop for ViewerClient {
 }
 
 /// `--endpoint` 或发现文件 `<runtime>/<instance>.json` 提供者。
-pub fn resolve_endpoint(explicit: Option<&str>, discovery_path: Option<&std::path::Path>) -> Result<String, ViewerError> {
+pub fn resolve_endpoint(
+    explicit: Option<&str>,
+    discovery_path: Option<&std::path::Path>,
+) -> Result<String, ViewerError> {
     if let Some(ep) = explicit {
         if !ep.trim().is_empty() {
             return Ok(ep.trim().to_string());
@@ -221,7 +223,10 @@ pub fn resolve_endpoint(explicit: Option<&str>, discovery_path: Option<&std::pat
         let v: Value = serde_json::from_str(text.trim())
             .map_err(|e| ViewerError(format!("发现文件不是合法 JSON: {e}")))?;
         // 协议版本必须匹配当前观察窗口。
-        let ver = v.get("protocol_version").and_then(Value::as_u64).unwrap_or(0);
+        let ver = v
+            .get("protocol_version")
+            .and_then(Value::as_u64)
+            .unwrap_or(0);
         if ver != PROTOCOL_VERSION as u64 {
             return Err(ViewerError(format!(
                 "发现文件协议版本 {ver} 与观察窗口 {PROTOCOL_VERSION} 不匹配，拒绝接管旧服务"
@@ -233,7 +238,9 @@ pub fn resolve_endpoint(explicit: Option<&str>, discovery_path: Option<&std::pat
             }
         }
     }
-    Err(ViewerError("未提供 studiod 端点（--endpoint 或 --discovery）".into()))
+    Err(ViewerError(
+        "未提供 studiod 端点（--endpoint 或 --discovery）".into(),
+    ))
 }
 
 /// 连接既有 studiod 会话并订阅 `state` / `frame` / `fault`。
