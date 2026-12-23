@@ -77,11 +77,17 @@ copy_if_exists() {
 [ -n "$HOST_BIN" ] && cp "$HOST_BIN" "$STAGE/bin/studiod"
 [ -n "$VIEWER_BIN" ] && cp "$VIEWER_BIN" "$STAGE/bin/studio-viewer"
 
-# ThreadFit dynamic library (optional until the FFI crate builds it).
+# ThreadFit dynamic library: prefer the library built by studio-physics
+# build.rs (Cargo OUT_DIR), falling back to a vendored build if present.
 shopt -s nullglob
-for lib in "$ROOT/vendor/ThreadFit"/**/*.{so,dylib}; do
+for lib in "$ROOT/target/release/build"/studio-physics-*/out/libthreadfit_native.{so,dylib}; do
   copy_if_exists "$lib" "$STAGE/lib/"
 done
+if [ -z "$(ls -A "$STAGE/lib" 2>/dev/null)" ]; then
+  for lib in "$ROOT/vendor/ThreadFit"/**/*.{so,dylib}; do
+    copy_if_exists "$lib" "$STAGE/lib/"
+  done
+fi
 shopt -u nullglob
 
 # Studio HDRI assets (optional; resources are not tracked in a clean clone).

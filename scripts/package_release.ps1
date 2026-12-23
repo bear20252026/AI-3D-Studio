@@ -54,9 +54,17 @@ if ($studio) { Copy-Item $studio (Join-Path $Stage "bin\studio.exe") }
 if ($hostDaemon) { Copy-Item $hostDaemon (Join-Path $Stage "bin\studiod.exe") }
 if ($viewer) { Copy-Item $viewer (Join-Path $Stage "bin\studio-viewer.exe") }
 
-# ThreadFit dynamic library (optional until the FFI crate builds it).
-Get-ChildItem -Path (Join-Path $Root "vendor\ThreadFit") -Recurse -Filter "*.dll" -ErrorAction SilentlyContinue |
-    ForEach-Object { Copy-Item $_.FullName (Join-Path $Stage "lib\") }
+# ThreadFit dynamic library: prefer the library built by studio-physics
+# build.rs (Cargo OUT_DIR), falling back to a vendored build if present.
+Get-ChildItem -Path (Join-Path $Root "target\release\build") -Directory -Filter "studio-physics-*" -ErrorAction SilentlyContinue |
+    ForEach-Object {
+        Get-ChildItem -Path (Join-Path $_.FullName "out") -Filter "threadfit_native.dll" -ErrorAction SilentlyContinue |
+            ForEach-Object { Copy-Item $_.FullName (Join-Path $Stage "lib\") }
+    }
+if (-not (Get-ChildItem -Path (Join-Path $Stage "lib") -ErrorAction SilentlyContinue)) {
+    Get-ChildItem -Path (Join-Path $Root "vendor\ThreadFit") -Recurse -Filter "*.dll" -ErrorAction SilentlyContinue |
+        ForEach-Object { Copy-Item $_.FullName (Join-Path $Stage "lib\") }
+}
 
 # Studio HDRI assets (optional; resources are not tracked in a clean clone).
 $hdri = Join-Path $Root "resources\hdri"
