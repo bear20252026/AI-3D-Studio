@@ -1,15 +1,19 @@
-//! 视口桥接：轨道相机（Blender / Maya 预设）、shading 模式、拖放入口、
-//! axis gizmo、Frame Selected，以及到 `studio-render` 无头渲染的调用桥接。
+//! 视口桥接与工作室面板：轨道相机、shading 模式、拖放加载，以及到
+//! `studio-render` 无头渲染、`studio-scene` 场景文档、`studio-physics` 配置/三缓冲环的真实数据接入。
 //!
-//! 本模块只持有 UI 状态与预览纹理；真实场景数据接入 `studio-scene` 后，
-//! 由后续接入层把场景转换为 [`SceneRenderData`]。
+//! 面板内容全部来自已加载的 [`SceneDocument`]、订阅快照 [`SessionSnapshot`] 或
+//! 本窗口真实维护的配置 / 环形缓冲；后端未暴露的部分如实显示“尚无数据”，不写硬编码假值。
 
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 
 use eframe::egui;
+use egui_dock::{DockArea, DockState, NodeIndex, Style, TabViewer};
+use studio_physics::{PhysicsConfig, TripleRing};
+use studio_protocol::SessionSnapshot;
 use studio_render::{PbrMaterial, RenderError, RenderMesh, Renderer, SceneRenderData, ShadingMode};
+use studio_scene::{CacheOptions, LoadProgress, SceneDocument};
 
-use crate::dock::{InspectorTab, Panel, StudioLayout};
+use crate::dock::{CommandKind, InspectorTab, PanelTab, StudioLayout, TimelineRow};
 
 /// 轨道操控预设（差异主要在拖拽方向约定）。
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
@@ -89,7 +93,7 @@ impl OrbitCamera {
     }
 }
 
-/// 视口与无头渲染桥接状态。
+/// 视口与无头渲染 / 场景 / 物理桥接状态。
 pub struct ViewportBridge {
     pub camera: OrbitCamera,
     pub shading: ShadingMode,
@@ -97,6 +101,16 @@ pub struct ViewportBridge {
     /// 最近一次 adapter 探测摘要（含“无 adapter”说明）。
     pub adapter_report: Option<String>,
     pub render_status: String,
+    /// 已加载的场景文档（`studio-scene` 真实解析结果）；`None` 表示尚未加载。
+    pub scene: Option<SceneDocument>,
+    /// 最近一次场景加载错误（含错误码与原因）。
+    pub load_error: Option<String>,
+    /// 最近一次加载进度阶段摘要。
+    pub load_progress: Option<String>,
+    /// 物理实例配置（`studio-physics` 真实结构体，默认值即本窗口使用的配置）。
+    pub physics: PhysicsConfig,
+    /// 物理三缓冲环（真实环形缓冲；独立观察窗口内暂无求解器发布帧）。
+    pub ring: TripleRing,
     texture: Option<egui::TextureHandle>,
 }
 
@@ -108,6 +122,11 @@ impl Default for ViewportBridge {
             loaded_file: None,
             adapter_report: None,
             render_status: "尚未渲染预览".to_string(),
+            scene: None,
+            load_error: None,
+            load_progress: None,
+            physics: PhysicsConfig::default(),
+            ring: TripleRing::new(),
             texture: None,
         }
     }
@@ -118,7 +137,8 @@ impl ViewportBridge {
         Self::default()
     }
 
-    /// 读取拖放文件入口，仅接受 `.humanoit` / `.glb`。
+    /// 读取拖放文件入口，仅接受 `.humanoit` / `.glb` / `.gltf` / `.usd*`；
+    /// 命中后走 `studio-scene` 真实 loader 解析。
     pub fn ingest_dropped(&mut self, ctx: &egui::Context, layout: &mut StudioLayout) {
         let dropped: Vec<PathBuf> = ctx.input(|i| {
             i.raw
@@ -133,13 +153,68 @@ impl ViewportBridge {
                 .and_then(|e| e.to_str())
                 .unwrap_or_default()
                 .to_lowercase();
-            if matches!(ext.as_str(), "humanoit" | "glb") {
-                self.loaded_file = Some(path.clone());
-                layout.push_log(format!("加载文件：{}", path.display()));
+            if matches!(
+                ext.as_str(),
+                "humanoit" | "glb" | "gltf" | "usda" | "usd" | "usdc" | "usdz"
+            ) {
+                self.load_scene(&path, layout);
             } else {
-                layout.push_log(format!("忽略不支持的文件类型：{}", path.display()));
+                layout.push_record(
+                    CommandKind::Load,
+                    format!("忽略不支持的文件类型：{}", path.display()),
+                );
             }
         }
+    }
+
+    /// 用 `studio-scene` 真实加载器解析场景文件；结果与错误均进入真实状态。
+    pub fn load_scene(&mut self, path: &Path, layout: &mut StudioLayout) {
+        self.load_error = None;
+        self.load_progress = Some("读取中…".to_string());
+        let opts = CacheOptions::default();
+        let mut last_progress: Option<LoadProgress> = None;
+        let result = studio_scene::load_auto(path, &opts, &mut |p| last_progress = Some(p));
+        match result {
+            Ok(doc) => {
+                let meshes = doc.mesh_count();
+                let verts = doc.vertex_count();
+                let tris = doc.triangle_count();
+                let mats = doc.materials.len();
+                let bones = doc.skeleton.as_ref().map(|s| s.bones.len()).unwrap_or(0);
+                self.scene = Some(doc);
+                self.loaded_file = Some(path.to_path_buf());
+                self.load_progress =
+                    last_progress.map(|p| format!("{} {}%", p.phase.as_str(), p.percent));
+                layout.push_record(
+                    CommandKind::Load,
+                    format!(
+                        "已加载 {}：网格 {meshes} / 顶点 {verts} / 三角形 {tris} / 材质 {mats} / 骨骼 {bones}",
+                        path.display()
+                    ),
+                );
+            }
+            Err(e) => {
+                self.load_error = Some(e.to_string());
+                self.load_progress = None;
+                layout.push_record(
+                    CommandKind::Load,
+                    format!("加载 {} 失败：{e}", path.display()),
+                );
+            }
+        }
+    }
+
+    /// 把一条订阅快照记入时间轴观测历史（去重由 `StudioLayout` 负责）。
+    pub fn observe_snapshot(&mut self, layout: &mut StudioLayout, snapshot: &SessionSnapshot) {
+        let action = snapshot.action.as_ref();
+        layout.push_history(TimelineRow {
+            generation: snapshot.generation,
+            action: action
+                .map(|a| a.name.clone())
+                .unwrap_or_else(|| "—".to_string()),
+            frame: action.and_then(|a| a.frame),
+            collected_at: snapshot.collected_at.clone(),
+        });
     }
 
     fn preview_scene(&self) -> SceneRenderData {
@@ -172,34 +247,34 @@ impl ViewportBridge {
                     self.texture = Some(tex);
                     self.adapter_report = Some(format!("{:?}", renderer.adapter_info()));
                     self.render_status = format!("预览已渲染 {w}×{h}（{}）", self.shading.label());
-                    layout.push_log(format!(
-                        "渲染预览：{}，adapter={}",
-                        self.shading.label(),
-                        renderer.adapter_info().name
-                    ));
+                    layout.push_record(
+                        CommandKind::Render,
+                        format!(
+                            "渲染预览：{}，adapter={}",
+                            self.shading.label(),
+                            renderer.adapter_info().name
+                        ),
+                    );
                 }
                 Err(e) => {
                     self.render_status = format!("渲染失败: {e}");
-                    layout.push_log(format!("渲染失败: {e}"));
+                    layout.push_record(CommandKind::Render, format!("渲染失败: {e}"));
                 }
             },
             Err(RenderError::NoAdapter { .. }) => {
                 self.adapter_report =
                     Some("无可用 GPU adapter（CPU-only 环境，软件回退亦不可用）".into());
                 self.render_status = "未实际渲染：环境无 adapter".into();
-                layout.push_log("无头渲染探测：无 adapter，跳过 GPU 渲染断言".to_string());
+                layout.push_record(
+                    CommandKind::Render,
+                    "无头渲染探测：无 adapter，跳过 GPU 渲染断言".to_string(),
+                );
             }
             Err(e) => {
                 self.render_status = format!("初始化失败: {e}");
-                layout.push_log(format!("渲染初始化失败: {e}"));
+                layout.push_record(CommandKind::Render, format!("渲染初始化失败: {e}"));
             }
         }
-    }
-
-    /// 独立视口窗口：工具栏 + 画面区域。
-    pub fn ui(&mut self, ui: &mut egui::Ui, ctx: &egui::Context, layout: &mut StudioLayout) {
-        self.toolbar(ui, ctx, layout);
-        self.preview_area(ui, ctx, layout);
     }
 
     /// 视口工具栏（shading 切换 / 轨道预设 / Frame Selected / 渲染预览）。
@@ -214,7 +289,8 @@ impl ViewportBridge {
                     .clicked()
                 {
                     self.shading = *mode;
-                    layout.push_log(format!("切换 shading：{}", mode.label()));
+                    layout
+                        .push_record(CommandKind::User, format!("切换 shading：{}", mode.label()));
                 }
             }
             ui.separator();
@@ -313,23 +389,111 @@ impl ViewportBridge {
         }
     }
 
-    /// 场景大纲（Outliner）面板内容。
-    pub fn outliner_panel(&self, ui: &mut egui::Ui, layout: &StudioLayout) {
+    /// 场景大纲（Outliner）面板内容：真实场景文档层级 + 订阅工程摘要。
+    pub fn outliner_panel(
+        &self,
+        ui: &mut egui::Ui,
+        _layout: &StudioLayout,
+        snapshot: Option<&SessionSnapshot>,
+    ) {
         ui.heading("场景大纲");
         ui.separator();
-        if let Some(path) = &self.loaded_file {
-            ui.label(format!("📄 {}", path.display()));
-        } else {
-            ui.label(egui::RichText::new("未加载文件").weak());
-        }
-        ui.label("▸ 预览立方体（占位）");
-        if layout.outliner_detached {
-            ui.label(egui::RichText::new("（已分离为独立窗口）").weak());
+
+        match &self.scene {
+            Some(doc) => {
+                ui.label(format!(
+                    "📄 {}（{}）",
+                    doc.source
+                        .path
+                        .as_ref()
+                        .map(|p| p.display().to_string())
+                        .unwrap_or_else(|| "<内存文档>".into()),
+                    doc.source.format.as_str()
+                ));
+                ui.label(format!(
+                    "大小 {} B；sha256 {}…",
+                    doc.source.bytes,
+                    &doc.source.sha256[..doc.source.sha256.len().min(12)]
+                ));
+                ui.label(format!(
+                    "网格 {} · 顶点 {} · 三角形 {} · 材质 {} · 骨骼 {}",
+                    doc.mesh_count(),
+                    doc.vertex_count(),
+                    doc.triangle_count(),
+                    doc.materials.len(),
+                    doc.skeleton.as_ref().map(|s| s.bones.len()).unwrap_or(0)
+                ));
+                ui.separator();
+                ui.strong("部件 / 网格");
+                egui::ScrollArea::vertical()
+                    .max_height(240.0)
+                    .show(ui, |ui| {
+                        for mesh in &doc.meshes {
+                            ui.label(format!(
+                                "▸ {}（{} 顶点 / {} 三角形）{}",
+                                mesh.name,
+                                mesh.vertex_count(),
+                                mesh.triangle_count(),
+                                mesh.material
+                                    .as_ref()
+                                    .map(|m| format!(" · 材质 {m}"))
+                                    .unwrap_or_default()
+                            ));
+                        }
+                        if doc.meshes.is_empty() {
+                            ui.label(egui::RichText::new("（场景无网格）").weak());
+                        }
+                    });
+                if let Some(skel) = &doc.skeleton {
+                    ui.separator();
+                    ui.label(format!(
+                        "骨骼骨架：{}（{} 根）",
+                        skel.name,
+                        skel.bones.len()
+                    ));
+                }
+                if !doc.animations.is_empty() {
+                    ui.separator();
+                    ui.label(format!("动画 {} 条", doc.animations.len()));
+                    for anim in &doc.animations {
+                        ui.label(format!("  · {}（通道 {}）", anim.name, anim.channel_count));
+                    }
+                }
+                if !doc.attachments.is_empty() {
+                    ui.separator();
+                    ui.label(format!("附件 {} 个", doc.attachments.len()));
+                }
+            }
+            None => {
+                ui.label(egui::RichText::new("尚未加载场景文件").weak());
+                ui.label("拖入 .humanoit / .glb 后在此显示网格、材质与骨骼层级。");
+                if let Some(err) = &self.load_error {
+                    ui.colored_label(egui::Color32::LIGHT_RED, format!("加载错误：{err}"));
+                }
+                if let Some(snap) = snapshot {
+                    if let Some(project) = &snap.project {
+                        ui.separator();
+                        ui.label("订阅会话工程摘要");
+                        ui.label(format!(
+                            "{}（{} B，sha256 {}…，版本 {:?}）",
+                            project.name,
+                            project.bytes,
+                            &project.sha256[..project.sha256.len().min(12)],
+                            project.project_version
+                        ));
+                    }
+                }
+            }
         }
     }
 
     /// Inspector 面板内容（材质 / 物理 / AI 页签）。
-    pub fn inspector_panel(&mut self, ui: &mut egui::Ui, layout: &mut StudioLayout) {
+    pub fn inspector_panel(
+        &mut self,
+        ui: &mut egui::Ui,
+        layout: &mut StudioLayout,
+        snapshot: Option<&SessionSnapshot>,
+    ) {
         ui.heading("Inspector");
         ui.horizontal(|ui| {
             for tab in InspectorTab::all() {
@@ -343,80 +507,433 @@ impl ViewportBridge {
         });
         ui.separator();
         match layout.inspector_tab {
-            InspectorTab::Material => {
-                ui.label(format!("Shading：{}", self.shading.label()));
-                ui.label("基础色：占位（接入 studio-scene 后显示材质参数）");
-                ui.label("Metallic / Roughness：只读占位");
-            }
-            InspectorTab::Physics => {
-                ui.label("布料 / 碰撞参数：占位（后续接 studio-characters）");
-                ui.label("接触步数、穿透残留压力：待接入");
-            }
-            InspectorTab::Ai => {
-                for entry in layout.ai_log.iter().rev().take(12) {
-                    ui.label(format!("· {entry}"));
+            InspectorTab::Material => self.material_tab(ui, layout),
+            InspectorTab::Physics => self.physics_tab(ui, layout, snapshot),
+            InspectorTab::Ai => self.ai_tab(ui, layout),
+        }
+    }
+
+    /// 材质页签：列出已加载场景的全部 PBR 材质与参数；未加载时如实说明。
+    fn material_tab(&self, ui: &mut egui::Ui, layout: &StudioLayout) {
+        ui.label(format!("当前 shading：{}", self.shading.label()));
+        match &self.scene {
+            Some(doc) => {
+                if doc.materials.is_empty() {
+                    ui.label(egui::RichText::new("场景未嵌入材质参数").weak());
+                    return;
                 }
+                egui::ScrollArea::vertical()
+                    .max_height(280.0)
+                    .show(ui, |ui| {
+                        for mat in &doc.materials {
+                            ui.group(|ui| {
+                                ui.strong(format!("{} · {}", mat.id, mat.name));
+                                ui.label(format!("shader：{}", mat.shader));
+                                let [r, g, b, a] = mat.base_color;
+                                ui.label(format!("基础色：rgba({r:.2}, {g:.2}, {b:.2}, {a:.2})"));
+                                ui.label(format!(
+                                    "Metallic {:.2} · Roughness {:.2} · Opacity {:.2} · 双面 {}",
+                                    mat.metallic,
+                                    mat.roughness,
+                                    mat.opacity,
+                                    if mat.double_sided { "是" } else { "否" }
+                                ));
+                                let maps = &mat.maps;
+                                ui.label(format!(
+                                    "贴图：颜色 {} · 法线 {} · 粗糙度 {} · 遮挡 {} · 透明 {}",
+                                    maps.color.as_deref().unwrap_or("—"),
+                                    maps.normal.as_deref().unwrap_or("—"),
+                                    maps.roughness.as_deref().unwrap_or("—"),
+                                    maps.occlusion.as_deref().unwrap_or("—"),
+                                    maps.opacity.as_deref().unwrap_or("—"),
+                                ));
+                            });
+                        }
+                    });
+                let _ = layout;
+            }
+            None => {
+                ui.label(
+                    egui::RichText::new("尚未加载 SceneDocument，无可读的材质 PBR 参数。").weak(),
+                );
             }
         }
     }
 
-    /// 时间轴 + AI 命令日志面板内容。
-    pub fn timeline_panel(&self, ui: &mut egui::Ui, layout: &StudioLayout) {
-        ui.horizontal(|ui| {
-            ui.strong("时间轴");
-            ui.add_enabled(
-                false,
-                egui::Slider::new(&mut 0.0f32, 0.0..=100.0).text("帧"),
-            );
-            ui.label(egui::RichText::new("（播放头占位）").weak());
-        });
+    /// 物理页签：真实 `PhysicsConfig`、三缓冲环状态、热力图开关与订阅布料统计。
+    fn physics_tab(
+        &mut self,
+        ui: &mut egui::Ui,
+        layout: &mut StudioLayout,
+        snapshot: Option<&SessionSnapshot>,
+    ) {
+        let cfg = &self.physics;
+        ui.strong("物理配置");
+        ui.label(format!("帧率：{:.0} Hz", cfg.steps_per_second));
+        ui.label(format!("子步数：{}", cfg.substeps));
+        ui.label(format!(
+            "约束覆盖次数：{}（0 = 轮廓默认）",
+            cfg.override_passes
+        ));
+        let sleep = if cfg.sleep_quiet_steps <= 0 {
+            "关闭".to_string()
+        } else {
+            format!("开启（安静 {} tick 后逐片 sleep）", cfg.sleep_quiet_steps)
+        };
+        ui.label(format!("CpuSleep：{sleep}"));
+        ui.label(format!(
+            "惯性：平移 {:.2} · 旋转 {:.2}",
+            cfg.inertia_translation, cfg.inertia_rotation
+        ));
+        ui.label(format!(
+            "根速度：({:.2}, {:.2}, {:.2}) m/s",
+            cfg.root_velocity[0], cfg.root_velocity[1], cfg.root_velocity[2]
+        ));
+
         ui.separator();
-        ui.strong("AI 命令日志");
+        ui.strong("三缓冲环");
+        let seq = self.ring.latest_seq();
+        match self.ring.latest() {
+            Some(frame) => {
+                let points: usize = frame.layers.iter().map(|l| l.xyz.len()).sum();
+                ui.label(format!(
+                    "最新帧序号 {}；层 {}；点 {}",
+                    frame.seq,
+                    frame.layers.len(),
+                    points
+                ));
+            }
+            None => {
+                ui.label(
+                    egui::RichText::new(format!(
+                        "尚无已发布帧（环序号 {seq}）；独立观察窗口内未运行物理求解器"
+                    ))
+                    .weak(),
+                );
+            }
+        }
+
+        ui.separator();
+        let before = layout.heatmap_enabled;
+        ui.checkbox(&mut layout.heatmap_enabled, "显示接触热力图");
+        if layout.heatmap_enabled != before {
+            layout.push_record(
+                CommandKind::Physics,
+                format!(
+                    "热力图{}",
+                    if layout.heatmap_enabled {
+                        "开启"
+                    } else {
+                        "关闭"
+                    }
+                ),
+            );
+        }
+
+        if let Some(snap) = snapshot {
+            if let Some(cloth) = &snap.cloth {
+                ui.separator();
+                ui.strong("订阅布料统计");
+                ui.label(format!(
+                    "ticks={} · contact_steps={} · 全部有限={}",
+                    cloth.ticks,
+                    cloth.contact_steps,
+                    if cloth.all_finite { "是" } else { "否" }
+                ));
+            }
+        }
+    }
+
+    /// AI 页签：命令 / 事件记录与分类计数。
+    fn ai_tab(&self, ui: &mut egui::Ui, layout: &StudioLayout) {
+        let totals: Vec<String> = CommandKindIter::ALL
+            .iter()
+            .map(|k| format!("{} {}", k.label(), layout.records_by_kind(*k)))
+            .collect();
+        ui.label(totals.join(" · "));
+        ui.separator();
         egui::ScrollArea::vertical()
-            .max_height(96.0)
+            .max_height(280.0)
             .show(ui, |ui| {
-                if layout.ai_log.is_empty() {
+                if layout.records.is_empty() {
                     ui.label(egui::RichText::new("暂无命令记录").weak());
                 }
-                for entry in layout.ai_log.iter().rev().take(40) {
-                    ui.label(format!("· {entry}"));
+                for entry in layout.records.iter().rev().take(60) {
+                    ui.label(format!(
+                        "#{} [{}] {} — {}",
+                        entry.seq,
+                        entry.kind.label(),
+                        entry.at,
+                        entry.message
+                    ));
                 }
             });
     }
 
-    /// 面板分离为独立 secondary viewport（状态保留，重开 <1s 恢复）。
-    pub fn show_detached_windows(&mut self, ctx: &egui::Context, layout: &mut StudioLayout) {
-        if layout.outliner_detached {
-            ctx.show_viewport_immediate(
-                egui::ViewportId::from_hash_of("outliner"),
-                egui::ViewportBuilder::default()
-                    .with_title("场景大纲")
-                    .with_inner_size(egui::Vec2::new(260.0, 420.0)),
-                |ui, _class| self.outliner_panel(ui, layout),
-            );
+    /// 时间轴 + AI 命令日志面板内容。
+    pub fn timeline_panel(&self, ui: &mut egui::Ui, layout: &mut StudioLayout) {
+        ui.horizontal(|ui| {
+            ui.strong("时间轴");
+            match layout.playhead_row() {
+                Some(row) => {
+                    ui.label(format!(
+                        "代次 {} · 动作 {} · 帧 {}",
+                        row.generation,
+                        row.action,
+                        row.frame
+                            .map(|f| f.to_string())
+                            .unwrap_or_else(|| "—".into())
+                    ));
+                }
+                None => {
+                    ui.label(egui::RichText::new("（尚无观测帧）").weak());
+                }
+            }
+            if ui.button("清除历史").clicked() {
+                layout.clear_history();
+            }
+        });
+        ui.separator();
+        egui::ScrollArea::vertical()
+            .max_height(140.0)
+            .show(ui, |ui| {
+                if layout.history.is_empty() {
+                    ui.label(egui::RichText::new("等待会话快照…").weak());
+                }
+                for idx in 0..layout.history.len() {
+                    let row = &layout.history[idx];
+                    let selected = layout.selected_row == Some(idx);
+                    let frame = row
+                        .frame
+                        .map(|f| f.to_string())
+                        .unwrap_or_else(|| "—".into());
+                    let response = ui.selectable_label(
+                        selected,
+                        format!(
+                            "#{} 代{} · {} · 帧 {frame} · {}",
+                            idx, row.generation, row.action, row.collected_at
+                        ),
+                    );
+                    if response.clicked() {
+                        layout.select_row(idx);
+                    }
+                }
+            });
+        ui.separator();
+        ui.strong("AI 命令日志");
+        egui::ScrollArea::vertical()
+            .max_height(120.0)
+            .show(ui, |ui| {
+                if layout.records.is_empty() {
+                    ui.label(egui::RichText::new("暂无命令记录").weak());
+                }
+                for entry in layout.records.iter().rev().take(40) {
+                    ui.label(format!(
+                        "#{} [{}] {}",
+                        entry.seq,
+                        entry.kind.label(),
+                        entry.message
+                    ));
+                }
+            });
+    }
+}
+
+/// 供 `ai_tab` 遍历的分类常量（避免在面板内散落匹配）。
+struct CommandKindIter;
+
+impl CommandKindIter {
+    const ALL: [CommandKind; 8] = [
+        CommandKind::Connect,
+        CommandKind::State,
+        CommandKind::Frame,
+        CommandKind::Fault,
+        CommandKind::Load,
+        CommandKind::Render,
+        CommandKind::Physics,
+        CommandKind::User,
+    ];
+}
+
+/// 订阅会话最新帧的只读视图（纹理句柄 + 元数据），供视口标签展示。
+pub struct SessionFrameView {
+    pub texture: egui::TextureHandle,
+    pub width: u32,
+    pub height: u32,
+    pub bytes: u64,
+    pub decode_ms: f64,
+    pub path: String,
+    pub timestamp: Option<String>,
+    pub offline_test: bool,
+    pub original_size: bool,
+}
+
+/// `egui_dock` 标签渲染器：把四个工作室面板挂到停靠布局上。
+pub struct StudioTabViewer<'a> {
+    pub viewport: &'a mut ViewportBridge,
+    pub layout: &'a mut StudioLayout,
+    pub snapshot: Option<&'a SessionSnapshot>,
+    pub session_frame: Option<&'a SessionFrameView>,
+}
+
+impl<'a> TabViewer for StudioTabViewer<'a> {
+    type Tab = PanelTab;
+
+    fn id(&mut self, tab: &mut Self::Tab) -> egui::Id {
+        egui::Id::unique(*tab)
+    }
+
+    fn title(&mut self, tab: &mut Self::Tab) -> egui::WidgetText {
+        tab.title().into()
+    }
+
+    fn ui(&mut self, ui: &mut egui::Ui, tab: &mut Self::Tab) {
+        match *tab {
+            PanelTab::Outliner => self.viewport.outliner_panel(ui, self.layout, self.snapshot),
+            PanelTab::Viewport => {
+                let ctx = ui.ctx().clone();
+                self.viewport.toolbar(ui, &ctx, self.layout);
+                self.viewport.preview_area(ui, &ctx, self.layout);
+                ui.separator();
+                Self::render_session_frame(ui, self.session_frame);
+            }
+            PanelTab::Inspector => self
+                .viewport
+                .inspector_panel(ui, self.layout, self.snapshot),
+            PanelTab::Timeline => self.viewport.timeline_panel(ui, self.layout),
         }
-        if layout.inspector_detached {
-            ctx.show_viewport_immediate(
-                egui::ViewportId::from_hash_of("inspector"),
-                egui::ViewportBuilder::default()
-                    .with_title("Inspector")
-                    .with_inner_size(egui::Vec2::new(300.0, 420.0)),
-                |ui, _class| self.inspector_panel(ui, layout),
-            );
-        }
-        if layout.timeline_detached {
-            ctx.show_viewport_immediate(
-                egui::ViewportId::from_hash_of("timeline"),
-                egui::ViewportBuilder::default()
-                    .with_title("时间轴 / AI 日志")
-                    .with_inner_size(egui::Vec2::new(520.0, 220.0)),
-                |ui, _class| self.timeline_panel(ui, layout),
-            );
+    }
+
+    fn is_closeable(&self, _tab: &Self::Tab) -> bool {
+        false
+    }
+}
+
+impl<'a> StudioTabViewer<'a> {
+    /// 订阅会话最新帧（只读引用）；无帧时显示等待提示。
+    fn render_session_frame(ui: &mut egui::Ui, frame: Option<&SessionFrameView>) {
+        match frame {
+            Some(frame) => {
+                let image = egui::Image::from_texture(egui::load::SizedTexture::from_handle(
+                    &frame.texture,
+                ));
+                let image = if frame.original_size {
+                    image.fit_to_original_size(1.0)
+                } else {
+                    image.fit_to_fraction(egui::Vec2::splat(1.0))
+                };
+                ui.add(image);
+                ui.label(format!(
+                    "{}：{}×{}，PNG {} B，解码 {:.1} ms，路径：{}，时间：{}",
+                    if frame.offline_test {
+                        "离线测试帧（非会话证据）"
+                    } else {
+                        "最新帧（只读订阅引用）"
+                    },
+                    frame.width,
+                    frame.height,
+                    frame.bytes,
+                    frame.decode_ms,
+                    frame.path,
+                    frame.timestamp.clone().unwrap_or_else(|| "—".into())
+                ));
+                if !frame.offline_test {
+                    ui.label("观察窗口只读取 studiod 提供的最新帧文件，不打开第二个游戏页面，不额外启动渲染或布料进程。");
+                }
+            }
+            None => {
+                ui.centered_and_justified(|ui| {
+                    ui.label("等待最新有效帧…（后台会话与物理继续运行，窗口关闭不影响任务）");
+                });
+            }
         }
     }
 }
 
-/// 供 app 层切换面板分离状态。
-pub fn toggle_detached(layout: &mut StudioLayout, panel: Panel) {
-    layout.toggle_detached(panel);
+/// 初始停靠布局：大纲左 / 视口中 / Inspector 右 / 时间轴底部。
+pub fn default_dock_state() -> DockState<PanelTab> {
+    let mut dock = DockState::new(vec![PanelTab::Viewport]);
+    let surface = dock.main_surface_mut();
+    surface.split_left(NodeIndex::root(), 0.22, vec![PanelTab::Outliner]);
+    surface.split_right(NodeIndex::root(), 0.24, vec![PanelTab::Inspector]);
+    surface.split_below(NodeIndex::root(), 0.28, vec![PanelTab::Timeline]);
+    dock
+}
+
+/// 在给定 `Ui` 内渲染整个可停靠工作区。
+pub fn show_dock(
+    ui: &mut egui::Ui,
+    dock: &mut DockState<PanelTab>,
+    viewport: &mut ViewportBridge,
+    layout: &mut StudioLayout,
+    snapshot: Option<&SessionSnapshot>,
+    session_frame: Option<&SessionFrameView>,
+) {
+    let mut viewer = StudioTabViewer {
+        viewport,
+        layout,
+        snapshot,
+        session_frame,
+    };
+    DockArea::new(dock)
+        .style(Style::from_egui(ui.style().as_ref()))
+        .show_inside(ui, &mut viewer);
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn camera_orbit_and_zoom_stay_bounded() {
+        let mut cam = OrbitCamera::default();
+        cam.orbit(40.0, 60.0);
+        assert!(cam.elevation.abs() <= 1.4);
+        let before = cam.distance;
+        cam.zoom(200.0);
+        assert!(cam.distance > before);
+        cam.zoom(-1000.0);
+        assert!((0.3..=50.0).contains(&cam.distance));
+        cam.frame_selected();
+        assert_eq!(cam.target, [0.0, 0.0, 0.0]);
+        assert_eq!(cam.distance, 3.0);
+    }
+
+    #[test]
+    fn default_bridge_holds_real_config_and_empty_ring() {
+        let bridge = ViewportBridge::default();
+        assert!(bridge.scene.is_none());
+        assert!(bridge.load_error.is_none());
+        assert_eq!(bridge.ring.latest_seq(), 0);
+        assert!(bridge.ring.latest().is_none());
+        assert_eq!(bridge.physics.steps_per_second, 60.0);
+    }
+
+    #[test]
+    fn observe_snapshot_records_timeline_row_and_dedups() {
+        let mut bridge = ViewportBridge::default();
+        let mut layout = StudioLayout::default();
+        let snap: SessionSnapshot = serde_json::from_value(serde_json::json!({
+            "session_id": "s1",
+            "generation": 3,
+            "worker": {"pid": 1, "browser_id": "b", "page_id": "p", "webgl_context_id": "g",
+                "cloth_process_ids": [], "load_count": 1, "active_cloth_connections": 1},
+            "phase": "running",
+            "collected_at": "2026-12-21T00:00:00Z",
+            "latest_valid_frame_at": "2026-12-21T00:00:00Z",
+            "ready_at": "2026-12-21T00:00:00Z",
+            "action": {"name": "walk", "frame": 7, "since": "2026-12-21T00:00:00Z"},
+            "position": {"x": 0.0, "y": 0.0, "z": 0.0, "height": 0.0},
+            "cloth": {"ticks": 1, "contact_steps": 1, "all_finite": true},
+            "stale": false
+        }))
+        .unwrap();
+        bridge.observe_snapshot(&mut layout, &snap);
+        let row = layout.latest_row().expect("应记录一行时间轴");
+        assert_eq!(row.generation, 3);
+        assert_eq!(row.action, "walk");
+        assert_eq!(row.frame, Some(7));
+        bridge.observe_snapshot(&mut layout, &snap);
+        assert_eq!(layout.history.len(), 1, "重复快照应去重");
+    }
 }

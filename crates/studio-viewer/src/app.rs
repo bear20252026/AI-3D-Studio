@@ -13,7 +13,9 @@ use studio_host::assets::{status_view, AssetConfig, ConsentStore, FirstRunStatus
 use studio_protocol::{FrameEvent, LoadPhase, SessionSnapshot, SubscribeFaultEvent};
 
 use crate::client::{connect_viewer, resolve_endpoint, ViewerClient};
-use crate::{dock::StudioLayout, viewport::ViewportBridge};
+use crate::dock::{CommandKind, StudioLayout};
+use crate::viewport::{default_dock_state, show_dock, SessionFrameView, ViewportBridge};
+use egui_dock::DockState;
 
 #[derive(Debug, Clone)]
 pub struct ViewerConfig {
@@ -198,8 +200,12 @@ pub struct ViewerApp {
     shown_skipped_last: u64,
     /// Phase 2 工作室布局状态（Outliner / Inspector / Timeline / 可分离窗口）。
     layout: StudioLayout,
+    /// `egui_dock` 停靠状态（面板拖拽、停靠、弹出独立窗口均由此驱动）。
+    dock: DockState<crate::dock::PanelTab>,
     /// Phase 2 视口与 `studio-render` 无头渲染桥接。
     viewport: ViewportBridge,
+    /// 最近一次已记录的会话代次（用于状态变化记录，避免重复刷屏）。
+    last_generation: Option<u32>,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -260,7 +266,9 @@ impl ViewerApp {
             last_ui_tick: None,
             shown_skipped_last: 0,
             layout: StudioLayout::default(),
+            dock: default_dock_state(),
             viewport: ViewportBridge::default(),
+            last_generation: None,
         };
         if let Some(path) = app.config.offline_frame.clone() {
             match decode_png(&path) {
@@ -341,11 +349,17 @@ impl ViewerApp {
                 self.frames_since_connect = 0;
                 self.connect_error = None;
                 self.last_fault = None;
+                self.layout.push_record(
+                    CommandKind::Connect,
+                    format!("订阅已建立（序号 {}）", self.reconnects),
+                );
                 // 最新快照由 include_latest 播种到邮箱，下一帧 poll 时取走。
                 self.client = Some(client);
             }
             Err(e) => {
                 self.connect_error = Some(e.to_string());
+                self.layout
+                    .push_record(CommandKind::Connect, format!("连接失败：{e}"));
             }
         }
     }
@@ -376,12 +390,36 @@ impl ViewerApp {
                 .unwrap_or_default();
             if let Some(state) = updates.state {
                 self.first_state.get_or_insert_with(Instant::now);
+                self.viewport.observe_snapshot(&mut self.layout, &state);
+                let changed = self.last_generation != Some(state.generation);
+                if changed {
+                    self.layout.push_record(
+                        CommandKind::State,
+                        format!(
+                            "快照代次 {}（{}）",
+                            state.generation,
+                            state
+                                .action
+                                .as_ref()
+                                .map(|a| a.name.as_str())
+                                .unwrap_or("—")
+                        ),
+                    );
+                    self.last_generation = Some(state.generation);
+                }
                 self.last_state = Some(state);
             }
             if let Some(frame_ev) = updates.frame {
+                let path = frame_ev.latest_png_path.clone();
                 self.apply_frame_event(frame_ev, ctx);
+                if let Some(path) = path {
+                    self.layout
+                        .push_record(CommandKind::Frame, format!("最新画面：{path}"));
+                }
             }
             if let Some(fault) = updates.fault {
+                self.layout
+                    .push_record(CommandKind::Fault, format!("故障：{}", fault.error.message));
                 self.last_fault = Some(fault);
             }
         } else if closed {
@@ -771,56 +809,28 @@ impl ViewerApp {
             }
         });
 
-        // Phase 2 工作室布局：Outliner（左）/ Inspector（右）/ Timeline（底），
-        // 视口工具栏与 studio-render 无头预览桥接。
-        let toolbar_ctx = ui.ctx().clone();
-        self.viewport.toolbar(ui, &toolbar_ctx, &mut self.layout);
-        if self.layout.show_outliner {
-            egui::Panel::left("studio-outliner")
-                .default_size(220.0)
-                .show(ui, |ui| self.viewport.outliner_panel(ui, &self.layout));
-        }
-        if self.layout.show_inspector {
-            egui::Panel::right("studio-inspector")
-                .default_size(260.0)
-                .show(ui, |ui| self.viewport.inspector_panel(ui, &mut self.layout));
-        }
-        if self.layout.show_timeline {
-            egui::Panel::bottom("studio-timeline")
-                .default_size(150.0)
-                .show(ui, |ui| self.viewport.timeline_panel(ui, &self.layout));
-        }
-
+        // Phase 2 工作室布局：由 egui_dock 组织 Outliner / Viewport / Inspector /
+        // Timeline 四个可停靠、可拖拽、可弹出独立窗口的面板。
+        let session_frame = self.frame.as_ref().map(|f| SessionFrameView {
+            texture: f.texture.clone(),
+            width: f.width,
+            height: f.height,
+            bytes: f.bytes,
+            decode_ms: f.decode_ms,
+            path: f.path.clone(),
+            timestamp: f.timestamp.clone(),
+            offline_test: f.offline_test,
+            original_size: self.original_size,
+        });
         egui::CentralPanel::default().show(ui, |ui| {
-            let preview_ctx = ui.ctx().clone();
-            self.viewport.preview_area(ui, &preview_ctx, &mut self.layout);
-            ui.separator();
-            if let Some(frame) = &self.frame {
-                let image = egui::Image::from_texture(egui::load::SizedTexture::from_handle(&frame.texture));
-                let image = if self.original_size {
-                    image.fit_to_original_size(1.0)
-                } else {
-                    image.fit_to_fraction(egui::Vec2::splat(1.0))
-                };
-                ui.add(image);
-                ui.label(format!(
-                    "{}：{}×{}，PNG {} B，解码 {:.1} ms，路径：{}，时间：{}",
-                    if frame.offline_test { "离线测试帧（非会话证据）" } else { "最新帧（只读订阅引用）" },
-                    frame.width,
-                    frame.height,
-                    frame.bytes,
-                    frame.decode_ms,
-                    frame.path,
-                    frame.timestamp.clone().unwrap_or_else(|| "—".into())
-                ));
-                if !frame.offline_test {
-                    ui.label("观察窗口只读取 studiod 提供的最新帧文件，不打开第二个游戏页面，不额外启动渲染或布料进程。");
-                }
-            } else {
-                ui.centered_and_justified(|ui| {
-                    ui.label("等待最新有效帧…（后台会话与物理继续运行，窗口关闭不影响任务）");
-                });
-            }
+            show_dock(
+                ui,
+                &mut self.dock,
+                &mut self.viewport,
+                &mut self.layout,
+                self.last_state.as_ref(),
+                session_frame.as_ref(),
+            );
         });
 
         if toggle_pause {
@@ -956,10 +966,7 @@ impl eframe::App for ViewerApp {
             Screen::Observe => self.render_observe(ui),
         }
 
-        // 已分离的面板作为独立 secondary viewport 渲染；状态保留在 layout 中。
-        self.viewport
-            .show_detached_windows(ui.ctx(), &mut self.layout);
-
+        // 面板弹出独立窗口由 egui_dock 的窗口表面驱动，无需 secondary viewport 桥接。
         self.maybe_close(ui.ctx());
         ui.ctx().request_repaint();
     }
