@@ -2,6 +2,42 @@
 
 从参考原画到可运动的三维角色。这个仓库保存霜翎的建模代码、原版 Humanoit 工程、实时布料原型、验证记录，以及面向 AI 的三维创作系统开发计划。
 
+
+## Rust-Native 架构（v0.1.0 开发线）
+
+项目正在按 [Issue #13](https://github.com/bear20252026/AI-3D-Studio/issues/13) 从浏览器原型迁移到 Rust 原生架构（Option A），核心链路为：
+
+```text
+studio-cli / MCP / Python SDK        studio-viewer (eframe + wgpu)
+             │                                  │
+             └──────────────► studio-host ◄─────┘
+                      (Single-Writer Core)
+             ┌───────────────┼───────────────┐
+             ▼               ▼               ▼
+       studio-scene    studio-render    studio-physics
+   (.humanoit/.glb/    (wgpu WGSL PBR/   (ThreadFit C++17 FFI,
+    USD + mmap cache)   headless/presets)  physics thread + ring)
+```
+
+- `crates/studio-scene`：原生 `.humanoit` / `.glb` / OpenUSD 加载、SHA-256 `.studio-cache` mmap 缓存与分阶段进度；旧 `studio-project` 保留兼容。
+- `crates/studio-render`：wgpu 窗口/无头渲染核心，WGSL-only，支持 Studio PBR / Clay Matcap / Wireframe / Cloth Collision Heatmap、ACES 与 MSAA。
+- `crates/studio-physics`：`vendor/ThreadFit` 固定到 `0.4.0-rc.6`（`67181f6`）的跨平台 C++17 FFI 封装；Linux `.so` 已实测构建，Windows/macOS 目标见发布工作流说明。
+- `crates/studio-platform` / `studio-transport`：进程指标、CJK 字体发现、`SandboxBackend` 与 Unix socket / Windows named pipe 传输。
+- `integrations/blender-addon/`：独立 GPL-3.0-or-later Blender 插件（Send/Pull），不链接、不拷入任何 Rust crate；Rust 代码保持宽松许可边界。
+
+本地校验与测试（Linux，4GB 内存建议串行）：
+
+```bash
+python3 scripts/verify.py
+CARGO_BUILD_JOBS=1 cargo clippy --workspace --exclude studio-viewer --all-targets -- -D warnings
+CARGO_BUILD_JOBS=1 cargo test --workspace --exclude studio-viewer -- --test-threads=1
+CARGO_BUILD_JOBS=1 cargo test -p studio-viewer --test viewer -- --test-threads=1
+python3 -m unittest discover -s sdk/python/tests -v
+node --test tests/worker/protocol.test.mjs
+```
+
+架构约束、500 行软上限、生产代码零 unwrap 与三平台 CI 规则见 [AGENTS.md](AGENTS.md)；阶段实测报告见 `docs/reports/phase0-rust-native.md` 至 `phase4-release.md`。Windows/macOS 真机实测状态以这些报告为准，不把 Linux 测试或模拟结果当作真机验收。
+
 [技术方案与里程碑](docs/PLAN.md) · [制作教程](制作教程.md) · [资源获取和校验](docs/ASSETS.md) · [游戏操作](云上花庭-使用与开发.md) · [主工程](output/Lilia-Contact.humanoit)
 
 **参与 Rust 开发**　[多 AI 任务表与分支分工](docs/TASKS.md) · [M1 常驻会话与验收](docs/M1-RUST.md) · [OP Studio 与 Jian 评估](docs/OP-STUDIO.md) · [11 个开源项目的源码索引](docs/RESEARCH.md) · [GitHub Issues](https://github.com/bear20252026/AI-3D-Studio/issues)
