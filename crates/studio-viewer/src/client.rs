@@ -54,7 +54,8 @@ async fn connect_stream(endpoint: &str) -> Result<AsyncStream, ViewerError> {
     }
     #[cfg(windows)]
     {
-        AsyncStream::open(endpoint)
+        tokio::net::windows::named_pipe::ClientOptions::new()
+            .open(endpoint)
             .map_err(|e| ViewerError(format!("连接命名管道 `{endpoint}` 失败: {e}")))
     }
     #[cfg(not(any(unix, windows)))]
