@@ -111,6 +111,7 @@ pub fn default_endpoint(runtime: &Path, instance: &str) -> Endpoint {
     }
     #[cfg(windows)]
     {
+        let _ = runtime;
         let user = sanitize_user(&env_var("USERNAME").unwrap_or_else(|| "user".to_string()));
         Endpoint::NamedPipe {
             name: format!(r"\\.\pipe\ai3d-studio-{user}-{instance}"),
@@ -191,6 +192,7 @@ mod tests {
         );
     }
 
+    #[cfg(unix)]
     #[test]
     fn default_unix_socket_path_uses_runtime_and_instance() {
         let runtime = PathBuf::from("/tmp/ai3d-studio-1000");

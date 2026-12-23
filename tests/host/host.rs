@@ -13,11 +13,12 @@ use std::time::Duration;
 
 use serde_json::json;
 use studio_host::assets::{catalog, check, AssetConfig, ConsentDecision, ConsentStore};
-use studio_host::host::{Endpoint, HostConfig, RunError, Service, ServiceInner};
+use studio_host::host::{Endpoint, HostConfig, Service, ServiceInner};
 use studio_protocol::{
     CaptureResult, ErrorCode, LoadPhase, Method, MotionResult, OpenResult, RequestEnvelope,
     RequestId, ResponseEnvelope, ServerInfo, SessionId, StatusResult, TaskStatus, PROTOCOL_VERSION,
 };
+#[cfg(unix)]
 use tokio::io::AsyncBufReadExt;
 
 // —— 临时目录 / 路径辅助 ——
@@ -730,7 +731,7 @@ async fn socket_hello_discovery_file_and_double_start_lock() {
     let second_result = studio_host::host::run(second).await;
     assert!(matches!(
         second_result,
-        Err(RunError::Lock(
+        Err(studio_host::host::RunError::Lock(
             studio_host::host::lock::LockError::AlreadyRunning { .. }
         ))
     ));
@@ -1049,6 +1050,8 @@ async fn m2_checkpoint_recovers_results_state_and_generation_after_crash() {
     // 模拟 host 崩溃：强杀 worker（不调用 stop，避免把检查点标为 stopped），随后丢弃服务对象。
     let status = status_result(&svc1, "s1", "req-m2-r-status-pid").await;
     let pid = status.snapshot.worker.pid.unwrap_or(0);
+    #[cfg(windows)]
+    let _ = pid;
     #[cfg(unix)]
     {
         let _ = std::process::Command::new("kill")

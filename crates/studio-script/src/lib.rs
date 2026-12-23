@@ -692,6 +692,8 @@ mod tests {
         ));
         std::fs::write(&outside, "secret").unwrap();
         let link = root.join("escape_link");
+        #[cfg(windows)]
+        let _ = &link;
         #[cfg(unix)]
         std::os::unix::fs::symlink(&outside, &link).unwrap();
         let policy = ScriptPolicy::new(&root).writable(&["."]).timeout_ms(2000);
