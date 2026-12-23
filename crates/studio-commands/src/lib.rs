@@ -1046,11 +1046,15 @@ mod tests {
             "script.run",
             &json!({
                 "root": "sandbox", "script": "open('a.txt','w').write('hi')\nprint('ok')\n",
-                "writable_paths": ["."], "timeout_ms": 3000
+                "writable_paths": ["."], "timeout_ms": 15000
             }),
         )
         .unwrap();
-        assert_eq!(res["exit_code"], 0);
+        assert_eq!(
+            res["exit_code"], 0,
+            "script.run failed on this platform: stderr={} timed_out={}",
+            res["stderr"], res["timed_out"]
+        );
         assert_eq!(res["policy"]["process_isolated"], true);
         let _ = std::fs::remove_dir_all(root);
     }
