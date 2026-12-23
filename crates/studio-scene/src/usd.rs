@@ -13,6 +13,8 @@ use std::path::Path;
 
 use crate::error::SceneError;
 use crate::model::{LoadPhase, LoadProgress, SceneDocument};
+#[cfg(feature = "usd-openusd")]
+use crate::model::{SceneContract, SceneMesh, SceneSource, SourceFormat};
 
 #[cfg(feature = "usd-openusd")]
 pub fn parse_usd(
@@ -21,7 +23,6 @@ pub fn parse_usd(
     source_len: u64,
     progress: &mut dyn FnMut(LoadProgress),
 ) -> Result<SceneDocument, SceneError> {
-    use crate::model::{SceneContract, SceneMesh, SceneSource, SourceFormat};
     use openusd::usd;
 
     let format = SourceFormat::from_path(path);
