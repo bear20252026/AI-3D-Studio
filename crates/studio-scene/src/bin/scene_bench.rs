@@ -9,7 +9,7 @@
 //! 输出人类可读摘要 + 可选 JSON（`--json-out path`）。门限：冷 < 3000ms、暖 < 500ms、
 //! 峰值 RSS < 1500MB；未达标如实标注，不修改测量值。
 
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use std::time::{Duration, Instant};
 
 use clap::Parser;
@@ -53,7 +53,7 @@ fn median_ms(times: &[Duration]) -> f64 {
     ms[ms.len() / 2]
 }
 
-fn load(opts: &CacheOptions, path: &PathBuf) -> Result<(SceneDocument, Duration), String> {
+fn load(opts: &CacheOptions, path: &Path) -> Result<(SceneDocument, Duration), String> {
     let start = Instant::now();
     let doc = load_humanoit(path, opts, &mut |_| {}).map_err(|e| e.to_string())?;
     Ok((doc, start.elapsed()))

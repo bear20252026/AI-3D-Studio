@@ -1,3 +1,4 @@
+#![allow(clippy::should_implement_trait)]
 //! Phase 2 渲染核心 `studio-render`。
 //!
 //! 目标：

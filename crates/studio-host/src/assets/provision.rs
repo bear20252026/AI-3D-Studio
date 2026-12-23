@@ -55,19 +55,11 @@ pub trait Provisioner: Send + Sync {
 ///
 /// 真实流程由 M1-05 / 后续任务对接原版安装器；在此之前任何补齐请求都明确失败，
 /// 不发起网络请求、不复制授权资产。
+#[derive(Default)]
 pub struct DefaultProvisioner {
     /// 可配置的原版命令（如已在本机安装 Companion）；None 表示未配置。
     pub command: Option<PathBuf>,
     pub args: Vec<String>,
-}
-
-impl Default for DefaultProvisioner {
-    fn default() -> Self {
-        Self {
-            command: None,
-            args: Vec::new(),
-        }
-    }
 }
 
 impl Provisioner for DefaultProvisioner {

@@ -19,7 +19,7 @@ use crate::envelope::RequestEnvelope;
 pub fn fingerprint(req: &RequestEnvelope) -> String {
     let canonical = json!({
         "request_id": req.request_id.as_str(),
-        "method": serde_json::to_value(&req.method).unwrap_or_default(),
+        "method": serde_json::to_value(req.method).unwrap_or_default(),
         "session_id": req.session_id.as_ref().map(|s| s.as_str()),
         "params": &req.params,
     });

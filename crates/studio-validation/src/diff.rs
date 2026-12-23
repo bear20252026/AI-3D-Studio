@@ -338,7 +338,7 @@ mod tests {
             .unwrap();
         before.get_object_mut("obj:weapon:sword").unwrap().material = None;
         let mut after = before.clone();
-        for v in after.objects[0].vertices.chunks_exact_mut(3) {
+        for v in after.objects[0].vertices.as_chunks_mut::<3>().0 {
             v[0] += 0.3;
         }
         let pa = render_document_png(&cam, &before, &dir.join("a.png")).unwrap();

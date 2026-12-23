@@ -28,7 +28,7 @@ struct BinBuilder {
 
 impl BinBuilder {
     fn align4(&mut self) {
-        while self.data.len() % 4 != 0 {
+        while !self.data.len().is_multiple_of(4) {
             self.data.push(0);
         }
     }
@@ -205,7 +205,7 @@ pub fn export_glb(doc: &SceneDocument, path: &Path) -> Result<u64, SceneError> {
 fn bounds(vertices: &[f32]) -> (Vec<f32>, Vec<f32>) {
     let mut min = [f32::INFINITY; 3];
     let mut max = [f32::NEG_INFINITY; 3];
-    for chunk in vertices.chunks_exact(3) {
+    for chunk in vertices.as_chunks::<3>().0 {
         for i in 0..3 {
             min[i] = min[i].min(chunk[i]);
             max[i] = max[i].max(chunk[i]);
@@ -215,7 +215,7 @@ fn bounds(vertices: &[f32]) -> (Vec<f32>, Vec<f32>) {
 }
 
 fn pad_chunk(mut bytes: Vec<u8>, pad: u8) -> Vec<u8> {
-    while bytes.len() % 4 != 0 {
+    while !bytes.len().is_multiple_of(4) {
         bytes.push(pad);
     }
     bytes

@@ -88,7 +88,7 @@ pub fn parse_gltf(
 
     for mesh in doc.meshes() {
         for (prim_idx, prim) in mesh.primitives().enumerate() {
-            let reader = prim.reader(get_buffer.clone());
+            let reader = prim.reader(get_buffer);
             let positions = reader
                 .read_positions()
                 .ok_or_else(|| SceneError::new("gltf_geometry", "primitive 缺少 POSITION"))?;

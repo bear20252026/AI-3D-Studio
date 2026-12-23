@@ -340,8 +340,7 @@ pub fn connect_viewer(
 
     let sub = rx
         .recv()
-        .map_err(|_| ViewerError("订阅读线程在握手前退出".into()))?
-        .map_err(|e| e)?;
+        .map_err(|_| ViewerError("订阅读线程在握手前退出".into()))??;
 
     Ok(ViewerClient {
         mailbox,

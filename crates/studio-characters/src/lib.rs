@@ -505,7 +505,7 @@ fn object_bound_bones(obj: &GeometryObject) -> Vec<String> {
 
 fn aabb_center(obj: &GeometryObject) -> [f32; 3] {
     let (mut min, mut max) = ([f32::INFINITY; 3], [f32::NEG_INFINITY; 3]);
-    for v in obj.vertices.chunks_exact(3) {
+    for v in obj.vertices.as_chunks::<3>().0 {
         for k in 0..3 {
             min[k] = min[k].min(v[k]);
             max[k] = max[k].max(v[k]);
@@ -554,7 +554,7 @@ fn apply_frame_motions(
             }
         }
         if moved {
-            for v in o.vertices.chunks_exact_mut(3) {
+            for v in o.vertices.as_chunks_mut::<3>().0 {
                 for k in 0..3 {
                     v[k] += delta[k];
                 }
@@ -916,12 +916,14 @@ fn residual_score(actions: &[ActionResidual]) -> (usize, usize, f32) {
     (tris, persist, depth)
 }
 
+type TuneCandidate = (ThreadFitTuning, Vec<ActionResidual>, (usize, usize, f32));
+
 /// 只在 calibration 动作上选择 ThreadFit 参数（最小 margin 优先、残留最小）。
 pub fn tune_on_calibration(
     build: &CharacterBuild,
     calibration: &[CharacterAction],
 ) -> Result<(ThreadFitTuning, Vec<ActionResidual>), String> {
-    let mut best: Option<(ThreadFitTuning, Vec<ActionResidual>, (usize, usize, f32))> = None;
+    let mut best: Option<TuneCandidate> = None;
     for margin in [0.0f32, 0.01, 0.02, 0.04, 0.08] {
         let tuning = ThreadFitTuning {
             margin,

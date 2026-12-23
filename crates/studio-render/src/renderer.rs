@@ -527,7 +527,7 @@ impl Renderer {
 
         let color_attachment = wgpu::RenderPassColorAttachment {
             view: msaa_view.as_ref().unwrap_or(&target_view),
-            resolve_target: msaa_view.is_some().then(|| &target_view),
+            resolve_target: msaa_view.is_some().then_some(&target_view),
             ops: wgpu::Operations {
                 load: wgpu::LoadOp::Clear(clear),
                 store: wgpu::StoreOp::Store,
@@ -672,7 +672,7 @@ impl Renderer {
         queue.submit(Some(encoder.finish()));
 
         // 回读：行步长按 256 字节对齐。
-        let padded_stride = ((width * 4 + 255) / 256) * 256;
+        let padded_stride = (width * 4).div_ceil(256) * 256;
         let readback = device.create_buffer(&wgpu::BufferDescriptor {
             label: Some("readback-buffer"),
             size: (padded_stride * height) as wgpu::BufferAddress,

@@ -403,9 +403,7 @@ impl ServiceInner {
         ),
         ErrorBody,
     > {
-        if let Err(err) = validate_request(&req) {
-            return Err(err);
-        }
+        validate_request(&req)?;
         let admission = self.ledger.lock().admit(req.clone());
         let replay = match admission {
             Admission::Replay(_) => true,

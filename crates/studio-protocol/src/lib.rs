@@ -1,3 +1,4 @@
+#![allow(clippy::result_large_err)]
 //! # studio-protocol · 会话协议 v1
 //!
 //! AI-3D-Studio M1-01 交付：命令通道信封、稳定枚举、错误结构、状态快照、

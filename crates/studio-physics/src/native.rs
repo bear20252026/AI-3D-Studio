@@ -58,8 +58,8 @@ impl NativeLibrary {
             match unsafe { libloading::Library::new(&path) } {
                 Ok(lib) => {
                     // 先解析符号；任一缺失即按不可用处理，不保留半初始化库。
-                    let symbols = unsafe { Symbols::load(&lib) }
-                        .map_err(|e| PhysicsError::NativeUnavailable(e))?;
+                    let symbols =
+                        unsafe { Symbols::load(&lib) }.map_err(PhysicsError::NativeUnavailable)?;
                     return Ok(Self {
                         _lib: lib,
                         symbols,

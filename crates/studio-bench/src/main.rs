@@ -601,7 +601,7 @@ fn intersect_doc() -> GeometryDocument {
     let mut body = studio_geometry::make_sword_mesh("Body");
     body.id = "obj:body:bench".into();
     body.material = None;
-    for v in body.vertices.chunks_exact_mut(3) {
+    for v in body.vertices.as_chunks_mut::<3>().0 {
         v[0] += 0.12;
         v[1] += 0.05;
     }

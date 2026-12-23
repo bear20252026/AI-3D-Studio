@@ -191,7 +191,7 @@ pub fn resolve_session(opt: &Option<String>, required: bool) -> Result<Option<Se
         .or_else(|| std::env::var("STUDIO_SESSION").ok())
         .filter(|v| !v.is_empty());
     match raw {
-        Some(raw) => Ok(Some(SessionId::try_from(raw).map_err(|e| e)?)),
+        Some(raw) => Ok(Some(SessionId::try_from(raw)?)),
         None => {
             if required {
                 Err("缺少会话名：请通过 --session 或环境变量 STUDIO_SESSION 提供".to_string())

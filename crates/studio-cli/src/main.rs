@@ -279,7 +279,7 @@ async fn dispatch(cli: &Cli, request_id: RequestId) -> Result<PreparedRequest, C
             }
             let targets: Vec<studio_protocol::ids::TargetObjectId> = target_objects
                 .iter()
-                .map(|s| TargetObjectId::try_from(s.to_string()).map_err(|e| e))
+                .map(|s| TargetObjectId::try_from(s.to_string()))
                 .collect::<Result<_, _>>()
                 .map_err(|e: String| usage_outcome(Some(request_id.clone()), &e))?;
             let mut params = json!({ "target_object_ids": targets });
@@ -408,7 +408,7 @@ async fn run_subscribe(req: PreparedRequest, endpoint: Endpoint, timeout: Durati
                 envelope: error_envelope(
                     Some(&req.request_id),
                     local_code::DAEMON_UNAVAILABLE,
-                    &format!("无法连接后台服务（{}）：{e}", endpoint.describe()),
+                    format!("无法连接后台服务（{}）：{e}", endpoint.describe()),
                     true,
                     Some(json!({ "endpoint": endpoint.describe() })),
                 ),
@@ -432,7 +432,7 @@ async fn run_subscribe(req: PreparedRequest, endpoint: Endpoint, timeout: Durati
             envelope: error_envelope(
                 Some(&req.request_id),
                 local_code::DAEMON_UNAVAILABLE,
-                &format!("写入连接失败: {e}"),
+                format!("写入连接失败: {e}"),
                 true,
                 None,
             ),
@@ -448,7 +448,7 @@ async fn run_subscribe(req: PreparedRequest, endpoint: Endpoint, timeout: Durati
                 envelope: error_envelope(
                     Some(&req.request_id),
                     local_code::TIMEOUT,
-                    &format!("订阅响应失败: {e}"),
+                    format!("订阅响应失败: {e}"),
                     true,
                     None,
                 ),

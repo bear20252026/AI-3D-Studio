@@ -56,7 +56,7 @@ pub struct LatestUpdates {
     pub fault: Option<SubscribeFaultEvent>,
 }
 
-#[derive(Debug)]
+#[derive(Debug, Default)]
 struct Inner {
     state: Slot<SessionSnapshot>,
     frame: Slot<FrameEvent>,
@@ -69,24 +69,6 @@ struct Inner {
     last_seq: u64,
     out_of_order: u64,
     closed: Option<String>,
-}
-
-impl Default for Inner {
-    fn default() -> Self {
-        Self {
-            state: Slot::default(),
-            frame: Slot::default(),
-            fault: Slot::default(),
-            received: 0,
-            skipped: 0,
-            state_events: 0,
-            frame_events: 0,
-            fault_events: 0,
-            last_seq: 0,
-            out_of_order: 0,
-            closed: None,
-        }
-    }
 }
 
 /// 线程安全的最新值邮箱。

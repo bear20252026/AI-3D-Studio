@@ -413,7 +413,7 @@ pub fn evaluate_feedback_round(
     let base_actions = run_actions(&baseline_doc, config, &config.output_dir, "baseline");
     let cand_actions = run_actions(&candidate_doc, config, &config.output_dir, "candidate");
     let mut action_results = Vec::new();
-    for (b, c) in base_actions.into_iter().zip(cand_actions.into_iter()) {
+    for (b, c) in base_actions.into_iter().zip(cand_actions) {
         let delta = collision_delta(&b.candidate, &c.candidate);
         action_results.push(ActionResult {
             action: c.action,
@@ -826,7 +826,9 @@ mod tests {
             serde_json::from_value(after_state.objects["obj:cloak"].payload.clone()).unwrap();
         let min_y = cloak
             .vertices
-            .chunks_exact(3)
+            .as_chunks::<3>()
+            .0
+            .iter()
             .map(|v| v[1])
             .fold(f32::INFINITY, f32::min);
         assert!(

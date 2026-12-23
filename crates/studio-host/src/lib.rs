@@ -1,3 +1,4 @@
+#![allow(clippy::result_large_err)]
 //! # studio-host · 常驻服务宿主
 //!
 //! M1-05 交付 `studiod`：启动锁与就绪握手、本机 IPC（Unix socket / Windows

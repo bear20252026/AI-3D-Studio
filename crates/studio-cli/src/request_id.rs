@@ -32,7 +32,7 @@ pub fn generate() -> RequestId {
 
 /// 解析调用方指定的请求 ID；格式非法时返回协议错误描述。
 pub fn parse(spec: &str) -> Result<RequestId, String> {
-    RequestId::try_from(spec.to_string()).map_err(|e| e)
+    RequestId::try_from(spec.to_string())
 }
 
 #[cfg(test)]

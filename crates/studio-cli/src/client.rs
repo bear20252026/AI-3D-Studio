@@ -86,7 +86,7 @@ impl Client {
         let mut attempt = 0;
         loop {
             match self.roundtrip(envelope.clone()).await {
-                Ok(resp) => return self.from_response(req, resp),
+                Ok(resp) => return self.classify_response(req, resp),
                 Err(err) => {
                     if attempt >= READ_RETRY_LIMIT {
                         return self.transport_failure(&req.request_id, err);
@@ -103,7 +103,7 @@ impl Client {
 
     async fn call_write(&self, envelope: RequestEnvelope, req: &PreparedRequest) -> CliOutcome {
         match self.roundtrip(envelope).await {
-            Ok(resp) => self.from_response(req, resp),
+            Ok(resp) => self.classify_response(req, resp),
             // 连接阶段失败：请求字节尚未发出，按后台不可达处理，不进入丢失恢复。
             Err(RoundtripErrorShim::Connect(io)) => CliOutcome {
                 exit_code: exit::EXIT_DAEMON_UNAVAILABLE,
@@ -280,10 +280,7 @@ impl Client {
         };
 
         let line = serde_json::to_string(&envelope).map_err(|e| {
-            RoundtripErrorShim::Write(std::io::Error::new(
-                std::io::ErrorKind::Other,
-                format!("信封序列化失败: {e}"),
-            ))
+            RoundtripErrorShim::Write(std::io::Error::other(format!("信封序列化失败: {e}")))
         })?;
         conn.write_line(&line)
             .await
@@ -297,7 +294,7 @@ impl Client {
     }
 
     /// 收到响应后的版本校验、成功 / 错误分类。
-    fn from_response(
+    fn classify_response(
         &self,
         req: &PreparedRequest,
         resp: studio_protocol::envelope::ResponseEnvelope,

@@ -133,8 +133,10 @@ struct FirstRunState {
 
 impl FirstRunState {
     fn load(state_dir: Option<PathBuf>) -> Self {
-        let mut config = AssetConfig::default();
-        config.redact_paths = true;
+        let mut config = AssetConfig {
+            redact_paths: true,
+            ..AssetConfig::default()
+        };
         if let Some(dir) = state_dir {
             config.state_dir = Some(dir);
         }

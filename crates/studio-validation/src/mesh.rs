@@ -1,8 +1,8 @@
 //! 网格几何检测：三角形相交、顶点穿透、受影响顶点、持续帧与最差帧。
 //!
 //! 检测对象为 `studio-geometry` 的三角网格（顶点 / 索引）。穿透深度为确定性代理量：
-//! - 相交三角形对的穿越平面深度（两侧顶点的平面距离取较小正值）；
-//! - 落入另一闭合网格内部的顶点到该网格表面的最近距离取最大；
+//! 相交三角形对的穿越平面深度（两侧顶点的平面距离取较小正值）；
+//! 落入另一闭合网格内部的顶点到该网格表面的最近距离取最大；
 //! 两者取最大并写入报告；该值用于前后对照与阈值判断，不等价于物理引擎接触求解器输出。
 
 use std::path::Path;
@@ -95,7 +95,7 @@ pub fn translate_object(obj: &GeometryObject, delta: [f32; 3]) -> GeometryObject
 
 /// 原地平移对象顶点（避免为每次接触推出克隆整份网格 / 蒙皮数据）。
 pub fn translate_object_in_place(obj: &mut GeometryObject, delta: [f32; 3]) {
-    for v in obj.vertices.chunks_exact_mut(3) {
+    for v in obj.vertices.as_chunks_mut::<3>().0 {
         v[0] += delta[0];
         v[1] += delta[1];
         v[2] += delta[2];
@@ -104,7 +104,7 @@ pub fn translate_object_in_place(obj: &mut GeometryObject, delta: [f32; 3]) {
 
 pub fn object_triangles(obj: &GeometryObject) -> Vec<[[f32; 3]; 3]> {
     let mut out = Vec::with_capacity(obj.indices.len() / 3);
-    for tri in obj.indices.chunks_exact(3) {
+    for tri in obj.indices.as_chunks::<3>().0 {
         let p = |i: u32| {
             let i = i as usize * 3;
             [obj.vertices[i], obj.vertices[i + 1], obj.vertices[i + 2]]
@@ -155,7 +155,7 @@ fn segment_triangle(p: [f32; 3], q: [f32; 3], tri: [[f32; 3]; 3]) -> bool {
         return false;
     }
     let t = inv * dot(e2, qvec);
-    t >= -EPS && t <= 1.0 + EPS
+    (-EPS..=1.0 + EPS).contains(&t)
 }
 
 fn point_in_triangle(p: [f32; 3], tri: [[f32; 3]; 3]) -> bool {
@@ -249,7 +249,7 @@ struct TriMeta {
 
 fn build_tri_meta(obj: &GeometryObject) -> Vec<TriMeta> {
     let mut out = Vec::with_capacity(obj.indices.len() / 3);
-    for tri in obj.indices.chunks_exact(3) {
+    for tri in obj.indices.as_chunks::<3>().0 {
         let p = |i: u32| {
             let i = i as usize * 3;
             [obj.vertices[i], obj.vertices[i + 1], obj.vertices[i + 2]]
@@ -326,7 +326,7 @@ fn point_triangle_distance(p: [f32; 3], tri: [[f32; 3]; 3]) -> f32 {
 fn object_aabb(obj: &GeometryObject) -> ([f32; 3], [f32; 3]) {
     let mut min = [f32::INFINITY; 3];
     let mut max = [f32::NEG_INFINITY; 3];
-    for v in obj.vertices.chunks_exact(3) {
+    for v in obj.vertices.as_chunks::<3>().0 {
         for k in 0..3 {
             min[k] = min[k].min(v[k]);
             max[k] = max[k].max(v[k]);
@@ -435,7 +435,7 @@ pub fn detect_pair(
         }
     }
     // 顶点落入另一网格内部（闭合体）也算穿透。
-    for (i, v) in a.vertices.chunks_exact(3).enumerate() {
+    for (i, v) in a.vertices.as_chunks::<3>().0.iter().enumerate() {
         let p = [v[0], v[1], v[2]];
         if point_in_mesh(p, &tb) {
             hit.affected_vertices_a.push(i);
@@ -457,7 +457,7 @@ pub fn detect_pair(
             }
         }
     }
-    for (i, v) in b.vertices.chunks_exact(3).enumerate() {
+    for (i, v) in b.vertices.as_chunks::<3>().0.iter().enumerate() {
         let p = [v[0], v[1], v[2]];
         if point_in_mesh(p, &ta) {
             hit.affected_vertices_b.push(i);
@@ -768,7 +768,7 @@ mod tests {
                 }
             }
         }
-        for (i, v) in a.vertices.chunks_exact(3).enumerate() {
+        for (i, v) in a.vertices.as_chunks::<3>().0.iter().enumerate() {
             let p = [v[0], v[1], v[2]];
             if point_in_mesh(p, &tb) {
                 hit.affected_vertices_a.push(i);
@@ -790,7 +790,7 @@ mod tests {
                 }
             }
         }
-        for (i, v) in b.vertices.chunks_exact(3).enumerate() {
+        for (i, v) in b.vertices.as_chunks::<3>().0.iter().enumerate() {
             let p = [v[0], v[1], v[2]];
             if point_in_mesh(p, &ta) {
                 hit.affected_vertices_b.push(i);

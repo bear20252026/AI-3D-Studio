@@ -265,7 +265,7 @@ impl MeshBuilder {
 fn bounds_of(doc: &GeometryDocument) -> ([f32; 3], [f32; 3]) {
     let (mut min, mut max) = ([f32::INFINITY; 3], [f32::NEG_INFINITY; 3]);
     for o in &doc.objects {
-        for v in o.vertices.chunks_exact(3) {
+        for v in o.vertices.as_chunks::<3>().0 {
             for k in 0..3 {
                 min[k] = min[k].min(v[k]);
                 max[k] = max[k].max(v[k]);
@@ -307,7 +307,7 @@ impl CreatorGenerator for LanternGenerator {
             return Err(format!("lantern scale 非法: {scale}"));
         }
         let sides = params.get("segments").and_then(Value::as_u64).unwrap_or(6) as usize;
-        if sides < 3 || sides > 64 {
+        if !(3..=64).contains(&sides) {
             return Err(format!("lantern segments 非法（3..64）: {sides}"));
         }
         ensure_material(
@@ -497,7 +497,7 @@ pub struct CreationPipelineReport {
 
 fn scale_object(obj: &GeometryObject, factor: f32) -> GeometryObject {
     let mut out = obj.clone();
-    for v in out.vertices.chunks_exact_mut(3) {
+    for v in out.vertices.as_chunks_mut::<3>().0 {
         v[0] *= factor;
         v[1] *= factor;
         v[2] *= factor;

@@ -103,13 +103,13 @@ pub fn align_camera(
     let target_delta = dist3(reference.target, candidate.target);
     let fov_delta = (reference.fov_y_deg - candidate.fov_y_deg).abs();
     let mut reasons = Vec::new();
-    if !(position_delta <= tolerance) {
+    if position_delta.is_nan() || position_delta > tolerance {
         reasons.push(format!("position_delta {position_delta:.4} > {tolerance}"));
     }
-    if !(target_delta <= tolerance) {
+    if target_delta.is_nan() || target_delta > tolerance {
         reasons.push(format!("target_delta {target_delta:.4} > {tolerance}"));
     }
-    if !(fov_delta <= 0.05) {
+    if fov_delta.is_nan() || fov_delta > 0.05 {
         reasons.push(format!("fov_delta {fov_delta:.4} > 0.05"));
     }
     if (reference.up[1] - candidate.up[1]).abs() > 1e-3
@@ -221,7 +221,7 @@ fn render_internal(
             .and_then(|mid| materials.iter().find(|m| &m.id == mid))
             .map(|m| [m.base_color[0], m.base_color[1], m.base_color[2]])
             .unwrap_or_else(|| tint_for(&obj.id));
-        for tri in obj.indices.chunks_exact(3) {
+        for tri in obj.indices.as_chunks::<3>().0 {
             triangles_total += 1;
             let mut pts = [[0.0f32; 3]; 3];
             let mut ok = true;
@@ -362,7 +362,7 @@ mod tests {
             .unwrap();
         let sw = doc.get_object_mut("obj:weapon:sword").unwrap();
         sw.material = None;
-        for v in sw.vertices.chunks_exact_mut(3) {
+        for v in sw.vertices.as_chunks_mut::<3>().0 {
             v[2] += 0.4;
         }
         let front = render_document_png(&views[0], &doc, &dir.join("front.png")).unwrap();

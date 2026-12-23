@@ -141,7 +141,7 @@ impl VisualReviewer for StaticVisualReviewer {
         let issues = self
             .issues
             .iter()
-            .filter(|i| i.object_id.as_deref().map_or(true, |id| known.contains(id)))
+            .filter(|i| i.object_id.as_deref().is_none_or(|id| known.contains(id)))
             .cloned()
             .collect::<Vec<_>>();
         let status = if request.views.is_empty() && request.worst_frame_png.is_none() {
@@ -449,7 +449,7 @@ impl VisualReviewer for HttpVisualReviewer {
         }
         let known: std::collections::BTreeSet<&str> =
             request.object_ids.iter().map(|s| s.as_str()).collect();
-        issues.retain(|i| i.object_id.as_deref().map_or(true, |id| known.contains(id)));
+        issues.retain(|i| i.object_id.as_deref().is_none_or(|id| known.contains(id)));
         VisualReviewReport {
             status: VisualReviewStatus::Executed,
             executed: true,
@@ -472,7 +472,7 @@ pub fn visual_reviewer_from_env() -> Box<dyn VisualReviewer> {
 
 fn base64_encode(bytes: &[u8]) -> String {
     const TABLE: &[u8; 64] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
-    let mut out = String::with_capacity((bytes.len() + 2) / 3 * 4);
+    let mut out = String::with_capacity(bytes.len().div_ceil(3) * 4);
     for chunk in bytes.chunks(3) {
         let b0 = chunk[0] as u32;
         let b1 = if chunk.len() > 1 { chunk[1] as u32 } else { 0 };

@@ -192,7 +192,7 @@ pub fn check(
     // 按确认项绑定条目。
     let mut consents: Vec<ConsentStatus> = Vec::new();
     for (spec, digest, terms_match) in &terms {
-        let bound: Vec<AssetStatus> = assets.iter().filter(|a| binds(a, &spec)).cloned().collect();
+        let bound: Vec<AssetStatus> = assets.iter().filter(|a| binds(a, spec)).cloned().collect();
         let state = store.state_for(spec.id, digest);
         let confirmed = state == RecordState::Accepted;
         let requested = accepted_consents.iter().any(|id| id == spec.id);

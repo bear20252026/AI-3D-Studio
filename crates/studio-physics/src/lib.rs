@@ -1,3 +1,7 @@
+#![allow(
+    clippy::missing_transmute_annotations,
+    clippy::redundant_pattern_matching
+)]
 //! Phase 3 · 原生 ThreadFit FFI（`studio-physics`）。
 //!
 //! 职责边界：

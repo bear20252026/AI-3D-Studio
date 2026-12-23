@@ -62,7 +62,7 @@ pub fn runtime_dir(_instance: &str) -> PathBuf {
             return xdg.join("ai3d-studio");
         }
         let uid = libc_uid();
-        return PathBuf::from(format!("/tmp/ai3d-studio-{uid}"));
+        PathBuf::from(format!("/tmp/ai3d-studio-{uid}"))
     }
 
     #[cfg(windows)]

@@ -13,7 +13,7 @@
 //! 子模块缺失或源码目录不存在时，不报错退出，而是把 `TF_NATIVE_BUILD=missing`
 //! 交给运行时；Rust 侧显式上报“原生库不可用”，不回退到静默假数据。
 
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use std::process::Command;
 
 const SOURCES: &[&str] = &["Flow.cpp", "Surfaces.cpp", "Crowd.cpp"];
@@ -89,8 +89,8 @@ fn run(mut cmd: Command, label: &str) -> Result<(), String> {
 }
 
 fn build_portable(
-    src_dir: &PathBuf,
-    out_dir: &PathBuf,
+    src_dir: &Path,
+    out_dir: &Path,
     sources: &[&str],
     target: &str,
 ) -> Result<String, String> {
@@ -133,7 +133,7 @@ fn build_portable(
     Ok(lib_name.to_string())
 }
 
-fn build_msvc(src_dir: &PathBuf, out_dir: &PathBuf, sources: &[&str]) -> Result<String, String> {
+fn build_msvc(src_dir: &Path, out_dir: &Path, sources: &[&str]) -> Result<String, String> {
     let mut objs = Vec::new();
 
     for (i, name) in sources.iter().enumerate() {
@@ -160,7 +160,7 @@ fn build_msvc(src_dir: &PathBuf, out_dir: &PathBuf, sources: &[&str]) -> Result<
     let mut link = Command::new("cl.exe");
     link.arg("/nologo");
     link.arg("/LD");
-    link.arg(&format!("/Fe{}", lib.display()));
+    link.arg(format!("/Fe{}", lib.display()));
     for obj in &objs {
         link.arg(obj);
     }

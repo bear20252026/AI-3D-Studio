@@ -116,8 +116,7 @@ impl StartupLock {
             pid: std::process::id(),
             started_at: now_rfc3339(),
         };
-        let text = serde_json::to_string_pretty(&content)
-            .map_err(|e| std::io::Error::new(std::io::ErrorKind::Other, e))?;
+        let text = serde_json::to_string_pretty(&content).map_err(std::io::Error::other)?;
         // 独占创建：O_CREAT | O_EXCL。
         let file = fs::OpenOptions::new()
             .write(true)
