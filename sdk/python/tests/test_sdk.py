@@ -37,10 +37,18 @@ class CommandDefinitionTests(unittest.TestCase):
             "hello", "open", "status", "motion", "capture", "stop", "result", "metrics",
             "geometry.read", "geometry.write_mesh", "geometry.add_sword", "geometry.bind_bone",
             "revision.fork", "revision.commit", "revision.rollback", "script.run", "demo.sword_lifecycle",
+            "scene.load", "scene.inspect", "scene.export_glb", "scene.render_headless",
+            "scene.revision_fork", "scene.revision_edit_object", "scene.revision_commit",
+            "scene.revision_rollback", "scene.revision_show",
         ]:
             self.assertIn(required, names)
         self.assertIn("geometry.add_sword", local_commands())
+        self.assertIn("scene.load", local_commands())
         self.assertEqual(COMMANDS["geometry.add_sword"]["input_schema"]["type"], "object")
+        self.assertEqual(COMMANDS["scene.load"]["input_schema"]["type"], "object")
+        validate_arguments("scene.load", {"path": "x.humanoit"})
+        with self.assertRaises(ValueError):
+            validate_arguments("scene.load", {})
 
     def test_validate_arguments(self):
         validate_arguments("geometry.add_sword", {"path": "x.geom.json"})
@@ -88,6 +96,81 @@ class CommandDefinitionTests(unittest.TestCase):
             client = StudioClient(endpoint="/nonexistent")
             out = client.run_tool("geometry.list_objects", {"path": "character.geom.json"}, root=tmp, studio_bin=str(studio))
             self.assertTrue(any(o["id"] == "obj:weapon:sword" for o in out["objects"]))
+
+
+    def test_cli_scene_load_inspect_and_headless_branch(self):
+        studio = ROOT / "target" / "debug" / "studio"
+        if not studio.is_file():
+            self.skipTest("studio binary not built; run cargo build -p studio-cli first")
+        lilia = ROOT / "output" / "Lilia-Contact.humanoit"
+        if not lilia.is_file():
+            self.skipTest("Lilia 归档不存在")
+
+        def cli(name, params, root):
+            proc = subprocess.run(
+                [str(studio), "tool", name, "--root", root, "--params", json.dumps(params)],
+                capture_output=True, text=True, check=True,
+            )
+            return json.loads(proc.stdout.strip().splitlines()[-1])
+
+        with tempfile.TemporaryDirectory() as tmp:
+            load = cli("scene.load", {"path": str(lilia)}, tmp)
+            self.assertTrue(load["ok"], load)
+            self.assertEqual(load["result"]["summary"]["mesh_count"], 156)
+            self.assertEqual(load["result"]["summary"]["vertex_count"], 196_920)
+            self.assertIn("elapsed_ms", load["result"]["load"])
+            self.assertIn("rss_bytes", load["result"]["load"])
+
+            # 新进程从工作根恢复 SceneStore（跨进程持久化）。
+            inspect = cli("scene.inspect", {}, tmp)
+            self.assertTrue(inspect["ok"], inspect)
+            self.assertEqual(inspect["result"]["summary"]["mesh_count"], 156)
+            self.assertEqual(inspect["result"]["summary"]["vertex_count"], 196_920)
+
+            shot = cli("scene.render_headless", {"width": 64, "height": 64}, tmp)
+            if shot["ok"]:
+                self.assertEqual(shot["result"]["status"], "executed")
+                self.assertEqual(shot["result"]["width"], 64)
+                self.assertEqual(shot["result"]["height"], 64)
+                self.assertTrue(Path(shot["result"]["path"]).is_file())
+                self.assertTrue(shot["result"]["adapter"]["name"])
+            else:
+                self.assertEqual(shot["error"]["code"], "no_adapter")
+
+            # SceneStore 状态文件已落盘，可验证。
+            self.assertTrue((Path(tmp) / "scene-state.json").is_file())
+            self.assertTrue((Path(tmp) / "scene-revisions.json").is_file())
+
+    def test_cli_scene_revision_show_and_rollback_across_processes(self):
+        studio = ROOT / "target" / "debug" / "studio"
+        if not studio.is_file():
+            self.skipTest("studio binary not built; run cargo build -p studio-cli first")
+        lilia = ROOT / "output" / "Lilia-Contact.humanoit"
+        if not lilia.is_file():
+            self.skipTest("Lilia 归档不存在")
+
+        def cli(name, params, root):
+            proc = subprocess.run(
+                [str(studio), "tool", name, "--root", root, "--params", json.dumps(params)],
+                capture_output=True, text=True, check=True,
+            )
+            return json.loads(proc.stdout.strip().splitlines()[-1])
+
+        with tempfile.TemporaryDirectory() as tmp:
+            load = cli("scene.load", {"path": str(lilia)}, tmp)["result"]
+            baseline = load["revision"]["baseline_revision"]
+            self.assertTrue(baseline.startswith("rev-"))
+
+            # 新进程：revision_show 可见基准 revision 与全部网格对象。
+            show = cli("scene.revision_show", {}, tmp)["result"]
+            self.assertEqual(show["baseline_revision"], baseline)
+            baseline_rev = next(r for r in show["revisions"] if r["id"] == baseline)
+            self.assertEqual(len(baseline_rev["object_ids"]), 156)
+
+            # 新进程：回滚到基准 revision（生成新 revision，不删除历史），inspect 恢复基准网格集。
+            cli("scene.revision_rollback", {"revision_id": baseline}, tmp)
+            restored = cli("scene.inspect", {}, tmp)["result"]
+            self.assertEqual(restored["summary"]["mesh_count"], 156)
 
 
 class TransportTests(unittest.TestCase):

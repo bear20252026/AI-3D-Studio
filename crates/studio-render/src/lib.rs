@@ -22,7 +22,7 @@ pub mod renderer;
 pub mod types;
 
 pub use env::EnvironmentLighting;
-pub use renderer::{AdapterInfo, RenderError, Renderer};
+pub use renderer::{AdapterInfo, PngRenderOutput, RenderError, Renderer};
 pub use types::{
     Camera, EnvironmentPreset, PbrMaterial, RenderMesh, RenderVertex, SceneRenderData, ShadingMode,
 };

@@ -16,6 +16,9 @@ use serde::de::DeserializeOwned;
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 
+mod render_bridge;
+mod scene_store;
+
 use studio_characters::{
     build_character, report_json_summary, run_character_stress, ten_finger_action, BodyType,
 };
@@ -109,6 +112,11 @@ impl From<studio_revisions::RevisionError> for CommandError {
 impl From<studio_script::ScriptError> for CommandError {
     fn from(e: studio_script::ScriptError) -> Self {
         Self::new(&e.code, e.message)
+    }
+}
+impl From<studio_scene::SceneError> for CommandError {
+    fn from(e: studio_scene::SceneError) -> Self {
+        Self::with_details(&e.code, e.message, Value::Null)
     }
 }
 
@@ -365,6 +373,15 @@ pub fn execute_local(work_root: &Path, name: &str, params: &Value) -> Result<Val
             Ok(serde_json::to_value(result).unwrap_or(Value::Null))
         }
         "demo.sword_lifecycle" => demo_sword_lifecycle(work_root, params),
+        "scene.load" => scene_store::load(work_root, params),
+        "scene.inspect" => scene_store::inspect(work_root),
+        "scene.export_glb" => scene_store::export_glb_command(work_root, params),
+        "scene.render_headless" => scene_render_headless(work_root, params),
+        "scene.revision_fork" => scene_store::revision_fork(work_root, params),
+        "scene.revision_edit_object" => scene_store::revision_edit_object(work_root, params),
+        "scene.revision_commit" => scene_store::revision_commit(work_root, params),
+        "scene.revision_rollback" => scene_store::revision_rollback(work_root, params),
+        "scene.revision_show" => scene_store::revision_show(work_root, params),
         "feedback.round" => feedback_round(work_root, params),
         "feedback.render" => feedback_render(work_root, params),
         "visual.status" => visual_status(),
@@ -483,6 +500,27 @@ fn feedback_render(work_root: &Path, params: &Value) -> Result<Value, CommandErr
     Ok(
         json!({"geometry_path": path.display().to_string(), "cameras": cams, "camera_alignments": alignments, "renders": renders, "all_aligned": alignments.iter().all(|a| a.aligned)}),
     )
+}
+
+fn scene_render_headless(work_root: &Path, params: &Value) -> Result<Value, CommandError> {
+    let doc = scene_store::current_scene(work_root)?;
+    let out_path = match params.get("output_path").and_then(Value::as_str) {
+        Some(p) => resolve_path(work_root, p),
+        None => {
+            let dir = match params.get("output_dir").and_then(Value::as_str) {
+                Some(d) => resolve_path(work_root, d),
+                None => work_root.join("scene-renders"),
+            };
+            std::fs::create_dir_all(&dir)
+                .map_err(|e| CommandError::new("io", format!("创建渲染目录失败: {e}")))?;
+            let stamp = SystemTime::now()
+                .duration_since(UNIX_EPOCH)
+                .map(|d| d.as_millis())
+                .unwrap_or(0);
+            dir.join(format!("scene-{stamp}.png"))
+        }
+    };
+    render_bridge::render_scene_document(&doc, params, &out_path)
 }
 
 fn feedback_round(work_root: &Path, params: &Value) -> Result<Value, CommandError> {
@@ -620,6 +658,26 @@ fn feedback_round(work_root: &Path, params: &Value) -> Result<Value, CommandErro
             "delta": a.delta,
         })).collect::<Vec<_>>()));
         o.insert("rollback_revision".into(), json!(rep.rollback_revision));
+        // M4 无头 wgpu 截图：基于候选几何生成评审输入；无 adapter 时记 not_executed，
+        // 不冒充渲染成功，也不阻断既有软件渲染 / 碰撞链路。
+        let headless_dir = out_dir.join("headless");
+        let mut headless_renders: Vec<Value> = Vec::new();
+        match GeometryDocument::read(Path::new(&rep.candidate_geometry_path)) {
+            Ok(candidate_doc) => {
+                for cam in &cfg.cameras {
+                    let p = headless_dir.join(format!("{}.png", cam.name));
+                    match render_bridge::render_geometry_view(&candidate_doc, cam, &p, &json!({})) {
+                        Ok(outcome) => headless_renders.push(outcome.to_value()),
+                        Err(e) => headless_renders.push(
+                            json!({"status": "failed", "error": e.code, "message": e.message}),
+                        ),
+                    }
+                }
+            }
+            Err(e) => headless_renders
+                .push(json!({"status": "failed", "message": format!("候选几何读取失败: {e}")})),
+        }
+        o.insert("headless_renders_candidate".into(), json!(headless_renders));
     }
     Ok(out)
 }
@@ -884,6 +942,11 @@ mod tests {
             "revision.commit",
             "script.run",
             "demo.sword_lifecycle",
+            "scene.load",
+            "scene.inspect",
+            "scene.render_headless",
+            "scene.revision_commit",
+            "scene.revision_rollback",
         ] {
             assert!(names.contains(&need), "缺少命令 {need}");
         }
@@ -1080,5 +1143,217 @@ mod tests {
         assert!(st.get("api_key").is_none(), "must not expose api key");
         let text = st.to_string();
         assert!(!text.contains("STUDIO_VISUAL_REVIEW_API_KEY="));
+    }
+
+    fn lilia_path() -> PathBuf {
+        PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../output/Lilia-Contact.humanoit")
+    }
+
+    fn minimal_triangle_doc() -> studio_scene::SceneDocument {
+        use studio_scene::*;
+        SceneDocument {
+            schema_version: SCENE_SCHEMA_VERSION,
+            source: SceneSource {
+                path: None,
+                format: SourceFormat::Glb,
+                sha256: String::new(),
+                bytes: 0,
+                loaded_at_utc: String::new(),
+            },
+            meshes: vec![SceneMesh {
+                id: "m1".into(),
+                name: "tri".into(),
+                kind: "mesh".into(),
+                vertices: vec![-0.5, 0.0, 0.0, 0.5, 0.0, 0.0, 0.0, 0.5, 0.0],
+                indices: vec![0, 1, 2],
+                normals: vec![0.0, 1.0, 0.0, 0.0, 1.0, 0.0, 0.0, 1.0, 0.0],
+                uvs: vec![],
+                material: None,
+                skin: None,
+                morph_target_ids: vec![],
+                extras: json!({}),
+            }],
+            materials: vec![],
+            skeleton: None,
+            morph_targets: vec![],
+            animations: vec![],
+            attachments: vec![],
+            contract: SceneContract::default(),
+        }
+    }
+
+    #[test]
+    fn scene_load_inspect_commit_rollback_hot_update_e2e() {
+        let root = tmp_root("scene-e2e");
+        let lilia = lilia_path();
+        if !lilia.is_file() {
+            eprintln!("Lilia 归档不存在，跳过");
+            return;
+        }
+        let before = std::fs::read(&lilia).unwrap();
+
+        let load = execute_local(&root, "scene.load", &json!({ "path": lilia })).unwrap();
+        assert_eq!(load["summary"]["mesh_count"], 156);
+        assert_eq!(load["summary"]["vertex_count"], 196_920);
+        assert!(load["load"]["elapsed_ms"].is_number());
+        assert!(load["load"]["rss_bytes"].is_number());
+        let baseline = load["revision"]["baseline_revision"]
+            .as_str()
+            .unwrap()
+            .to_string();
+
+        let doc = scene_store::current_scene(&root).unwrap();
+        let mesh = doc.meshes[0].clone();
+        let object_id = mesh.id.clone();
+        let mut payload = serde_json::to_value(&mesh).unwrap();
+        payload["name"] = json!(format!("{}-v2", mesh.name));
+
+        execute_local(
+            &root,
+            "scene.revision_fork",
+            &json!({ "candidate_id": "cand-1" }),
+        )
+        .unwrap();
+        execute_local(
+            &root,
+            "scene.revision_edit_object",
+            &json!({
+                "candidate_id": "cand-1",
+                "object_id": object_id,
+                "payload": payload,
+            }),
+        )
+        .unwrap();
+        let commit = execute_local(
+            &root,
+            "scene.revision_commit",
+            &json!({ "candidate_id": "cand-1" }),
+        )
+        .unwrap();
+        assert!(commit["revision"]["id"]
+            .as_str()
+            .unwrap()
+            .starts_with("rev-"));
+
+        let after = execute_local(&root, "scene.inspect", &json!({})).unwrap();
+        let changed = after["meshes"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|m| m["id"] == object_id)
+            .unwrap();
+        assert!(changed["name"].as_str().unwrap().ends_with("-v2"));
+
+        execute_local(
+            &root,
+            "scene.revision_rollback",
+            &json!({ "revision_id": baseline }),
+        )
+        .unwrap();
+        let restored = execute_local(&root, "scene.inspect", &json!({})).unwrap();
+        let orig = restored["meshes"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|m| m["id"] == object_id)
+            .unwrap();
+        assert_eq!(orig["name"], json!(mesh.name));
+
+        // 只读保护：来源归档字节未被改动。
+        let after_bytes = std::fs::read(&lilia).unwrap();
+        assert_eq!(after_bytes, before);
+        let _ = std::fs::remove_dir_all(root);
+    }
+
+    #[test]
+    fn scene_load_reports_warm_cache_hit() {
+        let root = tmp_root("scene-cache");
+        let lilia = lilia_path();
+        if !lilia.is_file() {
+            eprintln!("Lilia 归档不存在，跳过");
+            return;
+        }
+        let cache_dir = root.join("cache");
+        let first = execute_local(
+            &root,
+            "scene.load",
+            &json!({ "path": lilia, "cache_dir": cache_dir }),
+        )
+        .unwrap();
+        assert_eq!(first["load"]["cache_hit"], false);
+        let second = execute_local(
+            &root,
+            "scene.load",
+            &json!({ "path": lilia, "cache_dir": cache_dir }),
+        )
+        .unwrap();
+        assert_eq!(second["load"]["cache_hit"], true);
+        let _ = std::fs::remove_dir_all(root);
+    }
+
+    #[test]
+    fn scene_render_headless_reports_adapter_or_clear_no_adapter() {
+        let root = tmp_root("scene-render");
+        let lilia = lilia_path();
+        if !lilia.is_file() {
+            eprintln!("Lilia 归档不存在，跳过");
+            return;
+        }
+        execute_local(&root, "scene.load", &json!({ "path": lilia })).unwrap();
+        let out = root.join("shot.png");
+        match execute_local(
+            &root,
+            "scene.render_headless",
+            &json!({ "output_path": out, "width": 64, "height": 64 }),
+        ) {
+            Ok(v) => {
+                assert_eq!(v["status"], "executed");
+                assert_eq!(v["width"], 64);
+                assert_eq!(v["height"], 64);
+                let path = Path::new(v["path"].as_str().unwrap());
+                assert!(path.is_file());
+                assert!(v["adapter"]["name"].is_string());
+            }
+            Err(e) => assert_eq!(e.code, "no_adapter"),
+        }
+        let _ = std::fs::remove_dir_all(root);
+    }
+
+    #[test]
+    fn headless_bridge_synthetic_triangle_or_no_adapter() {
+        let root = tmp_root("bridge");
+        let doc = minimal_triangle_doc();
+        let out = root.join("tri.png");
+        match render_bridge::render_scene_document(
+            &doc,
+            &json!({ "width": 32, "height": 32 }),
+            &out,
+        ) {
+            Ok(v) => {
+                assert_eq!(v["status"], "executed");
+                assert!(out.is_file());
+            }
+            Err(e) => assert_eq!(e.code, "no_adapter"),
+        }
+        let _ = std::fs::remove_dir_all(root);
+    }
+
+    #[test]
+    fn feedback_round_attaches_headless_renders() {
+        let root = tmp_root("fb-headless");
+        execute_local(&root, "revision.init", &json!({ "author": "test" })).unwrap();
+        let out = execute_local(
+            &root,
+            "feedback.round",
+            &json!({ "output_dir": "out", "width": 96, "height": 96 }),
+        )
+        .unwrap();
+        let renders = out["headless_renders_candidate"].as_array().unwrap();
+        assert_eq!(renders.len(), 3);
+        for r in renders {
+            let status = r["status"].as_str().unwrap();
+            assert!(matches!(status, "executed" | "not_executed" | "failed"));
+        }
+        let _ = std::fs::remove_dir_all(root);
     }
 }

@@ -24,7 +24,7 @@ COMMANDS: Dict[str, Dict[str, Any]] = {c["name"]: c for c in _REG["commands"]}
 
 # These protocol methods are available both as CLI subcommands and as MCP tools.
 PROTOCOL_METHODS = ("hello", "open", "status", "motion", "capture", "stop", "result", "metrics")
-LOCAL_TOOL_PREFIXES = ("geometry.", "revision.", "script.", "demo.")
+LOCAL_TOOL_PREFIXES = ("geometry.", "revision.", "script.", "demo.", "scene.")
 
 
 def command_names():

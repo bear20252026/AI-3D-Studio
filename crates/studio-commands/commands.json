@@ -549,6 +549,215 @@
       }
     },
     {
+      "name": "scene.load",
+      "description": "原生加载场景（.humanoit/.glb/.gltf/.usda/.usdc/.usdz），写入进程内 SceneStore 并提交基准 revision；返回文档摘要、冷/暖缓存命中、耗时与峰值 RSS 近似值。来源文件只读。",
+      "transport": "local",
+      "requires_session": false,
+      "mutating": true,
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string"
+          },
+          "cache_dir": {
+            "type": "string"
+          },
+          "enable_cache": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "path"
+        ]
+      }
+    },
+    {
+      "name": "scene.inspect",
+      "description": "读取进程内 SceneStore 当前原生场景：网格/材质/骨骼/动画/附件摘要、契约标记与当前 revision 状态对象列表。",
+      "transport": "local",
+      "requires_session": false,
+      "mutating": false,
+      "input_schema": {
+        "type": "object",
+        "properties": {}
+      }
+    },
+    {
+      "name": "scene.export_glb",
+      "description": "把当前原生场景导出为最小 GLB 2.0（保留位置/索引/法线/UV/PBR 因子；蒙皮、morph、动画、贴图不在 Phase 边界内）。",
+      "transport": "local",
+      "requires_session": false,
+      "mutating": true,
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "output_path": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "output_path"
+        ]
+      }
+    },
+    {
+      "name": "scene.render_headless",
+      "description": "用 studio-render 无头 wgpu 离屏渲染当前场景为 PNG；返回路径、尺寸与 adapter 信息。无可用 adapter 时明确返回 no_adapter 错误，不伪造渲染成功。",
+      "transport": "local",
+      "requires_session": false,
+      "mutating": false,
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "output_path": {
+            "type": "string"
+          },
+          "output_dir": {
+            "type": "string"
+          },
+          "width": {
+            "type": "integer"
+          },
+          "height": {
+            "type": "integer"
+          },
+          "shading_mode": {
+            "type": "string"
+          },
+          "camera_position": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            }
+          },
+          "camera_target": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            }
+          },
+          "camera_up": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "scene.revision_fork",
+      "description": "在 SceneStore 绑定的 revision 存储上从当前或指定 revision fork 候选版本。",
+      "transport": "local",
+      "requires_session": false,
+      "mutating": true,
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "candidate_id": {
+            "type": "string"
+          },
+          "base_revision": {
+            "type": "string"
+          },
+          "author": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "candidate_id"
+        ]
+      }
+    },
+    {
+      "name": "scene.revision_edit_object",
+      "description": "向 SceneStore 候选版本提交对象（网格）编辑，payload 为 SceneMesh JSON；带基准对象哈希与共享骨骼依赖。",
+      "transport": "local",
+      "requires_session": false,
+      "mutating": true,
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "candidate_id": {
+            "type": "string"
+          },
+          "object_id": {
+            "type": "string"
+          },
+          "payload": {},
+          "base_object_hash": {
+            "type": "string"
+          },
+          "bone_deps": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "candidate_id",
+          "object_id",
+          "payload"
+        ]
+      }
+    },
+    {
+      "name": "scene.revision_commit",
+      "description": "提交 SceneStore 候选：无冲突生成新 revision 并热更新当前原生场景；冲突则拒绝并保留候选与冲突记录。",
+      "transport": "local",
+      "requires_session": false,
+      "mutating": true,
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "candidate_id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "candidate_id"
+        ]
+      }
+    },
+    {
+      "name": "scene.revision_rollback",
+      "description": "把 SceneStore 回滚到指定历史 revision（生成新 revision，不删除历史），并热更新当前原生场景。",
+      "transport": "local",
+      "requires_session": false,
+      "mutating": true,
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "revision_id": {
+            "type": "string"
+          },
+          "author": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "revision_id"
+        ]
+      }
+    },
+    {
+      "name": "scene.revision_show",
+      "description": "查看 SceneStore 当前 revision、候选与写入日志（或指定 revision 状态）。",
+      "transport": "local",
+      "requires_session": false,
+      "mutating": false,
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "revision_id": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    {
       "name": "script.run",
       "description": "在隔离 Python 子进程中执行脚本（文件范围/网络/内存/时限/进程限制）。",
       "transport": "local",

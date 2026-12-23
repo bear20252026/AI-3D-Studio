@@ -24,6 +24,9 @@ studio-validation = { path = "../studio-validation" }
 studio-characters = { path = "../studio-characters" }
 studio-creators = { path = "../studio-creators" }
 studio-transport = { path = "../studio-transport" }
+studio-scene = { path = "../studio-scene" }
+studio-render = { path = "../studio-render" }
+studio-platform = { path = "../studio-platform" }
 
 [[test]]
 name = "mcp"

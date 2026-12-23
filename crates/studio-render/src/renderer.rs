@@ -9,6 +9,7 @@
 
 use std::collections::HashMap;
 use std::sync::Arc;
+use std::path::PathBuf;
 
 use bytemuck::{Pod, Zeroable};
 use image::RgbaImage;
@@ -744,6 +745,44 @@ impl Renderer {
 
         RgbaImage::from_raw(width, height, rgba)
             .ok_or_else(|| RenderError::Io("RGBA 图像构造失败".to_string()))
+    }
+}
+
+/// 无头离屏 PNG 渲染结果（路径、尺寸与字节数）。
+#[derive(Debug, Clone)]
+pub struct PngRenderOutput {
+    pub path: PathBuf,
+    pub width: u32,
+    pub height: u32,
+    pub bytes: u64,
+}
+
+impl Renderer {
+    /// 渲染场景并把离屏图像编码为 PNG 落盘。
+    pub fn render_scene_png(
+        &mut self,
+        scene: &SceneRenderData,
+        width: u32,
+        height: u32,
+        path: &std::path::Path,
+    ) -> Result<PngRenderOutput, RenderError> {
+        let img = self.render_scene(scene, width, height)?;
+        if let Some(parent) = path.parent() {
+            if !parent.as_os_str().is_empty() {
+                std::fs::create_dir_all(parent)
+                    .map_err(|e| RenderError::Io(e.to_string()))?;
+            }
+        }
+        img.save(path).map_err(|e| RenderError::Io(e.to_string()))?;
+        let bytes = std::fs::metadata(path)
+            .map_err(|e| RenderError::Io(e.to_string()))?
+            .len();
+        Ok(PngRenderOutput {
+            path: path.to_path_buf(),
+            width: img.width(),
+            height: img.height(),
+            bytes,
+        })
     }
 }
 
