@@ -4,17 +4,27 @@
 //! 只读订阅、最新值覆盖与丢弃计数、断开/重连以及发现文件校验；不发 open /
 //! motion / capture / stop，也不启动任何游戏页面或布料进程。
 
+#[cfg(unix)]
 use std::io::{BufRead, BufReader, Write};
 #[cfg(unix)]
 use std::os::unix::net::UnixListener;
+#[cfg(unix)]
 use std::sync::atomic::AtomicU64;
+#[cfg(unix)]
 use std::sync::{Arc, Mutex};
+#[cfg(unix)]
 use std::time::{Duration, Instant};
 
-use serde_json::{json, Value};
-use studio_protocol::{SessionSnapshot, SubscribeFaultEvent, SubscriptionEventEnvelope};
+use serde_json::json;
+#[cfg(unix)]
+use serde_json::Value;
+#[cfg(unix)]
+use studio_protocol::SubscribeFaultEvent;
+use studio_protocol::{SessionSnapshot, SubscriptionEventEnvelope};
 use studio_viewer::client::resolve_endpoint;
-use studio_viewer::{connect_viewer, LatestMailbox};
+#[cfg(unix)]
+use studio_viewer::connect_viewer;
+use studio_viewer::LatestMailbox;
 
 fn snapshot(generation: u32, collected: &str, action: &str) -> SessionSnapshot {
     serde_json::from_value(json!({
@@ -261,14 +271,6 @@ fn live_thread_count() -> usize {
     std::fs::read_dir("/proc/self/task")
         .map(|r| r.count())
         .unwrap_or(0)
-}
-
-#[cfg(windows)]
-fn live_thread_count() -> usize {
-    // Windows 预期实现：CreateToolhelp32Snapshot(TH32CS_SNAPTHREAD) 遍历
-    // THREADENTRY32，统计 th32OwnerProcessID == GetCurrentProcessId() 的条目。
-    // 本环境无 Windows 真机，该计数路径未编译验证；Windows 下不断言差值。
-    0
 }
 
 /// 10 次同进程断开 / 重连，断言读线程不泄漏（Issue #13）。
