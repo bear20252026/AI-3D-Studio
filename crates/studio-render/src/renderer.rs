@@ -8,8 +8,8 @@
 //! 核心 crate 不做任何目标平台分支；后端选择交给 wgpu 实例描述符。
 
 use std::collections::HashMap;
-use std::sync::Arc;
 use std::path::PathBuf;
+use std::sync::Arc;
 
 use bytemuck::{Pod, Zeroable};
 use image::RgbaImage;
@@ -769,8 +769,7 @@ impl Renderer {
         let img = self.render_scene(scene, width, height)?;
         if let Some(parent) = path.parent() {
             if !parent.as_os_str().is_empty() {
-                std::fs::create_dir_all(parent)
-                    .map_err(|e| RenderError::Io(e.to_string()))?;
+                std::fs::create_dir_all(parent).map_err(|e| RenderError::Io(e.to_string()))?;
             }
         }
         img.save(path).map_err(|e| RenderError::Io(e.to_string()))?;
