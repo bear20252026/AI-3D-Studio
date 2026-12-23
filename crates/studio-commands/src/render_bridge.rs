@@ -96,6 +96,7 @@ fn material_from_scene(m: &SceneMaterial) -> PbrMaterial {
         roughness: m.roughness,
         emissive: [0.0, 0.0, 0.0],
         double_sided: m.double_sided,
+        ..Default::default()
     }
 }
 
@@ -138,6 +139,7 @@ fn geometry_mesh_to_render(
             roughness: m.roughness,
             emissive: [0.0, 0.0, 0.0],
             double_sided: false,
+            ..Default::default()
         })
         .unwrap_or_default();
     let pos = &obj.vertices;

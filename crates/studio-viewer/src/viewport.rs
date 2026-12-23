@@ -10,8 +10,10 @@ use eframe::egui;
 use egui_dock::{DockArea, DockState, NodeIndex, Style, TabViewer};
 use studio_physics::{PhysicsConfig, TripleRing};
 use studio_protocol::SessionSnapshot;
-use studio_render::{PbrMaterial, RenderError, RenderMesh, Renderer, SceneRenderData, ShadingMode};
+use studio_render::{Camera, RenderError, Renderer, SceneRenderData, ShadingMode};
 use studio_scene::{CacheOptions, LoadProgress, SceneDocument};
+
+use crate::scene_bridge;
 
 use crate::dock::{CommandKind, InspectorTab, PanelTab, StudioLayout, TimelineRow};
 
@@ -181,6 +183,11 @@ impl ViewportBridge {
                 let tris = doc.triangle_count();
                 let mats = doc.materials.len();
                 let bones = doc.skeleton.as_ref().map(|s| s.bones.len()).unwrap_or(0);
+                // 取景：轨道相机目标对准场景包围盒中心，距离按半径自适应。
+                if let Some((center, radius)) = scene_bridge::scene_bounds(&doc) {
+                    self.camera.target = center;
+                    self.camera.distance = (radius * 1.6 + 0.3).clamp(0.3, 50.0);
+                }
                 self.scene = Some(doc);
                 self.loaded_file = Some(path.to_path_buf());
                 self.load_progress =
@@ -217,23 +224,30 @@ impl ViewportBridge {
         });
     }
 
-    fn preview_scene(&self) -> SceneRenderData {
-        let mut mesh = RenderMesh::unit_cube("preview-cube", PbrMaterial::default());
-        for v in &mut mesh.vertices {
-            v.heat = 0.5;
-        }
-        let mut scene = SceneRenderData::default();
-        scene.meshes.push(mesh);
-        scene.mode = self.shading;
-        scene.camera.position = self.camera.eye_position();
-        scene.camera.target = self.camera.target;
-        scene.msaa_samples = 4;
-        scene
+    /// 由已加载的真实场景文档组装渲染数据；无场景 / 空网格 / 非法索引时返回真实错误。
+    fn build_preview_scene(&self) -> Result<SceneRenderData, String> {
+        let doc = self
+            .scene
+            .as_ref()
+            .ok_or_else(|| "尚未加载场景文件；拖入 .humanoit / .glb 后再渲染预览".to_string())?;
+        let mut camera = Camera::default();
+        camera.position = self.camera.eye_position();
+        camera.target = self.camera.target;
+        scene_bridge::build_scene_render_data(doc, camera, self.shading).map_err(|e| e.to_string())
     }
 
-    /// 调用 `studio-render` 无头渲染一张预览；无 adapter 时如实记录，不伪造成功。
+    /// 调用 `studio-render` 无头渲染一张预览；无场景 / 无 adapter 时如实记录，不伪造成功。
     pub fn render_preview(&mut self, ctx: &egui::Context, layout: &mut StudioLayout) {
-        let scene = self.preview_scene();
+        let scene = match self.build_preview_scene() {
+            Ok(scene) => scene,
+            Err(e) => {
+                self.render_status = format!("未渲染：{e}");
+                layout.push_record(CommandKind::Render, format!("预览未执行：{e}"));
+                return;
+            }
+        };
+        let mesh_count = scene.meshes.len();
+        let vertex_count: usize = scene.meshes.iter().map(|m| m.vertex_count()).sum();
         match Renderer::new_headless() {
             Ok(mut renderer) => match renderer.render_scene(&scene, 320, 240) {
                 Ok(img) => {
@@ -246,11 +260,14 @@ impl ViewportBridge {
                     );
                     self.texture = Some(tex);
                     self.adapter_report = Some(format!("{:?}", renderer.adapter_info()));
-                    self.render_status = format!("预览已渲染 {w}×{h}（{}）", self.shading.label());
+                    self.render_status = format!(
+                        "预览已渲染 {w}×{h}（{}；网格 {mesh_count} / 顶点 {vertex_count}）",
+                        self.shading.label()
+                    );
                     layout.push_record(
                         CommandKind::Render,
                         format!(
-                            "渲染预览：{}，adapter={}",
+                            "渲染预览：{}，网格 {mesh_count} / 顶点 {vertex_count}，adapter={}",
                             self.shading.label(),
                             renderer.adapter_info().name
                         ),

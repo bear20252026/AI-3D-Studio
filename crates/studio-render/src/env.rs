@@ -54,6 +54,34 @@ impl EnvironmentLighting {
         .normalized()
     }
 
+    /// 程序化环境在世界方向 `dir` 上的辐射度（RGB，线性）。
+    ///
+    /// 供 CPU 侧漫反射辐照度卷积采样：方向光按 `(N·L)²` 衰减，叠加上下渐变天空底噪；
+    /// 不加载外部 HDRI，也不做镜面预滤波 mip 链（见报告边界说明）。
+    pub fn radiance(&self, dir: [f32; 3]) -> [f32; 3] {
+        let d = Vec3::from_array(dir).normalize();
+        if d.length() < 1e-8 {
+            return [0.0; 3];
+        }
+        let sky = d.y.max(0.0);
+        let mut out = [
+            self.ambient * (0.25 + 0.45 * sky),
+            self.ambient * (0.27 + 0.45 * sky),
+            self.ambient * (0.30 + 0.50 * sky),
+        ];
+        let mut add = |light_dir: [f32; 3], light_color: [f32; 3]| {
+            let t = d.dot(Vec3::from_array(light_dir)).max(0.0);
+            let s = t * t;
+            out[0] += light_color[0] * s;
+            out[1] += light_color[1] * s;
+            out[2] += light_color[2] * s;
+        };
+        add(self.key_dir, self.key_color);
+        add(self.fill_dir, self.fill_color);
+        add(self.rim_dir, self.rim_color);
+        out
+    }
+
     /// 归一化所有方向向量。
     pub fn normalized(mut self) -> Self {
         let norm = |d: [f32; 3]| Vec3::from_array(d).normalize().to_array();

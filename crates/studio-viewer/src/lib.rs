@@ -12,6 +12,7 @@ pub mod app;
 pub mod client;
 pub mod dock;
 pub mod model;
+pub mod scene_bridge;
 pub mod viewport;
 
 pub use app::{ViewerApp, ViewerConfig};

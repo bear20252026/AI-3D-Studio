@@ -25,6 +25,7 @@ pub use env::EnvironmentLighting;
 pub use renderer::{AdapterInfo, PngRenderOutput, RenderError, Renderer};
 pub use types::{
     Camera, EnvironmentPreset, PbrMaterial, RenderMesh, RenderVertex, SceneRenderData, ShadingMode,
+    SurfaceKind,
 };
 
 /// 当前 crate 实现的 shading 模式数量（与 [`ShadingMode::all`] 对齐）。

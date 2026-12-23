@@ -136,6 +136,20 @@ impl Mat4 {
         Self(m)
     }
 
+    /// 右手系正交投影（zero-to-one 深度，与 `perspective` 同约定）。
+    #[allow(clippy::too_many_arguments)]
+    pub fn ortho(left: f32, right: f32, bottom: f32, top: f32, near: f32, far: f32) -> Self {
+        let mut m = [0.0f32; 16];
+        m[0] = 2.0 / (right - left);
+        m[5] = 2.0 / (top - bottom);
+        m[10] = -2.0 / (far - near);
+        m[12] = -(right + left) / (right - left);
+        m[6] = -(top + bottom) / (top - bottom);
+        m[14] = -(far + near) / (far - near);
+        m[15] = 1.0;
+        Self(m)
+    }
+
     /// 矩阵乘法 `a * b`（列主序）。
     pub fn mul(a: &Mat4, b: &Mat4) -> Mat4 {
         let mut out = [0.0f32; 16];
@@ -172,6 +186,41 @@ pub fn linear_to_srgb(c: f32) -> f32 {
     } else {
         1.055 * c.powf(1.0 / 2.4) - 0.055
     }
+}
+
+/// 由位置与索引累加平滑顶点法线（每三角形面积加权，共享顶点归一化）。
+///
+/// 来源未提供法线时（如 `.humanoit` 衣柜部件仅含 positions/indices）在 CPU 侧重建；
+/// 退化三角形（叉积接近零）跳过，对应顶点法线保持零向量，由调用方决定是否兜底。
+pub fn smooth_normals(positions: &[[f32; 3]], indices: &[u32]) -> Vec<[f32; 3]> {
+    let mut normals: Vec<Vec3> = positions.iter().map(|_| Vec3::ZERO).collect();
+    for tri in indices.chunks_exact(3) {
+        let (a, b, c) = (tri[0] as usize, tri[1] as usize, tri[2] as usize);
+        let (Some(&pa), Some(&pb), Some(&pc)) =
+            (positions.get(a), positions.get(b), positions.get(c))
+        else {
+            continue;
+        };
+        let ab = Vec3::from_array(pb).sub(Vec3::from_array(pa));
+        let ac = Vec3::from_array(pc).sub(Vec3::from_array(pa));
+        let n = ab.cross(ac);
+        if n.length() < 1e-10 {
+            continue;
+        }
+        for &idx in &[a, b, c] {
+            normals[idx] = normals[idx].add(n);
+        }
+    }
+    normals
+        .iter()
+        .map(|n| {
+            if n.length() < 1e-8 {
+                [0.0, 1.0, 0.0]
+            } else {
+                n.normalize().to_array()
+            }
+        })
+        .collect()
 }
 
 /// 轴对齐包围盒。
@@ -264,5 +313,15 @@ mod tests {
         assert!(aces_tonemap(1.0) > 0.8);
         // 超亮 HDR 输入不应溢出到 >1。
         assert!(aces_tonemap(100.0) <= 1.0);
+    }
+
+    #[test]
+    fn smooth_normals_point_up_for_flat_triangle() {
+        let positions: [[f32; 3]; 3] = [[-1.0, 0.0, 0.0], [1.0, 0.0, 0.0], [0.0, 1.0, 0.0]];
+        let indices: [u32; 3] = [0, 1, 2];
+        let normals = smooth_normals(&positions, &indices);
+        assert_eq!(normals.len(), 3);
+        assert!(normals.iter().all(|n| n[2].abs() > 0.9));
+        assert!(normals.iter().all(|n| n.iter().all(|v| v.is_finite())));
     }
 }

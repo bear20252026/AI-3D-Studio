@@ -39,6 +39,61 @@ impl ShadingMode {
     }
 }
 
+/// 表面着色类别：由桥接层根据真实材质 shader 名称 / 网格名 / PBR 参数判定，
+/// shader 按类别选择近似着色路径；未识别时回 [`SurfaceKind::Generic`]，
+/// 不得在 shader 内对所有材质套用无条件常量肤色/发色。
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Default)]
+pub enum SurfaceKind {
+    /// 通用 PBR（默认）。
+    #[default]
+    Generic,
+    /// 皮肤：包裹漫反射 + 温和次表面散射色调 + 宽高光。
+    Skin,
+    /// 发丝：沿切线的双高光近似。
+    Hair,
+    /// 布料：高粗糙度漫反射 + 掠角光泽（sheen）近似。
+    Cloth,
+    /// 皮革：中等粗糙度 + 较清晰高光。
+    Leather,
+    /// 金属：金属度驱动的镜面反射。
+    Metal,
+}
+
+impl SurfaceKind {
+    pub fn label(self) -> &'static str {
+        match self {
+            SurfaceKind::Generic => "通用",
+            SurfaceKind::Skin => "皮肤",
+            SurfaceKind::Hair => "发丝",
+            SurfaceKind::Cloth => "布料",
+            SurfaceKind::Leather => "皮革",
+            SurfaceKind::Metal => "金属",
+        }
+    }
+
+    pub fn as_u8(self) -> u8 {
+        match self {
+            SurfaceKind::Generic => 0,
+            SurfaceKind::Skin => 1,
+            SurfaceKind::Hair => 2,
+            SurfaceKind::Cloth => 3,
+            SurfaceKind::Leather => 4,
+            SurfaceKind::Metal => 5,
+        }
+    }
+
+    pub fn from_u8(value: u8) -> Self {
+        match value {
+            1 => SurfaceKind::Skin,
+            2 => SurfaceKind::Hair,
+            3 => SurfaceKind::Cloth,
+            4 => SurfaceKind::Leather,
+            5 => SurfaceKind::Metal,
+            _ => SurfaceKind::Generic,
+        }
+    }
+}
+
 /// 程序化环境 / IBL 预设（内置，不依赖外部 HDR 文件）。
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Default)]
 pub enum EnvironmentPreset {
@@ -64,6 +119,8 @@ pub struct PbrMaterial {
     pub emissive: [f32; 3],
     /// 双面渲染（布料/薄片）。
     pub double_sided: bool,
+    /// 表面着色类别（由真实场景材质判定，驱动 shader 分支）。
+    pub surface: SurfaceKind,
 }
 
 impl Default for PbrMaterial {
@@ -74,6 +131,7 @@ impl Default for PbrMaterial {
             roughness: 0.6,
             emissive: [0.0, 0.0, 0.0],
             double_sided: false,
+            surface: SurfaceKind::Generic,
         }
     }
 }
@@ -86,6 +144,7 @@ impl PbrMaterial {
             roughness: 0.9,
             emissive: [0.0, 0.0, 0.0],
             double_sided: false,
+            surface: SurfaceKind::Generic,
         }
     }
 

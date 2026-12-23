@@ -1,7 +1,7 @@
-//! M1-08 观察窗口单元 / 集成测试（不依赖真实 Humanoit 资产）。
+//! M1-08 观察窗口单元 / 集成测试。
 //!
-//! 用本机 Unix socket 模拟 studiod 的 hello / subscribe 协议，验证观察窗口
-//! 只读订阅、最新值覆盖与丢弃计数、断开/重连以及发现文件校验；不发 open /
+//! 协议模拟用本机 Unix socket 完成；仅桥接测试在存在
+//! `output/Lilia-Contact.humanoit` 时读取真实归档，归档缺失则跳过。不发 open /
 //! motion / capture / stop，也不启动任何游戏页面或布料进程。
 
 #[cfg(unix)]
@@ -337,4 +337,45 @@ fn ten_reconnects_do_not_leak_reader_threads() {
         "订阅读线程泄漏: baseline={baseline}, after={after}"
     );
     let _ = std::fs::remove_dir_all(&dir);
+}
+
+/// 桥接真实归档：Lilia-Contact.humanoit 的多网格 / 顶点 / 材质必须进入渲染数据，
+/// 不再用占位立方体；归档缺失时跳过（其他环境可能未带样本）。
+#[test]
+fn bridge_loads_lilia_contact_real_meshes() {
+    let path = std::path::Path::new("../../output/Lilia-Contact.humanoit");
+    if !path.exists() {
+        return;
+    }
+    let opts = studio_scene::CacheOptions::default();
+    let doc = studio_scene::load_auto(path, &opts, &mut |_| {})
+        .expect("Lilia-Contact.humanoit 应解析成功");
+    assert!(doc.mesh_count() > 1, "应加载多网格真实场景");
+    assert!(doc.vertex_count() > 0);
+
+    let camera = studio_render::Camera::default();
+    let scene = studio_viewer::scene_bridge::build_scene_render_data(
+        &doc,
+        camera,
+        studio_render::ShadingMode::StudioPbr,
+    )
+    .expect("场景桥接应组装成功");
+
+    assert_eq!(scene.meshes.len(), doc.mesh_count());
+    let render_verts: usize = scene.meshes.iter().map(|m| m.vertex_count()).sum();
+    assert_eq!(render_verts, doc.vertex_count());
+
+    // 表面类别由真实材质判定；至少落到一个非通用类别（皮革 / 布料 / 发丝）。
+    let surfaces: Vec<studio_render::SurfaceKind> =
+        scene.meshes.iter().map(|m| m.material.surface).collect();
+    assert!(surfaces
+        .iter()
+        .any(|s| *s != studio_render::SurfaceKind::Generic));
+    // 材质 alpha / PBR 参数有限且在合理区间。
+    for mesh in &scene.meshes {
+        let c = mesh.material.base_color;
+        assert!(c[3].is_finite() && c[3] >= 0.0 && c[3] <= 1.0);
+        assert!(mesh.material.metallic.is_finite());
+        assert!(mesh.material.roughness.is_finite());
+    }
 }
