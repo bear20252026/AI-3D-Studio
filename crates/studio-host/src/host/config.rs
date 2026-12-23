@@ -201,6 +201,7 @@ fn default_endpoint(runtime_dir: &Path, instance: &str) -> Endpoint {
     }
     #[cfg(windows)]
     {
+        let _ = runtime_dir;
         Endpoint::NamedPipe(named_pipe_name(instance, instance))
     }
     #[cfg(not(any(unix, windows)))]
