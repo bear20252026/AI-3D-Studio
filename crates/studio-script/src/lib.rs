@@ -147,24 +147,28 @@ impl std::error::Error for ScriptError {}
 
 const WRAPPER: &str = r#"
 import sys, os, json
-root = os.path.realpath(os.environ["STUDIO_SANDBOX_ROOT"])
+def _norm(p):
+    if p.startswith("\\\\?\\"):
+        return p[4:]
+    return p
+root = _norm(os.path.realpath(os.environ["STUDIO_SANDBOX_ROOT"]))
 allowed_rel = json.loads(os.environ["STUDIO_SANDBOX_ALLOWED"])
 writable_rel = json.loads(os.environ["STUDIO_SANDBOX_WRITABLE"])
 allow_net = os.environ.get("STUDIO_SANDBOX_NETWORK") == "1"
 allowed = []
 for rel in allowed_rel:
-    p = os.path.realpath(os.path.join(root, rel))
+    p = _norm(os.path.realpath(os.path.join(root, rel)))
     if p == root or p.startswith(root + os.sep):
         allowed.append(p)
 writable = []
 for rel in writable_rel:
-    p = os.path.realpath(os.path.join(root, rel))
+    p = _norm(os.path.realpath(os.path.join(root, rel)))
     if p == root or p.startswith(root + os.sep):
         writable.append(p)
 stdlib_roots = []
 for _p in list(sys.path) + [os.path.dirname(getattr(os, "__file__", "") or "")]:
     if _p and os.path.isdir(_p):
-        _rp = os.path.realpath(_p)
+        _rp = _norm(os.path.realpath(_p))
         if _rp not in stdlib_roots:
             stdlib_roots.append(_rp)
 def _in(paths, p):
@@ -178,7 +182,7 @@ def _check_path(path, write):
         return
     if isinstance(s, bytes):
         s = os.fsdecode(s)
-    p = os.path.realpath(s)
+    p = _norm(os.path.realpath(s))
     if write:
         if not _in(writable, p):
             raise PermissionError("sandbox_write_denied: " + p)
